@@ -23,6 +23,10 @@ namespace Collection.Story
     //   Leave (the pause screen's way out, or anything else that would go to the main menu): the story scene comes
     //   back, with the artifact if it was won before leaving and without it if not.
     //
+    // A level's final boss (LevelBoss) is a game played the same way for no artifact: AskBoss has no way back,
+    // and where the game would give its artifact (Finish) it is beaten instead. The slot is put at the next
+    // level then, the same screen says so as "Game complete", and from it the next level is loaded.
+    //
     // The story scene is loaded afresh each time and sets itself up from the slot (StoryDirector).
     public static class StoryGames
     {
@@ -30,6 +34,8 @@ namespace Collection.Story
         static string reward;
         static string rewardTitle;
         static string game;
+        // The game is a level's final boss, played for the way on rather than for an artifact.
+        static bool boss;
         // Finish has been called, and the artifact is on its way (finishing) or won (gathered).
         static bool finishing;
         static bool gathered;
@@ -39,7 +45,10 @@ namespace Collection.Story
         static float timeScaleBefore = 1f;
         static Runner runner;
 
-        public static bool Playing => reward != null && SaveManager.IsStoryMode;
+        public static bool Playing => game != null && SaveManager.IsStoryMode;
+
+        // The game being played from the story is a level's final boss.
+        public static bool IsBoss => boss && Playing;
 
         static bool Leaving => leaving && LoadingScreen.Loading;
 
@@ -60,6 +69,7 @@ namespace Collection.Story
             reward = null;
             rewardTitle = null;
             game = null;
+            boss = false;
             finishing = false;
             gathered = false;
             leaving = false;
@@ -73,6 +83,7 @@ namespace Collection.Story
             reward = null;
             rewardTitle = null;
             game = null;
+            boss = false;
             finishing = false;
             gathered = false;
             leaving = false;
@@ -107,15 +118,7 @@ namespace Collection.Story
             if (Menus.IsOpen)
                 return;
 
-            GameList.Entry entry = Entry(gameName);
-            string text = "Game: " + (entry != null ? entry.gameName : gameName);
-            if (entry != null && entry.year > 0)
-                text += "\nYear: " + entry.year;
-            if (entry != null && entry.artifactMinutes > 0)
-                text += "\nPlay time for artifact: " + entry.artifactMinutes + (entry.artifactMinutes == 1 ? " minute" : " minutes");
-            if (entry != null && !string.IsNullOrWhiteSpace(entry.description))
-                text += "\n\n" + entry.description.Trim();
-
+            string text = About(gameName, "Play time for artifact");
             var screen = new MenuScreen { title = "Enter the game?" };
             screen.body = () => text;
             screen.Button("Play", () =>
@@ -137,18 +140,68 @@ namespace Collection.Story
             Menus.Push(screen);
         }
 
+        // What the screen before a game says about it.
+        static string About(string gameName, string playTime)
+        {
+            GameList.Entry entry = Entry(gameName);
+            string text = "Game: " + (entry != null ? entry.gameName : gameName);
+            if (entry != null && entry.year > 0)
+                text += "\nYear: " + entry.year;
+            if (entry != null && entry.artifactMinutes > 0)
+                text += "\n" + playTime + ": " + entry.artifactMinutes + (entry.artifactMinutes == 1 ? " minute" : " minutes");
+            if (entry != null && !string.IsNullOrWhiteSpace(entry.description))
+                text += "\n\n" + entry.description.Trim();
+            return text;
+        }
+
+        // Before a level's final boss: what it is, and no way but to play it (or to leave the story, from the
+        // pause screen).
+        public static void AskBoss(string gameName)
+        {
+            if (Menus.IsOpen)
+                return;
+
+            string text = About(gameName, "Play time");
+            var screen = new MenuScreen { title = "Enter the game?" };
+            screen.body = () => text;
+            screen.Button("Play", () =>
+            {
+                Menus.CloseAll();
+                Start(gameName, null, null, true);
+            });
+            // For testing the story without playing every game through. Only in a Debug build (BuildSettings).
+            if (BuildSettings.Cheats)
+            {
+                screen.Button("Cheat: skip the game", () =>
+                {
+                    Menus.CloseAll();
+                    if (StoryLevels.MoveOn())
+                        StoryLevels.Load();
+                });
+            }
+            screen.cancel = () => { };
+            Menus.Push(screen);
+        }
+
         public static void Play(string gameName, string artifact, string artifactTitle)
+        {
+            Start(gameName, artifact, artifactTitle, false);
+        }
+
+        static void Start(string gameName, string artifact, string artifactTitle, bool isBoss)
         {
             string scene = GameContext.EntryScenePath(gameName);
             if (scene == null)
             {
-                Debug.LogError($"StoryGames: there is no game called \"{gameName}\" to play for the artifact \"{artifact}\".");
+                Debug.LogError(isBoss ? $"StoryGames: there is no game called \"{gameName}\" to play as the level's boss."
+                    : $"StoryGames: there is no game called \"{gameName}\" to play for the artifact \"{artifact}\".");
                 return;
             }
 
             reward = artifact;
             rewardTitle = artifactTitle;
             game = gameName;
+            boss = isBoss;
             finishing = false;
             gathered = false;
             leaving = false;
@@ -204,30 +257,34 @@ namespace Collection.Story
                 yield return null;
 
             // Left in the meantime.
-            if (reward != null && finishing)
+            if (game != null && finishing)
                 Gather();
         }
 
-        // The artifact is won, whatever happens next, and the screen that says so is up.
+        // The artifact is won, whatever happens next, and the screen that says so is up. For a boss: the way on
+        // is, and the slot is at the next level from now.
         static void Gather()
         {
             finishing = false;
             gathered = true;
-            Win(reward);
+            if (boss)
+                StoryLevels.MoveOn();
+            else
+                Win(reward);
 
             // The game stands still under the screen.
             timeScaleBefore = Time.timeScale;
             Time.timeScale = 0f;
 
             GameList.Entry entry = Entry(game);
-            bool canContinue = entry != null && entry.continueAfterArtifact;
-            string title = rewardTitle;
+            bool canContinue = !boss && entry != null && entry.continueAfterArtifact;
+            string title = boss ? (entry != null ? entry.gameName : game) : rewardTitle;
 
-            var screen = new MenuScreen { title = "Artifact gathered" };
+            var screen = new MenuScreen { title = boss ? "Game complete" : "Artifact gathered" };
             screen.body = () => title;
             if (canContinue)
                 screen.Button("Continue playing", ContinuePlaying);
-            screen.Button("Talk to artifact", BackToTheStory);
+            screen.Button(boss ? "Continue" : "Talk to artifact", BackToTheStory);
             // Backing out is carrying on, where that can be done; otherwise there is no way but on.
             screen.cancel = canContinue ? (System.Action)ContinuePlaying : () => { };
             Menus.CloseAll();
@@ -256,6 +313,7 @@ namespace Collection.Story
             reward = null;
             rewardTitle = null;
             game = null;
+            boss = false;
             finishing = false;
             gathered = false;
             SaveManager.Save();

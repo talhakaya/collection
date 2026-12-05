@@ -127,6 +127,10 @@ namespace Collection.Saving
 		public float bikeY;
 		public float bikeZ;
 		public float bikeFacing;
+
+		/// The level is done but for its final boss, a game of the collection that has to be
+		/// beaten to go on to the next level (LevelBoss).
+		public bool bossDue;
 	}
 
 	[Serializable]

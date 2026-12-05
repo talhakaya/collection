@@ -107,7 +107,7 @@ namespace Collection.UI
 			// Only in a Debug build (BuildSettings).
 			if (Collection.Story.StoryGames.CanCheat)
 			{
-				screen.Button("Cheat: take the artifact", () =>
+				screen.Button(Collection.Story.StoryGames.IsBoss ? "Cheat: beat the game" : "Cheat: take the artifact", () =>
 				{
 					Resume();
 					Collection.Story.StoryGames.Finish();
@@ -115,7 +115,8 @@ namespace Collection.UI
 			}
 
 			string leave = !Collection.Story.StoryGames.Playing ? "Exit to main menu"
-				: Collection.Story.StoryGames.Gathered ? "Back to the story" : "Abandon the artifact for now";
+				: Collection.Story.StoryGames.Gathered ? "Back to the story"
+				: Collection.Story.StoryGames.IsBoss ? "Give up for now" : "Abandon the artifact for now";
 			screen.Button(leave, () =>
 			{
 				Resume();

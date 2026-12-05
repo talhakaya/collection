@@ -43,14 +43,22 @@ namespace Collection.Story
         // it stands in that level's scene. Does nothing on the last level.
         public static void Advance()
         {
+            if (MoveOn())
+                Load();
+        }
+
+        // The slot put at the next level, without loading it yet. False on the last level.
+        public static bool MoveOn()
+        {
             StorySave story = SaveManager.Slot.story;
             if (Current >= Count - 1)
-                return;
+                return false;
             story.level = Current + 1;
             story.placeSaved = false;
             story.bikeSaved = false;
+            story.bossDue = false;
             SaveManager.Save();
-            Load();
+            return true;
         }
     }
 }

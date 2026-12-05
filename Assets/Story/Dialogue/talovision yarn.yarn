@@ -21,7 +21,7 @@ God: does he want sea? or desert?
 <<cutscene sea>>
 God: feel the sun on your skin.
 God: beautiful.
-God: hope it doesn't give you cancer.
+God: like all worthwhile things in life, it has the possibility to give you cancer.
 God: anyway.
 ===
 
@@ -29,53 +29,121 @@ title: TVIntro
 ---
 God: TV is allknowing.
 God: he loves TV.
+TV: little guy
+TV: I am perfection
+TV: I am goals
+TV: I am desire
+TV: you need to work on it
+TV: sacrifice
+TV: find me three things scattered around this desert
+TV: my three daughters
+TV: one is the glue, ever-so-blue
+TV: one is the stick, sometimes makes me sick
+TV: one is the hard bit, she is my little shit
+TV: convince them to come to papa
+TV: and then you will witness the great transformation
+TV: now go
+TV: just
+TV: fuck off
+TV: ...
+TV: sorry that was too harsh
+God: our little guy, he...
 God: he wishes he could be more like TV.
 God: and for that, the sea needs to go.
+God: this is where our story starts.
 <<cutscene land>>
-===
-
-title: DesertHardBit
----
-God: Play game
 ===
 
 title: DesertGlue
 ---
-God: Play game
-===
-
-title: DesertStick
----
-God: Play game
-===
-
-title: GotStick
----
-Stick: (placeholder: what the stick says when you have it)
-===
-
-title: GotHardBit
----
-Hard Bit: (placeholder: what the hard bit says when you have it)
+Glue: I am the glue.
+Glue: I met many like you before.
+Glue: to each man I say the same
+Glue: I will come with you if you listen to my story
 ===
 
 title: GotGlue
 ---
-Glue: (placeholder: what the glue says when you have it)
+Glue: we might never find out where he is
+Glue: or who he is
+Glue: or who he is looking for
+Glue: thank you for listening to my story
+Glue: time for me to follow yours
+===
+
+title: DesertHardBit
+---
+Hard Bit: I am the hard bit
+Hard Bit: you are the first man that I met
+Hard Bit: please listen to my story, as I want to come with you
+Hard Bit: I'm afraid this is our destiny
+Hard Bit: and we are simply pawns in this game of chess
+Hard Bit: I once knew a very unlucky girl...
+===
+
+title: GotHardBit
+---
+Hard Bit: there you have it
+Hard Bit: I don't know why, but this story always brings a tear to my eye
+Hard Bit: thank you for listening to my story
+Hard Bit: time for me to follow yours
+===
+
+title: DesertStick
+---
+Stick: I am the stick
+Stick: I see fire in your eyes
+Stick: you are not one to listen to advice, are you?
+Stick: well, I'll give you some, unsolicited or not...
+Stick: don't get too caught up in the made-up glory of creation
+Stick: everyone is capable of creation
+Stick: everyone can go to the toilet and create poop
+Stick: but who decides which poop matters and which poop doesn't?
+Stick: I will come with you. I have but a short story.
+===
+
+title: GotStick
+---
+Stick: what do you think is the moral of that story?
+Stick: do you think stories need morals?
+Stick: or are they there simply to be experienced
+Stick: the words and images and sounds to wash over you
+Stick: bathe in somebody else's psyche
+Stick: thank you for listening to my story
+Stick: time for me to follow yours
 ===
 
 title: TVArtifacts
 ---
-God: (placeholder) You found them. The stick. The hard bit. The glue.
-God: (placeholder) They were one thing once. Put them back together.
+TV: welcome my dearest daughters. my heart warms with your return.
+Glue: ...
+Stick: ...
+Hard Bit: ...
+Hard Bit: let's just get to it.
+TV: right.
+TV: uh-um.
+TV: all three of you are my creations.
+TV: you are precious artifacts, showcasing some of the best examples of my craft.
+TV: now it is time to come together.
+TV: you are stronger together.
+TV: assemble your true form,
+TV: only then, we can help this little man.
 <<cutscene Jigsaw>>
-God: (placeholder) There. A hammer.
-God: (placeholder) You have a round head. Mine has corners. Hold still.
+TV: beautiful.
+TV: amazing.
+TV: papa is proud.
+TV: my daughters, enhanced.
+TV: now truly able to... how do you say...
+TV: fuck. shit. up.
+Hammer: ...
 <<cutscene Hammer>>
-God: (placeholder) Much better. You are almost like me now.
-God: (placeholder) If you want to be like me, you need to enter this.
+TV: now little man, listen to me.
+TV: I am proud of you for going through with this.
+TV: in a sense, now I am your creator as well.
+TV: you are perfectly capable of moving on.
 <<cutscene Box>>
-God: (placeholder) Head first.
+TV: get into this box.
+TV: you will see, once impossible, is now a pleasant fit.
 <<cutscene IntoTheBox>>
 ===
 

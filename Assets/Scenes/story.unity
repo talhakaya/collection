@@ -3677,7 +3677,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8998060360184993326, guid: 671b225f4d180b349ab51ef70013a6e3, type: 3}
       propertyPath: game
-      value: Lost Shader
+      value: Where Is He
       objectReference: {fileID: 0}
     - target: {fileID: 8998060360184993326, guid: 671b225f4d180b349ab51ef70013a6e3, type: 3}
       propertyPath: wonConversation
@@ -13424,6 +13424,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e18f90d893d86a46a7b09421d249a55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  onlyInside: {fileID: 0}
 --- !u!65 &946487597
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -16112,6 +16113,69 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &1391933918
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1391933920}
+  - component: {fileID: 1391933919}
+  m_Layer: 0
+  m_Name: Boss Talk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1391933919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1391933918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcf56eec5244cdb438878f0e561336e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  id: desert boss
+  uiPromptParent: {fileID: 0}
+  prompt: 
+  waitAtStart: 0
+  playOnAwake: 0
+  playOnTrigger: 0
+  onlyOnce: 1
+  disableOnConversationEnd: 0
+  conversation: DesertBoss
+  nextConversations: []
+  onActivate:
+    m_PersistentCalls:
+      m_Calls: []
+  onConversationStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onConversationEnd:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!4 &1391933920
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1391933918}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1906715619}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1425852265
 GameObject:
   m_ObjectHideFlags: 0
@@ -17614,7 +17678,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8998060360184993326, guid: 671b225f4d180b349ab51ef70013a6e3, type: 3}
       propertyPath: game
-      value: Crime Factory
+      value: Lost Shader
       objectReference: {fileID: 0}
     - target: {fileID: 8998060360184993326, guid: 671b225f4d180b349ab51ef70013a6e3, type: 3}
       propertyPath: wonConversation
@@ -18320,10 +18384,10 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 675054524}
-        m_TargetAssemblyTypeName: Collection.Story.StoryDirector, Assembly-CSharp
-        m_MethodName: NextLevel
-        m_Mode: 0
+      - m_Target: {fileID: 1906715618}
+        m_TargetAssemblyTypeName: Collection.Story.LevelBoss, Assembly-CSharp
+        m_MethodName: Begin
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
@@ -19350,6 +19414,53 @@ MonoBehaviour:
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1
   m_DragThreshold: 10
+--- !u!1 &1906715617
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1906715619}
+  - component: {fileID: 1906715618}
+  m_Layer: 0
+  m_Name: Level Boss
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1906715618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1906715617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9594905cb896c854599abcdd6943cf01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  game: Ode to Pixel Days
+  talk: {fileID: 1391933919}
+--- !u!4 &1906715619
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1906715617}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1391933920}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1934703580
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19988,7 +20099,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8998060360184993326, guid: 671b225f4d180b349ab51ef70013a6e3, type: 3}
       propertyPath: game
-      value: Space Artist
+      value: Chocolate
       objectReference: {fileID: 0}
     - target: {fileID: 8998060360184993326, guid: 671b225f4d180b349ab51ef70013a6e3, type: 3}
       propertyPath: wonConversation
@@ -21279,6 +21390,7 @@ SceneRoots:
   - {fileID: 825521095}
   - {fileID: 648929598}
   - {fileID: 675054525}
+  - {fileID: 1906715619}
   - {fileID: 1795467328}
   - {fileID: 421654522}
   - {fileID: 689176671}

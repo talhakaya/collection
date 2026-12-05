@@ -161,6 +161,9 @@ namespace Games.OdeToPixelDays
 
 		public override void nextLevel()
 		{
+			// In the collection: played from the story, the game is done here, once the girl
+			// has left Hans.
+			if (Collection.Story.StoryGames.Finish()) return;
 			FlxG.switchState(new AnimationHans(scale, false));
 		}
 	}
