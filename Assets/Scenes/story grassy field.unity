@@ -13737,7 +13737,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sun: {fileID: 410087040}
-  nightAtStart: 1
+  nightAtStart: 0
   fadeSeconds: 4
   moonlight: 0.03
   darkness: 0.12
