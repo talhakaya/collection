@@ -9,15 +9,25 @@ namespace Collection.Story
     // sounds. Where each track was when it stopped is kept (for as long as the game runs), so that a track asked
     // to `resume` comes back in where it left off: after a game, say, back in the level it was started from.
     //
-    // The sources are marked as music (AudioKindOverride), so the settings' music volume applies to them.
+    // The sources are marked as music (AudioKindOverride), so the settings' music volume applies to them. Under that,
+    // it plays at `Level`, and lower still (`Ducked`) while a conversation is on, so the voices come through.
+    //
+    // (Gone with the scene: the duck starts again un-ducked, and a conversation is never carried across scenes.)
     public class StoryMusic : MonoBehaviour
     {
         static StoryMusic current;
         static readonly Dictionary<AudioClip, float> stoppedAt = new Dictionary<AudioClip, float>();
 
+        // How loud the music is, all told; and how much of that while someone is talking.
+        const float Level = 0.6f;
+        const float Ducked = 0.45f;
+        const float DuckSeconds = 0.5f;
+
         AudioSource[] sources;
-        float[] targets, speeds;
+        float[] targets, speeds, fades;
         int on;
+        float duck = 1f;
+        bool talking;
 
         // What is playing, or about to: null for nothing.
         public static AudioClip Playing => current != null ? current.sources[current.on].clip : null;
@@ -47,6 +57,7 @@ namespace Collection.Story
             next.clip = clip;
             next.loop = loop;
             next.volume = 0f;
+            music.fades[music.on] = 0f;
             next.time = resume && stoppedAt.TryGetValue(clip, out float at) && at < clip.length - 1f ? at : 0f;
             next.Play();
             music.FadeTo(music.on, 1f, fade);
@@ -77,8 +88,14 @@ namespace Collection.Story
             }
             current.targets = new float[2];
             current.speeds = new float[2];
+            current.fades = new float[2];
+            DialogueMan.OnDialogueStarted += current.Talking;
+            DialogueMan.OnDialogueComplete += current.NotTalking;
             return current;
         }
+
+        void Talking() => talking = true;
+        void NotTalking() => talking = false;
 
         void FadeTo(int i, float volume, float seconds)
         {
@@ -105,11 +122,13 @@ namespace Collection.Story
             // already stopped.
             if (targets[on] > 0f)
                 Remember(sources[on]);
+            duck = Mathf.MoveTowards(duck, talking ? Ducked : 1f, (1f - Ducked) / DuckSeconds * Time.unscaledDeltaTime);
             for (int i = 0; i < 2; i++)
             {
                 AudioSource source = sources[i];
-                source.volume = Mathf.MoveTowards(source.volume, targets[i], speeds[i] * Time.unscaledDeltaTime);
-                if (source.volume <= 0f && targets[i] <= 0f && source.isPlaying)
+                fades[i] = Mathf.MoveTowards(fades[i], targets[i], speeds[i] * Time.unscaledDeltaTime);
+                source.volume = fades[i] * Level * duck;
+                if (fades[i] <= 0f && targets[i] <= 0f && source.isPlaying)
                 {
                     source.Stop();
                     source.clip = null;
@@ -119,6 +138,8 @@ namespace Collection.Story
 
         void OnDestroy()
         {
+            DialogueMan.OnDialogueStarted -= Talking;
+            DialogueMan.OnDialogueComplete -= NotTalking;
             if (current == this)
                 current = null;
         }
