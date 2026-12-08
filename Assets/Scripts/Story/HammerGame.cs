@@ -31,7 +31,8 @@ namespace Collection.Story
     // told here, when the last blow has landed). The head is left flat but is not kept in the save here: whoever
     // ends the level keeps it (DesertEnding), so a level left halfway starts again with a round head to flatten.
     //
-    // The hammer is a placeholder made of plain shapes: a stick, a hard bit, and glue between them.
+    // The hammer is `model` (Assets/Story/Artifacts/Hammer, from the drawings: ArtifactModelBuilder), or without
+    // one a placeholder of plain shapes.
     public class HammerGame : MonoBehaviour
     {
         public StoryDirector director;
@@ -53,6 +54,8 @@ namespace Collection.Story
         public float faceStays = 1.6f;
 
         [Header("The hammer")]
+        [Tooltip("The hammer: about the middle of its head, its face to the left (-x), HeadLength / 2 from the middle.")]
+        public GameObject model;
         public Material handleMaterial;
         public Material headMaterial;
         public Material glueMaterial;
@@ -102,7 +105,7 @@ namespace Collection.Story
         // From the middle of a sphere of radius 1 to a side of the cube inside it.
         const float CubeHalf = 0.57735027f;
         // The hammer's head: this long along the blow, and this thick.
-        const float HeadLength = 0.5f;
+        const float HeadLength = 0.82f;
         const float HeadThick = 0.3f;
 
         static readonly int TiltShiftDisabledId = Shader.PropertyToID("_TiltShiftDisabled");
@@ -374,6 +377,14 @@ namespace Collection.Story
         // with its left end; the handle hangs down from the head's middle.
         Transform Build(int layer)
         {
+            if (model != null)
+            {
+                Transform made = Instantiate(model).transform;
+                made.name = "Hammer";
+                foreach (Transform part in made.GetComponentsInChildren<Transform>(true))
+                    part.gameObject.layer = layer;
+                return made;
+            }
             var hammer = new GameObject("Hammer").transform;
             Part(hammer, PrimitiveType.Cube, headMaterial, Vector3.zero, Quaternion.identity, new Vector3(HeadLength, HeadThick, HeadThick));
             Part(hammer, PrimitiveType.Cylinder, handleMaterial, new Vector3(0f, -0.6f, 0f), Quaternion.identity, new Vector3(0.09f, 0.5f, 0.09f));
