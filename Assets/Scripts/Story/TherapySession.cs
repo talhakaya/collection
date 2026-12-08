@@ -37,19 +37,31 @@ namespace Collection.Story
         public float armHeight = 1.55f;
         public float armThick = 0.5f;
 
+        [Header("Sitting")]
+        [Tooltip("How high the hip joints are over the seat (m): enough for the thighs to rest on it, not in it.")]
+        public float hipsOverSeat = 0.15f;
+        [Tooltip("How far the legs point up from the seat, and out from straight ahead (degrees).")]
+        public float legsUp = 6f;
+        public float legsApart = 4f;
+
         [Header("The view")]
         [Tooltip("How far off the camera stands, how high, and how far round from straight in front (degrees).")]
         public float cameraDistance = 9.5f;
         public float cameraHeight = 2.6f;
         public float cameraRound = 28f;
-        [Tooltip("How high over the seat the camera looks: well over the character's head, so that the couch is low in the picture and the centred lines are said over the dark above it.")]
-        public float lookAbove = 1.9f;
+        [Tooltip("How high over the seat the camera looks, and how far to the right of the couch (m): the couch a little left of the middle of the picture.")]
+        public float lookAbove = 0.1f;
+        public float lookAside = 0.9f;
+        [Tooltip("Where the centred lines are said, while on the couch: up from the middle of the screen, in the dialogue canvas's units (1080 high). Under the couch.")]
+        public float linesAt = -350f;
         public float fieldOfView = 34f;
         public int priority = 120;
         [Tooltip("Seconds the black takes to fade, in and out.")]
         public float fadeTime = 1.2f;
 
         [Header("Handheld")]
+        [Tooltip("How fast all of the movement below goes: 1 as given, less for slower.")]
+        public float pace = 0.2f;
         [Tooltip("Breaths a second, and how far each lifts the camera (m) and tips it (degrees).")]
         public float breathRate = 0.23f;
         public float breathLift = 0.07f;
@@ -71,13 +83,15 @@ namespace Collection.Story
         Vector3 modelPlace;
         Quaternion modelFacing;
         TelevisionHead head;
-        Transform hips, spine, chest, leftUpperLeg, rightUpperLeg, leftLowerLeg, rightLowerLeg;
+        Transform hips, spine, chest, leftUpperLeg, rightUpperLeg, leftLowerLeg, rightLowerLeg, leftFoot, rightFoot;
         Transform leftUpperArm, rightUpperArm, leftLowerArm, rightLowerArm;
         Vector3 placeBefore;
         Quaternion facingBefore;
         Vector3 viewPlace;
         Quaternion viewFacing;
         float viewSince;
+        RectTransform lines;
+        Vector2 linesBefore;
 
         // From a black screen.
         public IEnumerator Open()
@@ -107,6 +121,8 @@ namespace Collection.Story
             rightUpperLeg = body.GetBoneTransform(HumanBodyBones.RightUpperLeg);
             leftLowerLeg = body.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
             rightLowerLeg = body.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            leftFoot = body.GetBoneTransform(HumanBodyBones.LeftFoot);
+            rightFoot = body.GetBoneTransform(HumanBodyBones.RightFoot);
             leftUpperArm = body.GetBoneTransform(HumanBodyBones.LeftUpperArm);
             rightUpperArm = body.GetBoneTransform(HumanBodyBones.RightUpperArm);
             leftLowerArm = body.GetBoneTransform(HumanBodyBones.LeftLowerArm);
@@ -117,8 +133,10 @@ namespace Collection.Story
             couch.position = place;
             player.SetPositionAndRotation(place, Quaternion.identity);
 
-            Vector3 aim = place + new Vector3(0f, seatHeight + lookAbove, 0f);
-            Vector3 from = place + Quaternion.Euler(0f, cameraRound, 0f) * new Vector3(0f, cameraHeight, cameraDistance);
+            Quaternion round = Quaternion.Euler(0f, cameraRound, 0f);
+            Vector3 from = place + round * new Vector3(0f, cameraHeight, cameraDistance);
+            // (The camera's right, looking back at the couch, is the couch's left.)
+            Vector3 aim = place + new Vector3(0f, seatHeight + lookAbove, 0f) + round * Vector3.left * lookAside;
             view = new GameObject("CM Couch Camera");
             view.SetActive(false);
             var camera = view.AddComponent<CinemachineCamera>();
@@ -131,6 +149,14 @@ namespace Collection.Story
             viewSince = Random.Range(0f, 100f);
             view.transform.SetPositionAndRotation(viewPlace, viewFacing);
             Main.inst.camera.EnterStudio(view);
+
+            DialogueUI ui = Main.inst.dialogue.dialogueUIMain;
+            if (ui.centreMenu != null)
+            {
+                lines = (RectTransform)ui.centreMenu.transform;
+                linesBefore = lines.anchoredPosition;
+                lines.anchoredPosition = new Vector2(linesBefore.x, linesAt);
+            }
 
             // A frame for the view to cut to it and the pose to take, then out of the black.
             yield return null;
@@ -172,6 +198,8 @@ namespace Collection.Story
             yield return Fade(black, black != null ? black.alpha : 0f, 1f);
 
             IsOpen = false;
+            if (lines != null)
+                lines.anchoredPosition = linesBefore;
             model.localPosition = modelPlace;
             model.localRotation = modelFacing;
             if (head != null)
@@ -189,7 +217,7 @@ namespace Collection.Story
         {
             if (!IsOpen || view == null)
                 return;
-            viewSince += Time.deltaTime;
+            viewSince += Time.deltaTime * pace;
             float t = viewSince;
             float breath = Mathf.Sin(t * breathRate * Mathf.PI * 2f);
             float drift = 1f / Mathf.Max(0.1f, driftSeconds);
@@ -232,10 +260,13 @@ namespace Collection.Story
             Vector3 across = model.right;
             Pose.Bend(spine, across, -6f);
             Pose.Bend(chest, across, -4f);
-            Pose.Bend(leftUpperLeg, across, -84f);
-            Pose.Bend(rightUpperLeg, across, -84f);
-            Pose.Bend(leftLowerLeg, across, 4f);
-            Pose.Bend(rightLowerLeg, across, 4f);
+            // The legs pointed, not bent by so much from the idle (which stands a little differently on each
+            // side): along the seat, a touch up from it, and a little apart.
+            Vector3 ahead = Quaternion.AngleAxis(-legsUp, across) * model.forward;
+            Point(leftUpperLeg, leftLowerLeg, Quaternion.AngleAxis(-legsApart, model.up) * ahead);
+            Point(rightUpperLeg, rightLowerLeg, Quaternion.AngleAxis(legsApart, model.up) * ahead);
+            Point(leftLowerLeg, leftFoot, Quaternion.AngleAxis(-legsApart, model.up) * ahead);
+            Point(rightLowerLeg, rightFoot, Quaternion.AngleAxis(legsApart, model.up) * ahead);
             Pose.Bend(leftUpperArm, across, -12f);
             Pose.Bend(rightUpperArm, across, -12f);
             Pose.Bend(leftUpperArm, model.forward, -14f);
@@ -243,8 +274,15 @@ namespace Collection.Story
             Pose.Bend(leftLowerArm, across, -25f);
             Pose.Bend(rightLowerArm, across, -25f);
 
-            Vector3 seat = place + new Vector3(0f, seatHeight + 0.1f, -seatDepth * 0.5f + 0.18f);
+            Vector3 seat = place + new Vector3(0f, seatHeight + hipsOverSeat, -seatDepth * 0.5f + 0.18f);
             model.position += seat - hips.position;
+        }
+
+        // Turns a bone so that the next one along is in a direction from it.
+        static void Point(Transform bone, Transform next, Vector3 direction)
+        {
+            if (bone != null && next != null)
+                bone.rotation = Quaternion.FromToRotation(next.position - bone.position, direction) * bone.rotation;
         }
 
         // The couch, its seat's front edge along z = seatDepth / 2 and its middle at the origin: a base, a seat

@@ -13173,13 +13173,27 @@ MonoBehaviour:
   backThick: 0.45
   armHeight: 1.55
   armThick: 0.5
+  hipsOverSeat: 0.15
+  legsUp: 6
+  legsApart: 4
   cameraDistance: 9.5
   cameraHeight: 2.6
   cameraRound: 28
-  lookAbove: 1.9
+  lookAbove: 0.1
+  lookAside: 0.9
+  linesAt: -350
   fieldOfView: 34
   priority: 120
   fadeTime: 1.2
+  pace: 0.2
+  breathRate: 0.23
+  breathLift: 0.07
+  breathTip: 0.8
+  driftSeconds: 3.5
+  driftMove: 0.14
+  driftTurn: {x: 2.2, y: 3, z: 2.4}
+  tremor: 0.35
+  tremorRate: 4
 --- !u!4 &1228449678
 Transform:
   m_ObjectHideFlags: 0
