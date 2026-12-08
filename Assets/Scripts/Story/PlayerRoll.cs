@@ -9,15 +9,11 @@ namespace Collection.Story
     // Animator is playing, after it has posed the body each frame: the whole model is turned once round its hips
     // while the hips are brought down near the ground, and the body is tucked in (the back bent, the knees up to
     // the chest, the arms in).
-    //
-    // Now and then (fallChance) a roll goes wrong: somewhere in its middle half the character turns into a
-    // ragdoll (Ragdoll) and has to get up again.
     [RequireComponent(typeof(CharacterController), typeof(PlayerMovement))]
     public class PlayerRoll : MonoBehaviour
     {
         [Tooltip("The character's Animator, on the model that is turned.")]
         public Animator animator;
-        public Ragdoll ragdoll;
 
         [Header("The roll")]
         public float duration = 0.8f;
@@ -27,13 +23,6 @@ namespace Collection.Story
         public float pause = 0.15f;
         [Tooltip("How high the hips are off the ground in the middle of the roll (m).")]
         public float hipHeight = 0.38f;
-
-        [Header("Falling over")]
-        [Range(0f, 1f)] public float fallChance = 0.2f;
-        [Tooltip("The part of the roll in which the fall can come, from 0 (its start) to 1 (its end).")]
-        public Vector2 fallWindow = new Vector2(0.25f, 0.75f);
-        [Tooltip("How much of the roll's speed and turning the falling body keeps. At 1 it tumbles on for metres.")]
-        [Range(0f, 1f)] public float fallCarry = 0.55f;
 
         public bool Rolling { get; private set; }
 
@@ -45,7 +34,6 @@ namespace Collection.Story
         Quaternion modelFacing;
         Vector3 direction;
         float time;
-        float fallAt;
         float nextAt;
         float verticalVelocity;
 
@@ -108,7 +96,6 @@ namespace Collection.Story
             modelFacing = model.localRotation;
             time = 0f;
             verticalVelocity = -2f;
-            fallAt = Random.value < fallChance ? Random.Range(fallWindow.x, fallWindow.y) * duration : -1f;
             // The movement, not the body: the roll moves that itself.
             control.Take(this, false);
             Rolling = true;
@@ -174,18 +161,6 @@ namespace Collection.Story
             Pose.Bend(rightUpperArm, across, -55f * tuck);
             Pose.Bend(leftLowerArm, across, -95f * tuck);
             Pose.Bend(rightLowerArm, across, -95f * tuck);
-
-            // The roll that goes wrong: from this pose, at this speed, as a ragdoll.
-            if (fallAt >= 0f && time >= fallAt && ragdoll != null)
-            {
-                float speed = distance / duration * Mathf.Lerp(1.5f, 0.5f, done);
-                Rolling = false;
-                nextAt = Time.time + pause;
-                movement.Velocity = Vector3.zero;
-                ragdoll.Fall(direction * (speed * fallCarry), across * (360f / duration * Mathf.Deg2Rad * fallCarry), modelPlace, modelFacing);
-                // The fall has the character now.
-                control.Release(this);
-            }
         }
     }
 }
