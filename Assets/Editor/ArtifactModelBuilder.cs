@@ -23,6 +23,8 @@ namespace Collection.Story.EditorTools
         const string MeshFolder = Folder + "/Meshes";
         // Metres a pixel of the drawing: the stick, 320 pixels, is 0.9 m.
         const float Px = 0.0028f;
+        // How many times GLUE is written round the label.
+        const int GlueWords = 4;
 
         [MenuItem("Collection/Story/Build Artifact Models")]
         public static void Build()
@@ -122,20 +124,27 @@ namespace Collection.Story.EditorTools
             Lathe(model, "Glue Line High", line, false, false,
                 new Vector2(172, 55), new Vector2(173, 59.5f), new Vector2(177, 59.7f), new Vector2(178, 55));
 
-            // GLUE, slanting up across the front of the label, in the handwriting.
-            var words = new GameObject("Glue Words");
-            words.transform.SetParent(model, false);
-            words.transform.localPosition = new Vector3(0f, 128f * Px, 54f * Px);
-            words.transform.localRotation = Quaternion.Euler(0f, 180f, 55f);
-            var text = words.AddComponent<TextMeshPro>();
-            text.text = "GLUE";
-            text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Resources/Fonts/Handwriting SDF.asset");
-            text.fontSize = 0.75f;
-            text.fontStyle = FontStyles.Bold;
-            text.color = new Color(0.5f, 0.2f, 0.15f);
-            text.alignment = TextAlignmentOptions.Center;
-            text.enableWordWrapping = false;
-            text.rectTransform.sizeDelta = new Vector2(0.4f, 0.12f);
+            // GLUE, slanting up across the label, in the handwriting: round it `GlueWords` times, so that it
+            // reads from any side.
+            TMP_FontAsset hand = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Resources/Fonts/Handwriting SDF.asset");
+            for (int i = 0; i < GlueWords; i++)
+            {
+                var words = new GameObject("Glue Words " + (i + 1));
+                words.transform.SetParent(model, false);
+                Quaternion round = Quaternion.Euler(0f, i * 360f / GlueWords, 0f);
+                words.transform.localPosition = round * new Vector3(0f, 128f * Px, 54f * Px);
+                words.transform.localRotation = round * Quaternion.Euler(0f, 180f, 55f);
+                var text = words.AddComponent<TextMeshPro>();
+                text.text = "GLUE";
+                if (hand != null)
+                    text.font = hand;
+                text.fontSize = 0.75f;
+                text.fontStyle = FontStyles.Bold;
+                text.color = new Color(0.5f, 0.2f, 0.15f);
+                text.alignment = TextAlignmentOptions.Center;
+                text.enableWordWrapping = false;
+                text.rectTransform.sizeDelta = new Vector2(0.4f, 0.12f);
+            }
 
             // The glue: out of the nozzle, up and over to the left (+x: the model is seen from its front, +z), thickening into a blob.
             AddGlueStream(model, glue, "Glue Stream");
