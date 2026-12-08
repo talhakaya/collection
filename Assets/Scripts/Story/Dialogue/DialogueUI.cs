@@ -18,9 +18,10 @@ namespace Collection.Story
     // It tells the conversation's NPCTrigger when each line starts and ends and which option was picked, which is
     // where anything that should happen in the scene is hooked up.
     //
-    // A line comes up word by word (secondsPerWord, longer after a comma or the end of a sentence), each word with a
-    // noise from its speaker's voice (voices: short sounds, one picked at random, at a slightly random pitch). A
-    // press while it is coming up shows the rest at once; the next one moves on.
+    // A line comes up word by word (secondsPerWord, longer after a comma or the end of a sentence), its speaker's
+    // voice (voices: short noises) babbling meanwhile: one noise after another with no gap, each at a new random
+    // pitch, the last one let finish once the words are all up. A press while it is coming up shows the rest at once
+    // (and cuts the babble); the next one moves on.
     //
     // After the user's own DialogueUI, for Yarn Spinner 3 (a presenter with async methods, where version 2 had a
     // view with callbacks).
@@ -77,10 +78,8 @@ namespace Collection.Story
             public string speaker;
             public List<AudioClip> noises = new List<AudioClip>();
             [Range(0f, 1f)] public float volume = 0.6f;
-            public float pitchMin = 0.92f;
-            public float pitchMax = 1.08f;
-            [Tooltip("A noise every this many words (1: every word).")]
-            [Min(1)] public int everyWords = 1;
+            public float pitchMin = 0.85f;
+            public float pitchMax = 1.2f;
         }
         [Tooltip("The noises a speaker makes as its words come up.")]
         public List<Voice> voices = new List<Voice>();
@@ -251,12 +250,15 @@ namespace Collection.Story
                 }
                 TMP_TextInfo info = shown[0].textInfo;
                 int count = info.characterCount;
-                int at = 0, words = 0;
+                int at = 0;
                 float next = Time.unscaledTime;
                 while (this != null && at < count && !token.NextContentToken.IsCancellationRequested)
                 {
+                    if (voice != null && !voiceSource.isPlaying)
+                        Speak(voice);
                     if (Time.unscaledTime >= ready && (Main.inst.input.interactPressed || Clicked()))
                     {
+                        voiceSource.Stop();
                         at = count;
                         ready = Time.unscaledTime + InputDelay;
                         break;
@@ -270,9 +272,6 @@ namespace Collection.Story
                             at++;
                         foreach (TextMeshProUGUI t in shown)
                             t.maxVisibleCharacters = at;
-                        if (voice != null && words % voice.everyWords == 0)
-                            Speak(voice);
-                        words++;
                         char last = at > 0 ? info.characterInfo[at - 1].character : ' ';
                         float wait = secondsPerWord;
                         if (last == '.' || last == '!' || last == '?')
@@ -436,7 +435,7 @@ namespace Collection.Story
             return anyone;
         }
 
-        // One of its noises, at random but not the last one again, at a slightly random pitch.
+        // One of its noises, at random but not the last one again, at a random pitch.
         void Speak(Voice voice)
         {
             int index = UnityEngine.Random.Range(0, voice.noises.Count);
@@ -446,7 +445,9 @@ namespace Collection.Story
             if (lastNoise == null)
                 return;
             voiceSource.pitch = UnityEngine.Random.Range(voice.pitchMin, voice.pitchMax);
-            voiceSource.PlayOneShot(lastNoise, voice.volume);
+            voiceSource.clip = lastNoise;
+            voiceSource.volume = voice.volume;
+            voiceSource.Play();
         }
 
         static bool Clicked()

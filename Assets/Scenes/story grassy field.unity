@@ -17074,6 +17074,58 @@ MonoBehaviour:
     showName: 0
   continueHint: {fileID: 942173077}
   centreContinueHint: {fileID: 370446462}
+  secondsPerWord: 0.09
+  commaPause: 2.5
+  sentencePause: 4
+  voices:
+  - speaker: 
+    noises:
+    - {fileID: 8300000, guid: db29c796471809b43a4690ece0d3f652, type: 3}
+    volume: 0.6
+    pitchMin: 0.85
+    pitchMax: 1.2
+  - speaker: God
+    noises:
+    - {fileID: 8300000, guid: d3b194ff092a1ad499435dc4d9064944, type: 3}
+    volume: 0.6
+    pitchMin: 0.85
+    pitchMax: 1.2
+  - speaker: TV
+    noises:
+    - {fileID: 8300000, guid: 961390a043198814a89d989ce6ebd63c, type: 3}
+    volume: 0.6
+    pitchMin: 0.85
+    pitchMax: 1.2
+  - speaker: Guy Hiding
+    noises:
+    - {fileID: 8300000, guid: e6a6674b5110ba24098c8ceff61effe4, type: 3}
+    volume: 0.6
+    pitchMin: 0.85
+    pitchMax: 1.2
+  - speaker: Glue
+    noises:
+    - {fileID: 8300000, guid: a7b5ef9e761c7104b83ec7a04cec2019, type: 3}
+    volume: 0.6
+    pitchMin: 0.85
+    pitchMax: 1.2
+  - speaker: Stick
+    noises:
+    - {fileID: 8300000, guid: a7b5ef9e761c7104b83ec7a04cec2019, type: 3}
+    volume: 0.6
+    pitchMin: 0.85
+    pitchMax: 1.2
+  - speaker: Hard Bit
+    noises:
+    - {fileID: 8300000, guid: a7b5ef9e761c7104b83ec7a04cec2019, type: 3}
+    volume: 0.6
+    pitchMin: 0.85
+    pitchMax: 1.2
+  - speaker: Therapist
+    noises:
+    - {fileID: 8300000, guid: d89f02ba41a7c564a9776c68e9fdc6a3, type: 3}
+    volume: 0.6
+    pitchMin: 0.85
+    pitchMax: 1.2
   optionGap: 10
   optionColour: {r: 0, g: 0, b: 0, a: 0.9}
   optionSelectedColour: {r: 1, g: 1, b: 1, a: 0.95}
