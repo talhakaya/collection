@@ -1024,6 +1024,8 @@ MonoBehaviour:
   carry: 0.7
   burst: 2.5
   piecesLast: 4
+  breakSound: {fileID: 8300000, guid: 36634b53ed1447445ae2860e116d523a, type: 3}
+  breakVolume: 0.8
   coinChance: 0.4
   coinsFewest: 1
   coinsMost: 3

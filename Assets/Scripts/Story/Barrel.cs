@@ -24,6 +24,9 @@ namespace Collection.Story
         public float burst = 2.5f;
         [Tooltip("Seconds before the pieces go.")]
         public float piecesLast = 4f;
+        [Tooltip("Played as it breaks, at a slightly different pitch each time.")]
+        public AudioClip breakSound;
+        [Range(0f, 1f)] public float breakVolume = 0.8f;
 
         [Header("Coins")]
         [Range(0f, 1f)] public float coinChance = 0.4f;
@@ -53,6 +56,16 @@ namespace Collection.Story
             broken = true;
             Spend();
             body.enabled = false;
+            if (breakSound != null)
+            {
+                // On a source of its own, which goes when the sound is over: the barrel may go sooner.
+                var sound = new GameObject("Barrel Break").AddComponent<AudioSource>();
+                sound.transform.position = body.bounds.center;
+                sound.spatialBlend = 0f;
+                sound.pitch = Random.Range(0.9f, 1.1f);
+                sound.PlayOneShot(breakSound, breakVolume);
+                Destroy(sound.gameObject, breakSound.length / sound.pitch + 0.1f);
+            }
 
             Vector3 middle = body.bounds.center;
             foreach (Transform piece in pieces)
