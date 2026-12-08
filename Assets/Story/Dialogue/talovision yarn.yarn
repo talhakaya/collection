@@ -248,29 +248,43 @@ Villager: you can use that. that should help you get to the village, quicker.
 
 title: GreeterFirst
 ---
-Greeter: Oh. Hello.
-Greeter: That's a big round head you've got there.
-Greeter: Is it... on purpose?
--> It's a television.
-    Greeter: Televisions have corners. Yours doesn't have a single one.
-    Greeter: I'm not judging. I'm just saying.
--> I don't know yet.
-    Greeter: Fair. Most of us don't.
--> ...
-    Greeter: Not a talker. That's all right.
-Greeter: Anyway. Welcome to the field. There's a cave over there, if you like caves.
+Guy Hiding: hey, how did you find me?!
+Guy Hiding: I'm not even supposed to be here.
+Guy Hiding: it's a long story...
+-> go on.
+    Guy Hiding: I'm hiding from my wife.
+    Guy Hiding: oh I guess it wasn't a long story.
+-> why naked?
+    Guy Hiding: it's kinda my thing. I really like it.
+-> need to go
+    Guy Hiding: hey we've all got places to be. believe me I would know.
+    Guy Hiding: for example this cave, or whatever it is, this is where I've got to be.
+Guy Hiding: anyway.
 ===
 
 title: GreeterAgain
 ---
-Greeter: Still round, I see.
--> Still round.
-    Greeter: Good. Consistency matters.
--> Working on it.
-    Greeter: Take your time.
+Guy Hiding: you still here?
+-> yep.
+    Guy Hiding: yeah I can see that.
+-> nop.
+    Guy Hiding: what?
+Guy Hiding: get lost, punk.
+Guy Hiding: sorry that was too harsh.
 ===
 
 title: GreeterLater
 ---
-Greeter: I've said everything I know.
+Guy Hiding: look, I love my wife.
+Guy Hiding: she is the love of my life.
+Guy Hiding: I just...
+Guy Hiding: really like being naked.
+Guy Hiding: and she doesn't always appreciate it.
+Guy Hiding: there, I said it!
+Guy Hiding: okay can I please be alone now?
+===
+
+title: GreeterLast
+---
+Guy Hiding: please go.
 ===
