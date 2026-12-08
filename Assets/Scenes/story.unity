@@ -20097,6 +20097,7 @@ GameObject:
   - component: {fileID: 1500000007}
   - component: {fileID: 1500000009}
   - component: {fileID: 1500000008}
+  - component: {fileID: 1500000010}
   m_Layer: 12
   m_Name: Player
   m_TagString: Untagged
@@ -20269,6 +20270,41 @@ MonoBehaviour:
   distance: 4
   pause: 0.15
   hipHeight: 0.38
+--- !u!114 &1500000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61e223ca9a0561a40b62bf5d944c9c02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  walk:
+  - {fileID: 8300000, guid: 244c1bae964d4a54dbe8757d635599bc, type: 3}
+  - {fileID: 8300000, guid: e366204b29340e046a6989027a0f7109, type: 3}
+  - {fileID: 8300000, guid: b9bdf2d5fbb37f94caaf2f51debcd02f, type: 3}
+  - {fileID: 8300000, guid: 1ec149771d73713479e02c8514617593, type: 3}
+  - {fileID: 8300000, guid: 823ba4f0a27cecd45bd6ebf1d18ad7e4, type: 3}
+  - {fileID: 8300000, guid: b33d4d282e6e01f47a84959121c5a148, type: 3}
+  - {fileID: 8300000, guid: 98559d78c1bce4f4984c25c781bc0103, type: 3}
+  - {fileID: 8300000, guid: 2f953bc63d6a0614bb45bba3bc546ceb, type: 3}
+  - {fileID: 8300000, guid: 1ab2d0bfc4ff3e046bce10d0e551c354, type: 3}
+  run:
+  - {fileID: 8300000, guid: 997a5854a1919fd49b2075615516712b, type: 3}
+  - {fileID: 8300000, guid: d5226372cdfbe5040a6486801e7ad866, type: 3}
+  - {fileID: 8300000, guid: 34abd8161ff9ac14c98c2949fe8c3088, type: 3}
+  - {fileID: 8300000, guid: d80b1936db6b3f04494352d8df426548, type: 3}
+  - {fileID: 8300000, guid: f7fcf505f93f7f04db1e5177c6257797, type: 3}
+  volume: 0.5
+  walkStepsPerSecond: 1.8
+  sprintStepsPerSecond: 2.9
+  walkSpeed: 1.9
+  sprintSpeed: 5.72
+  pitchMin: 0.85
+  pitchMax: 1.15
 --- !u!1 &1500000011
 GameObject:
   m_ObjectHideFlags: 0
