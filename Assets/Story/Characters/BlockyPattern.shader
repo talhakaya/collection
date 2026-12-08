@@ -106,7 +106,9 @@ Shader "Collection/Story/Blocky Pattern"
 			half4 Fragment(Varyings input) : SV_Target
 			{
 				half white = lerp(1, Pattern(input.patternPosition, normalize(input.normalOS)), _PatternStrength);
-				half3 albedo = lerp(_ShadeColor.rgb, _BaseColor.rgb, white);
+				// (Kept from going below black: a material may stretch a pattern's narrow range of greys to the
+				// whole of its two colours, with them outside 0 to 1.)
+				half3 albedo = max(lerp(_ShadeColor.rgb, _BaseColor.rgb, white), 0);
 
 				InputData inputData = (InputData)0;
 				inputData.positionWS = input.positionWS;
