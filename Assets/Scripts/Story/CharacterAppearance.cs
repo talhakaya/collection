@@ -85,6 +85,9 @@ namespace Collection.Story
         [SerializeField, HideInInspector] Renderer eyeRight;
         [SerializeField, HideInInspector] Renderer mask;
 
+        // The head cube, for what looks at the face (a conversation's close-up).
+        public Transform HeadPart => headPart;
+
         // Face quads sit just in front of the head so they don't flicker against it; the mask covers the eyes.
         const float EyeOffset = 0.004f;
         const float MaskOffset = 0.008f;

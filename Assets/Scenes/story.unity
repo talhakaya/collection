@@ -15222,7 +15222,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -24, y: 14}
+  m_AnchoredPosition: {x: -40, y: 36}
   m_SizeDelta: {x: 120, y: 48}
   m_Pivot: {x: 1, y: 0}
 --- !u!1 &946487594
@@ -24110,6 +24110,7 @@ GameObject:
   - component: {fileID: 2018682482}
   - component: {fileID: 2018682484}
   - component: {fileID: 2018682483}
+  - component: {fileID: 2018682485}
   m_Layer: 0
   m_Name: NPC Trigger
   m_TagString: Untagged
@@ -24188,6 +24189,28 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1.8
   m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &2018682485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018682481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fa86452dfb7e9f418d3675a8e33f9e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  subject: {fileID: 1028276516}
+  fieldOfView: 40
+  pitch: 12
+  toCharacter: 45
+  margin: 0.1
+  priority: 40
+  turnCharacter: 1
+  clearBelow: -0.45
+  faceCloseUp: 1
+  faceFill: 1.55
 --- !u!1001 &2026329419
 PrefabInstance:
   m_ObjectHideFlags: 0

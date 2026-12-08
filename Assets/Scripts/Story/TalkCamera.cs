@@ -15,6 +15,10 @@ namespace Collection.Story
     //
     // The character is turned to face the subject. The tilt-shift blur is off while it is on: at this distance it
     // would blur the two of them.
+    //
+    // Or, with faceCloseUp, right in front of the subject's face instead (the cave guy's, a drawn mask): its head
+    // filling the picture above the dialogue box, following the head as it moves and turns. The character is
+    // hidden meanwhile: standing that near, it would be between the camera and the face.
     [RequireComponent(typeof(NPCTrigger))]
     public class TalkCamera : MonoBehaviour
     {
@@ -33,11 +37,20 @@ namespace Collection.Story
         [Tooltip("Where the top of the dialogue box is on the screen: -1 the bottom, 1 the top. The two are framed above it.")]
         public float clearBelow = -0.45f;
 
+        [Header("Face close-up")]
+        [Tooltip("Straight in front of the subject's face (its CharacterAppearance's head), not the two side by side.")]
+        public bool faceCloseUp;
+        [Tooltip("How much of the picture above the dialogue box the head fills, up and down.")]
+        [Range(0.3f, 2.5f)] public float faceFill = 1.5f;
+
         static readonly int TiltShiftDisabledId = Shader.PropertyToID("_TiltShiftDisabled");
         static readonly int GlowHiddenId = Shader.PropertyToID("_GlowHidden");
 
         GameObject view;
         bool showing;
+        Transform face, faceBody;
+        Vector3 faceFrom, faceVelocity;
+        readonly System.Collections.Generic.List<Renderer> hidden = new System.Collections.Generic.List<Renderer>();
         float glowHidden, lastGlow = -1f;
 
         void Awake()
@@ -54,6 +67,18 @@ namespace Collection.Story
                 return;
             Transform player = movement.transform;
             Transform them = subject != null ? subject : transform;
+            face = null;
+            if (faceCloseUp)
+            {
+                CharacterAppearance appearance = them.GetComponentInParent<CharacterAppearance>();
+                if (appearance == null)
+                    appearance = them.GetComponentInChildren<CharacterAppearance>();
+                if (appearance != null)
+                {
+                    face = appearance.HeadPart;
+                    faceBody = appearance.transform;
+                }
+            }
 
             Vector3 between = Vector3.ProjectOnPlane(them.position - player.position, Vector3.up);
             if (between.sqrMagnitude < 0.0001f)
@@ -104,6 +129,32 @@ namespace Collection.Story
                     break;
             }
 
+            if (face != null)
+            {
+                MakeView();
+                PlaceOnFace(true);
+                hidden.Clear();
+                foreach (Renderer part in player.GetComponentsInChildren<Renderer>())
+                    if (part.enabled)
+                    {
+                        part.enabled = false;
+                        hidden.Add(part);
+                    }
+                view.SetActive(true);
+                Shader.SetGlobalFloat(TiltShiftDisabledId, 1f);
+                showing = true;
+                return;
+            }
+
+            MakeView();
+            view.transform.SetPositionAndRotation(from, facing);
+            view.SetActive(true);
+            Shader.SetGlobalFloat(TiltShiftDisabledId, 1f);
+            showing = true;
+        }
+
+        void MakeView()
+        {
             if (view == null)
             {
                 view = new GameObject("CM Talk Camera");
@@ -114,15 +165,46 @@ namespace Collection.Story
                 camera.Lens = lens;
                 camera.Priority = new PrioritySettings { Enabled = true, Value = priority };
             }
-            view.transform.SetPositionAndRotation(from, facing);
-            view.SetActive(true);
-            Shader.SetGlobalFloat(TiltShiftDisabledId, 1f);
-            showing = true;
+        }
+
+        // In front of the head, level with it, near enough for it to fill the picture above the dialogue box, and
+        // looking a little down into it so that it sits in the middle of that part. Eased after the head (which
+        // bobs as it breathes and turns when it turns to the character), not stuck to it.
+        void PlaceOnFace(bool now)
+        {
+            Bounds head = Seen(face, false);
+            // (Level with the head and tipped down by `shift`, which puts the head in the middle of the part above
+            // the box. The front is the body's: the head bone's own axes are the rig's.)
+            Vector3 front = Vector3.ProjectOnPlane(faceBody.forward, Vector3.up);
+            if (front.sqrMagnitude < 0.0001f)
+                front = Vector3.forward;
+            front.Normalize();
+
+            float tanHigh = Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float top = 0.96f, bottom = clearBelow;
+            float usableHigh = tanHigh * (top - bottom) * 0.5f;
+            float shift = Mathf.Atan(tanHigh * (top + bottom) * 0.5f) * Mathf.Rad2Deg;
+            float halfHead = head.extents.y;
+            float halfDepth = Vector3.Dot(head.extents, new Vector3(Mathf.Abs(front.x), 0f, Mathf.Abs(front.z)));
+            float distance = halfHead / (usableHigh * faceFill) + halfDepth;
+
+            Vector3 wanted = head.center + front * distance;
+            faceFrom = now ? wanted : Vector3.SmoothDamp(faceFrom, wanted, ref faceVelocity, 0.25f);
+            if (now)
+                faceVelocity = Vector3.zero;
+            Vector3 look = head.center - faceFrom;
+            look.y = 0f;
+            if (look.sqrMagnitude < 0.0001f)
+                look = -front;
+            Quaternion facing = Quaternion.LookRotation(look.normalized, Vector3.up) * Quaternion.Euler(shift, 0f, 0f);
+            view.transform.SetPositionAndRotation(faceFrom, facing);
         }
 
         // The glows (Glow Billboard) out while it is on, and back after.
         void Update()
         {
+            if (showing && face != null && view != null)
+                PlaceOnFace(false);
             glowHidden = Mathf.MoveTowards(glowHidden, showing ? 1f : 0f, Time.deltaTime / 0.5f);
             if (showing || glowHidden > 0f || lastGlow != glowHidden)
                 Shader.SetGlobalFloat(GlowHiddenId, glowHidden);
@@ -130,10 +212,13 @@ namespace Collection.Story
         }
 
         // The bounds of what is seen of something: its renderers (not glows, nor words).
-        static Bounds Seen(Transform thing)
+        static Bounds Seen(Transform thing) => Seen(thing, true);
+
+        static Bounds Seen(Transform thing, bool children)
         {
             var bounds = new Bounds(thing.position, Vector3.zero);
-            foreach (Renderer part in thing.GetComponentsInChildren<Renderer>())
+            Renderer[] renderers = children ? thing.GetComponentsInChildren<Renderer>() : thing.GetComponents<Renderer>();
+            foreach (Renderer part in renderers)
             {
                 if (!part.enabled || part is ParticleSystemRenderer || part.name == "Glow" || part.GetComponent<TMPro.TMP_Text>() != null)
                     continue;
@@ -158,6 +243,10 @@ namespace Collection.Story
             view.SetActive(false);
             Shader.SetGlobalFloat(TiltShiftDisabledId, 0f);
             showing = false;
+            foreach (Renderer part in hidden)
+                if (part != null)
+                    part.enabled = true;
+            hidden.Clear();
         }
 
         // Whether the land is out of the way between the two points (sampled along the line).
