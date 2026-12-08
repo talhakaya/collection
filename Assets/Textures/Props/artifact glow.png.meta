@@ -1,0 +1,1859 @@
+fileFormatVersion: 2
+guid: d4af406a9683da84ea67c4821918c621
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7585248350658169107
+    second: artifact glow_0
+  - first:
+      213: -4930585509440050308
+    second: artifact glow_1
+  - first:
+      213: -5044471894880128352
+    second: artifact glow_2
+  - first:
+      213: -907095035325289889
+    second: artifact glow_3
+  - first:
+      213: -8211687307339329136
+    second: artifact glow_4
+  - first:
+      213: -4543595384022274711
+    second: artifact glow_5
+  - first:
+      213: -4804351643141085393
+    second: artifact glow_6
+  - first:
+      213: 4707302611993870059
+    second: artifact glow_7
+  - first:
+      213: -5311456007325806249
+    second: artifact glow_8
+  - first:
+      213: -6904360372261239521
+    second: artifact glow_9
+  - first:
+      213: 4123407048346404525
+    second: artifact glow_10
+  - first:
+      213: -8273360793451743897
+    second: artifact glow_11
+  - first:
+      213: -8743367942731791134
+    second: artifact glow_12
+  - first:
+      213: 1070068235142939957
+    second: artifact glow_13
+  - first:
+      213: -4629383040819205699
+    second: artifact glow_14
+  - first:
+      213: 4461743149523096016
+    second: artifact glow_15
+  - first:
+      213: -8645966191940148263
+    second: artifact glow_16
+  - first:
+      213: -8560874553592991129
+    second: artifact glow_17
+  - first:
+      213: -8786262823666142380
+    second: artifact glow_18
+  - first:
+      213: 4566060646296602131
+    second: artifact glow_19
+  - first:
+      213: 5743317380021131548
+    second: artifact glow_20
+  - first:
+      213: -41162081416485415
+    second: artifact glow_21
+  - first:
+      213: 423497596639747353
+    second: artifact glow_22
+  - first:
+      213: 1631268816940963255
+    second: artifact glow_23
+  - first:
+      213: 4796163491666628894
+    second: artifact glow_24
+  - first:
+      213: 4239359575395036016
+    second: artifact glow_25
+  - first:
+      213: 5727566311599121228
+    second: artifact glow_26
+  - first:
+      213: 4648093396038584387
+    second: artifact glow_27
+  - first:
+      213: 8040962107206322808
+    second: artifact glow_28
+  - first:
+      213: 7580095686749258114
+    second: artifact glow_29
+  - first:
+      213: -7845501923892528773
+    second: artifact glow_30
+  - first:
+      213: -8664092768663393077
+    second: artifact glow_31
+  - first:
+      213: -2146570041375309098
+    second: artifact glow_32
+  - first:
+      213: -6518954778654941218
+    second: artifact glow_33
+  - first:
+      213: 6707386735891287602
+    second: artifact glow_34
+  - first:
+      213: 4752327899078553024
+    second: artifact glow_35
+  - first:
+      213: 6871613108619040642
+    second: artifact glow_36
+  - first:
+      213: -3491940738275900266
+    second: artifact glow_37
+  - first:
+      213: -3122686854585193767
+    second: artifact glow_38
+  - first:
+      213: 7073423384294246158
+    second: artifact glow_39
+  - first:
+      213: 4188645953369316603
+    second: artifact glow_40
+  - first:
+      213: -8639518387370684866
+    second: artifact glow_41
+  - first:
+      213: -2184029549016745744
+    second: artifact glow_42
+  - first:
+      213: -9132066932555721960
+    second: artifact glow_43
+  - first:
+      213: 3551997540092479667
+    second: artifact glow_44
+  - first:
+      213: -6848540708954810349
+    second: artifact glow_45
+  - first:
+      213: 1328078900371270511
+    second: artifact glow_46
+  - first:
+      213: 307371983314775526
+    second: artifact glow_47
+  - first:
+      213: 6215745623057733408
+    second: artifact glow_48
+  - first:
+      213: 2492623386461987144
+    second: artifact glow_49
+  - first:
+      213: -1105470860253784874
+    second: artifact glow_50
+  - first:
+      213: 2393015747766664514
+    second: artifact glow_51
+  - first:
+      213: 2474811335383278991
+    second: artifact glow_52
+  - first:
+      213: 6743407436924652613
+    second: artifact glow_53
+  - first:
+      213: 4729854457652334142
+    second: artifact glow_54
+  - first:
+      213: -3084301093694039659
+    second: artifact glow_55
+  - first:
+      213: 1900360723632096353
+    second: artifact glow_56
+  - first:
+      213: -2382083123383598236
+    second: artifact glow_57
+  - first:
+      213: -8758361751753509689
+    second: artifact glow_58
+  - first:
+      213: 1900132712943119196
+    second: artifact glow_59
+  - first:
+      213: 1031869829180355211
+    second: artifact glow_60
+  - first:
+      213: 7971183300640058075
+    second: artifact glow_61
+  - first:
+      213: 2553350569505983459
+    second: artifact glow_62
+  - first:
+      213: 6290506674817851599
+    second: artifact glow_63
+  - first:
+      213: -9108780232218403273
+    second: artifact glow_64
+  - first:
+      213: 7927532231537697869
+    second: artifact glow_65
+  - first:
+      213: 1752499310466324297
+    second: artifact glow_66
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: artifact glow_0
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 501
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3190912cf27344960800000000000000
+      internalID: 7585248350658169107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_1
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 491
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7b232f3a9a039bb0800000000000000
+      internalID: -4930585509440050308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_2
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 489
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a27a32d98f6ef9b0800000000000000
+      internalID: -5044471894880128352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_3
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 491
+        width: 32
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5a6ae11fd95963f0800000000000000
+      internalID: -907095035325289889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_4
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 486
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 091947fb6e93a0e80800000000000000
+      internalID: -8211687307339329136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_5
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 488
+        width: 24
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96d6f3c3218e1f0c0800000000000000
+      internalID: -4543595384022274711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_6
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 492
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f27e28692a3835db0800000000000000
+      internalID: -4804351643141085393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_7
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 490
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: beeb92609c2b35140800000000000000
+      internalID: 4707302611993870059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_8
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 20
+        width: 484
+        height: 475
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7511b3317eae946b0800000000000000
+      internalID: -5311456007325806249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_9
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 489
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f15c51282d8ce20a0800000000000000
+      internalID: -6904360372261239521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_10
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 479
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da6870d1dd8493930800000000000000
+      internalID: 4123407048346404525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_11
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 371
+        width: 28
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7653aa7413e1f2d80800000000000000
+      internalID: -8273360793451743897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_12
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 369
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e40fe03e2159a680800000000000000
+      internalID: -8743367942731791134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_13
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 336
+        width: 26
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 535cf11f365a9de00800000000000000
+      internalID: 1070068235142939957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_14
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 347
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db9e0c2e6a021cfb0800000000000000
+      internalID: -4629383040819205699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_15
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 340
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d15b5251cb4bed30800000000000000
+      internalID: 4461743149523096016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_16
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 338
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d3ee558e8b530880800000000000000
+      internalID: -8645966191940148263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_17
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 339
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 762b86273f9a13980800000000000000
+      internalID: -8560874553592991129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_18
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 332
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 453b824738ce01680800000000000000
+      internalID: -8786262823666142380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_19
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 325
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 316466d37f7ed5f30800000000000000
+      internalID: 4566060646296602131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_20
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 315
+        width: 19
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c199c7c4abc54bf40800000000000000
+      internalID: 5743317380021131548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_21
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 323
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d564f61e43cd6ff0800000000000000
+      internalID: -41162081416485415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_22
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 326
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91d91f202d090e500800000000000000
+      internalID: 423497596639747353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_23
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 332
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b510fe985e63a610800000000000000
+      internalID: 1631268816940963255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_24
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 320
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e119c75d8456f8240800000000000000
+      internalID: 4796163491666628894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_25
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 317
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07b629e921b35da30800000000000000
+      internalID: 4239359575395036016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_26
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 311
+        width: 8
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c432c56e6376c7f40800000000000000
+      internalID: 5727566311599121228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_27
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 322
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34808b92158518040800000000000000
+      internalID: 4648093396038584387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_28
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 312
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87ac8640f6c379f60800000000000000
+      internalID: 8040962107206322808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_29
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 312
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2810924bdd8e13960800000000000000
+      internalID: 7580095686749258114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_30
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 309
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b79fdb5419d2f1390800000000000000
+      internalID: -7845501923892528773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_31
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 286
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcca9cef785f2c780800000000000000
+      internalID: -8664092768663393077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_32
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 301
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d2445e9be9d532e0800000000000000
+      internalID: -2146570041375309098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_33
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 287
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edfdf6fea250885a0800000000000000
+      internalID: -6518954778654941218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_34
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 282
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23e87f3f2bc651d50800000000000000
+      internalID: 6707386735891287602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_35
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 268
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cd61c89b09a3f140800000000000000
+      internalID: 4752327899078553024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_36
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 270
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 287d72507bfdc5f50800000000000000
+      internalID: 6871613108619040642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_37
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 273
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 694895e46622a8fc0800000000000000
+      internalID: -3491940738275900266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_38
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 273
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9daeaa7b9dcf9a4d0800000000000000
+      internalID: -3122686854585193767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_39
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 258
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e07ccc66719d92260800000000000000
+      internalID: 7073423384294246158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_40
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 255
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfc947c5d4f012a30800000000000000
+      internalID: 4188645953369316603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_41
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 261
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3e80520dc34a1880800000000000000
+      internalID: -8639518387370684866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_42
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 266
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f876e752b4c0b1e0800000000000000
+      internalID: -2184029549016745744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_43
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 217
+        width: 30
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 813dce33281644180800000000000000
+      internalID: -9132066932555721960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_44
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 250
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b8064481fa3b4130800000000000000
+      internalID: 3551997540092479667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_45
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 251
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31852f4a28815f0a0800000000000000
+      internalID: -6848540708954810349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_46
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 246
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6b225239b84e6210800000000000000
+      internalID: 1328078900371270511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_47
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 238
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ed6267b031044400800000000000000
+      internalID: 307371983314775526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_48
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 229
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0279b8436b3c24650800000000000000
+      internalID: 6215745623057733408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_49
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 195
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 841e5e473c3979220800000000000000
+      internalID: 2492623386461987144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_50
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 197
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d417011c1498a0f0800000000000000
+      internalID: -1105470860253784874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_51
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 150
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24d3c83d423b53120800000000000000
+      internalID: 2393015747766664514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_52
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 54
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8561a32ccb485220800000000000000
+      internalID: 2474811335383278991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_53
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 59
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54c0f95f555659d50800000000000000
+      internalID: 6743407436924652613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_54
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 62
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3e4aa3c191d3a140800000000000000
+      internalID: 4729854457652334142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_55
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 56
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59994022f7c5235d0800000000000000
+      internalID: -3084301093694039659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_56
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 56
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 164023572007f5a10800000000000000
+      internalID: 1900360723632096353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_57
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 62
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4638445250421fed0800000000000000
+      internalID: -2382083123383598236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_58
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 56
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c43d5cf36c047680800000000000000
+      internalID: -8758361751753509689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_59
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 35
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5be21592a0ae5a10800000000000000
+      internalID: 1900132712943119196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_60
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 42
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b82fcbe7420f15e00800000000000000
+      internalID: 1031869829180355211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_61
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 42
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bda2d229af45f9e60800000000000000
+      internalID: 7971183300640058075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_62
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 29
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3eb027290d25f6320800000000000000
+      internalID: 2553350569505983459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_63
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 29
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc0edb10e7e5c4750800000000000000
+      internalID: 6290506674817851599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_64
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 33
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73e9581a3ac179180800000000000000
+      internalID: -9108780232218403273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_65
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 19
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d44a34e0090440e60800000000000000
+      internalID: 7927532231537697869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: artifact glow_66
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 21
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 947567576d0225810800000000000000
+      internalID: 1752499310466324297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      artifact glow_0: 7585248350658169107
+      artifact glow_1: -4930585509440050308
+      artifact glow_10: 4123407048346404525
+      artifact glow_11: -8273360793451743897
+      artifact glow_12: -8743367942731791134
+      artifact glow_13: 1070068235142939957
+      artifact glow_14: -4629383040819205699
+      artifact glow_15: 4461743149523096016
+      artifact glow_16: -8645966191940148263
+      artifact glow_17: -8560874553592991129
+      artifact glow_18: -8786262823666142380
+      artifact glow_19: 4566060646296602131
+      artifact glow_2: -5044471894880128352
+      artifact glow_20: 5743317380021131548
+      artifact glow_21: -41162081416485415
+      artifact glow_22: 423497596639747353
+      artifact glow_23: 1631268816940963255
+      artifact glow_24: 4796163491666628894
+      artifact glow_25: 4239359575395036016
+      artifact glow_26: 5727566311599121228
+      artifact glow_27: 4648093396038584387
+      artifact glow_28: 8040962107206322808
+      artifact glow_29: 7580095686749258114
+      artifact glow_3: -907095035325289889
+      artifact glow_30: -7845501923892528773
+      artifact glow_31: -8664092768663393077
+      artifact glow_32: -2146570041375309098
+      artifact glow_33: -6518954778654941218
+      artifact glow_34: 6707386735891287602
+      artifact glow_35: 4752327899078553024
+      artifact glow_36: 6871613108619040642
+      artifact glow_37: -3491940738275900266
+      artifact glow_38: -3122686854585193767
+      artifact glow_39: 7073423384294246158
+      artifact glow_4: -8211687307339329136
+      artifact glow_40: 4188645953369316603
+      artifact glow_41: -8639518387370684866
+      artifact glow_42: -2184029549016745744
+      artifact glow_43: -9132066932555721960
+      artifact glow_44: 3551997540092479667
+      artifact glow_45: -6848540708954810349
+      artifact glow_46: 1328078900371270511
+      artifact glow_47: 307371983314775526
+      artifact glow_48: 6215745623057733408
+      artifact glow_49: 2492623386461987144
+      artifact glow_5: -4543595384022274711
+      artifact glow_50: -1105470860253784874
+      artifact glow_51: 2393015747766664514
+      artifact glow_52: 2474811335383278991
+      artifact glow_53: 6743407436924652613
+      artifact glow_54: 4729854457652334142
+      artifact glow_55: -3084301093694039659
+      artifact glow_56: 1900360723632096353
+      artifact glow_57: -2382083123383598236
+      artifact glow_58: -8758361751753509689
+      artifact glow_59: 1900132712943119196
+      artifact glow_6: -4804351643141085393
+      artifact glow_60: 1031869829180355211
+      artifact glow_61: 7971183300640058075
+      artifact glow_62: 2553350569505983459
+      artifact glow_63: 6290506674817851599
+      artifact glow_64: -9108780232218403273
+      artifact glow_65: 7927532231537697869
+      artifact glow_66: 1752499310466324297
+      artifact glow_7: 4707302611993870059
+      artifact glow_8: -5311456007325806249
+      artifact glow_9: -6904360372261239521
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

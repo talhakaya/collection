@@ -28,6 +28,12 @@ namespace Collection.Story
         public float bobHeight = 0.08f;
         public float bobSpeed = 1.6f;
 
+        [Header("Glow")]
+        [Tooltip("A soft picture behind it, facing the camera and turning (Glow Billboard), to set it apart from everything else lying about. None: no glow.")]
+        public Material glow;
+        [Tooltip("How big the glow's picture is across (m).")]
+        public float glowSize = 2.6f;
+
         [Header("Following")]
         [Tooltip("How far behind what it follows it keeps (m).")]
         public float spacing = 0.9f;
@@ -49,8 +55,26 @@ namespace Collection.Story
         {
             if (visual != null)
                 visualStart = visual.localPosition;
+            if (glow != null)
+                MakeGlow();
             // Not all bobbing together.
             phase = Mathf.Abs(id != null ? id.GetHashCode() % 628 : 0) * 0.01f;
+        }
+
+        // The glow, about the middle of what is seen. (A quad: the Glow Billboard shader faces it to the camera.)
+        void MakeGlow()
+        {
+            GameObject card = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            card.name = "Glow";
+            Destroy(card.GetComponent<Collider>());
+            card.transform.SetParent(transform, false);
+            card.transform.localPosition = visual != null ? visual.localPosition : Vector3.zero;
+            card.transform.localScale = Vector3.one * glowSize;
+            card.layer = gameObject.layer;
+            var renderer = card.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = glow;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
         }
 
         // For the NPCTrigger's onConversationEnd: asks whether to play the game, and plays it. Once won, the
