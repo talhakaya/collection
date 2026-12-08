@@ -9,8 +9,9 @@ namespace Collection.Story
     // talks to it (the Therapist: centred lines, no name - DialogueUI's speakerStyles). A level's final boss is
     // offered from one (LevelBoss), and the next level can open on one before it begins (FieldArrival).
     //
-    // The couch is far too big for the character, which sits back in it with its legs straight out along the seat,
-    // like a child's. It is built when needed, from boxes, out of the way of the level, and seen in the studio view
+    // The couch, an armchair for one, is far too big for the character, which sits back in it with its legs
+    // straight out along the seat, like a child's. The view is handheld, by someone not much trying to keep it
+    // still: it rises and falls with their breathing, drifts about, and trembles. It is built when needed, from boxes, out of the way of the level, and seen in the studio view
     // (CameraMan.EnterStudio): the character's layer alone, on black. The character is posed sitting in code, over
     // its idle.
     //
@@ -25,7 +26,8 @@ namespace Collection.Story
         public Vector3 place = new Vector3(0f, 400f, 0f);
 
         [Header("The couch (m)")]
-        public float width = 3.4f;
+        [Tooltip("For one: the seat between the arms only a little wider than the character.")]
+        public float width = 2.1f;
         [Tooltip("How high the top of the seat cushion is.")]
         public float seatHeight = 0.95f;
         [Tooltip("From the front of the seat to the back cushion: longer than the character's legs.")]
@@ -47,6 +49,19 @@ namespace Collection.Story
         [Tooltip("Seconds the black takes to fade, in and out.")]
         public float fadeTime = 1.2f;
 
+        [Header("Handheld")]
+        [Tooltip("Breaths a second, and how far each lifts the camera (m) and tips it (degrees).")]
+        public float breathRate = 0.23f;
+        public float breathLift = 0.07f;
+        public float breathTip = 0.8f;
+        [Tooltip("The slow wander of tired hands: how fast (about once in this many seconds), how far (m), and how much it turns (degrees: up and down, side to side, rolled).")]
+        public float driftSeconds = 3.5f;
+        public float driftMove = 0.14f;
+        public Vector3 driftTurn = new Vector3(2.2f, 3f, 2.4f);
+        [Tooltip("The quick shake of the hands (degrees), and how fast it is (a second).")]
+        public float tremor = 0.35f;
+        public float tremorRate = 4f;
+
         public bool IsOpen { get; private set; }
 
         Transform couch;
@@ -60,6 +75,9 @@ namespace Collection.Story
         Transform leftUpperArm, rightUpperArm, leftLowerArm, rightLowerArm;
         Vector3 placeBefore;
         Quaternion facingBefore;
+        Vector3 viewPlace;
+        Quaternion viewFacing;
+        float viewSince;
 
         // From a black screen.
         public IEnumerator Open()
@@ -108,7 +126,10 @@ namespace Collection.Story
             lens.FieldOfView = fieldOfView;
             camera.Lens = lens;
             camera.Priority = new PrioritySettings { Enabled = true, Value = priority };
-            view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(aim - from, Vector3.up));
+            viewPlace = from;
+            viewFacing = Quaternion.LookRotation(aim - from, Vector3.up);
+            viewSince = Random.Range(0f, 100f);
+            view.transform.SetPositionAndRotation(viewPlace, viewFacing);
             Main.inst.camera.EnterStudio(view);
 
             // A frame for the view to cut to it and the pose to take, then out of the black.
@@ -161,6 +182,30 @@ namespace Collection.Story
             PlayerControl control = PlayerControl.Of(player);
             control.MoveTo(placeBefore, facingBefore);
             control.Release(this);
+        }
+
+        // The camera held by hand, before the Cinemachine brain takes its place for the frame.
+        void Update()
+        {
+            if (!IsOpen || view == null)
+                return;
+            viewSince += Time.deltaTime;
+            float t = viewSince;
+            float breath = Mathf.Sin(t * breathRate * Mathf.PI * 2f);
+            float drift = 1f / Mathf.Max(0.1f, driftSeconds);
+            Vector3 move = new Vector3(Wander(t * drift, 0f), Wander(t * drift, 10f) * 0.6f, Wander(t * drift, 20f)) * driftMove
+                + Vector3.up * (breath * breathLift);
+            Vector3 turn = new Vector3(
+                Wander(t * drift, 30f) * driftTurn.x + breath * breathTip + Wander(t * tremorRate, 60f) * tremor,
+                Wander(t * drift, 40f) * driftTurn.y + Wander(t * tremorRate, 70f) * tremor,
+                Wander(t * drift, 50f) * driftTurn.z + Wander(t * tremorRate, 80f) * tremor * 0.5f);
+            view.transform.SetPositionAndRotation(viewPlace + viewFacing * move, viewFacing * Quaternion.Euler(turn));
+        }
+
+        // Smooth noise from -1 to 1, a different line of it for each `lane`.
+        static float Wander(float t, float lane)
+        {
+            return (Mathf.PerlinNoise(t, lane) - 0.5f) * 2f + (Mathf.PerlinNoise(t * 2.3f, lane + 5f) - 0.5f) * 0.6f;
         }
 
         IEnumerator Fade(CanvasGroup black, float from, float to)

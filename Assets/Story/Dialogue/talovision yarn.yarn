@@ -50,7 +50,7 @@ TV: sorry that was too harsh
 God: our little guy, he...
 God: he wishes he could be more like TV.
 God: and for that, the sea needs to go.
-God: this is where our story starts.
+God: this is where our story begins.
 <<cutscene land>>
 ===
 
@@ -158,15 +158,37 @@ title: DesertBoss
 ---
 // On the couch, on black, before the desert's boss (Ode to Pixel Days). Placeholder lines: rewrite freely.
 Therapist: so.
-Therapist: how did that make you feel?
-Therapist: take your time.
+Therapist: what's this all about then?
+Therapist: a huge tv, a box, on a desert?
+Therapist: actually, scratch that.
+Therapist: I have an idea what you are getting at.
+Therapist: I'm more curious about this next thing...
+Therapist: one of your very first games.
+Therapist: and it's immediately clear that you are going for something here.
+Therapist: some type of expression.
+Therapist: but you'll need to tell me what this expresses for you.
+Therapist: I'm sorry to say, but otherwise I don't think you can go on.
 ===
 
 title: DesertBossAfter
 ---
 // On the couch again, after the boss, before the fall into the grassy field. Delete this node to skip it.
-Therapist: and how do you feel now?
-Therapist: same time next week.
+Therapist: right.
+Therapist: so why did you make this?
+Therapist: I know creatives hate being asked "where do you get your ideas"
+Therapist: but if asked correctly, it is a real question.
+Therapist: everything has a reason, if you ask me.
+Therapist: I know a lot of people don't like to dig in.
+Therapist: it almost spoils the experience.
+Therapist: if you over-psychoanalyze, you might spoil your life.
+Therapist: the magic of it, feeling in the moment.
+Therapist: as much as it is useful to be able to look at yourself from outside,
+Therapist: does it even matter if you are never in the moment?
+Therapist: back to the game.
+Therapist: is it fair to say the main themes are "feeling ugly", and "wanting to fit in"?
+Therapist: ah, I guess you don't want to talk about.
+Therapist: that's alright, we'll get there.
+Therapist: see you next time.
 ===
 
 title: FieldCube1

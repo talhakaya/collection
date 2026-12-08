@@ -13166,7 +13166,7 @@ MonoBehaviour:
   player: {fileID: 1500000002}
   couchMaterial: {fileID: 2100000, guid: db91501bc67300644ba449327e26816b, type: 2}
   place: {x: 0, y: 400, z: 0}
-  width: 3.4
+  width: 2.1
   seatHeight: 0.95
   seatDepth: 1.25
   backHeight: 2.5
