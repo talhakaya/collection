@@ -515,7 +515,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03360b8ed471a784680fb79140d7ac55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  track: {fileID: 8300000, guid: 5c2ecdf9658cb5b4588d6487db89bec9, type: 3}
+  track: {fileID: 8300000, guid: 5b00a624fe079a5418b6d9e668646993, type: 3}
   loop: 1
   after: 
   until: 

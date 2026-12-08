@@ -159,10 +159,14 @@ namespace Collection.Story
                     held = Under(at);
                     mouseHeld = mouse != null && mouse.leftButton.wasPressedThisFrame;
                     if (held != null)
+                    {
                         grabbedAt = Picture(held.root.localPosition) - at;
+                        UISound.PickUp();
+                    }
                 }
                 else if ((button && !mouseHeld) || released)
                 {
+                    UISound.Drop();
                     Drop(held);
                     held = null;
                 }

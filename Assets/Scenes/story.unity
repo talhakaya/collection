@@ -4066,6 +4066,8 @@ MonoBehaviour:
   cameraPitch: 14
   fieldOfView: 36
   priority: 50
+  hitSound: {fileID: 8300000, guid: e6225657a227b8b4c9c67f24ad25a505, type: 3}
+  hitVolume: 1
   slant: 28
   facesAside: 20
   faceDistance: 1.9

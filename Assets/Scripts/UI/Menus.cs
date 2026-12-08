@@ -431,6 +431,7 @@ namespace Collection.UI
 				{
 					selected.whiteness = 1f;
 					selected.step?.Invoke(1);
+					UISound.Press();
 				}
 				return;
 			}
@@ -482,6 +483,7 @@ namespace Collection.UI
 				int at = ((screen.selected + by * i) % count + count) % count;
 				if (screen.items[at].Selectable)
 				{
+					if (at != screen.selected) UISound.Select();
 					screen.selected = at;
 					return;
 				}
@@ -497,6 +499,7 @@ namespace Collection.UI
 			}
 			else if (item.kind == MenuItem.Kind.Choice)
 			{
+				UISound.Select();
 				item.step?.Invoke(by);
 			}
 		}
@@ -541,6 +544,7 @@ namespace Collection.UI
 				if (!item.Selectable || item.row == null || !item.row.gameObject.activeSelf) continue;
 				if (!RectTransformUtility.RectangleContainsScreenPoint(item.row, position, null)) continue;
 
+				if (screen.selected != i) UISound.Select();
 				screen.selected = i;
 				if (!clicked) return false;
 
@@ -551,6 +555,7 @@ namespace Collection.UI
 						break;
 					case MenuItem.Kind.Choice:
 						item.whiteness = 1f;
+						UISound.Press();
 						// The left half of the value steps back, the rest forward.
 						RectTransformUtility.ScreenPointToLocalPointInRectangle(item.row, position, null, out Vector2 local);
 						item.step?.Invoke(local.x > 0f && local.x < RowWidth * 0.25f ? -1 : 1);
@@ -571,6 +576,7 @@ namespace Collection.UI
 		/// that the white is seen before another screen takes its place.
 		private void Choose(MenuItem item)
 		{
+			UISound.Press();
 			item.whiteness = 1f;
 			chosen = item;
 			chosenAt = Time.unscaledTime + look.chosenPause;

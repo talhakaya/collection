@@ -296,7 +296,10 @@ namespace Collection.Story
                 if (hint != null && !hint.activeSelf)
                     hint.SetActive(true);
                 if (Main.inst.input.interactPressed || Clicked())
+                {
+                    UISound.Select();
                     break;
+                }
             }
 
             if (this == null)
@@ -355,13 +358,19 @@ namespace Collection.Story
                 {
                     verticalHeld = vertical;
                     if (vertical != 0)
+                    {
                         selectedOption = ((selectedOption - vertical) % count + count) % count;
+                        UISound.Select();
+                    }
                 }
 
                 // The mouse: the option under it is the selected one, and a click picks it.
                 int under = OptionUnderMouse(count);
-                if (under >= 0 && MouseMoved())
+                if (under >= 0 && MouseMoved() && under != selectedOption)
+                {
                     selectedOption = under;
+                    UISound.Select();
+                }
 
                 ShowSelection(count);
                 if (Time.unscaledTime < ready)
@@ -375,6 +384,7 @@ namespace Collection.Story
             if (this == null || picked < 0)
                 return null;
 
+            UISound.Press();
             optionsMenu.SetActive(false);
             if (currentNpcTrigger != null)
                 currentNpcTrigger.OnOptionSelected(picked);

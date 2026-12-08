@@ -47,6 +47,10 @@ namespace Collection.Story
         public float fieldOfView = 36f;
         [Tooltip("The camera's priority: over every other camera of the level.")]
         public int priority = 50;
+        [Tooltip("Played as each blow lands, at a slightly different pitch each time.")]
+        public AudioClip hitSound;
+        [Range(0f, 1f)] public float hitVolume = 1f;
+        AudioSource hitSource;
         [Tooltip("How far round toward the camera the hammer is, from straight to the right of the picture (degrees): the side being hit is seen at that slant.")]
         [Range(0f, 60f)] public float slant = 28f;
         [Tooltip("For the blows from above the character faces the camera, turned this far toward the hammer's side (degrees).")]
@@ -324,6 +328,17 @@ namespace Collection.Story
                     face.Show(pain, true);
                 if (impact != null)
                     impact.Hit();
+                if (hitSound != null)
+                {
+                    if (hitSource == null)
+                    {
+                        hitSource = gameObject.AddComponent<AudioSource>();
+                        hitSource.playOnAwake = false;
+                        hitSource.spatialBlend = 0f;
+                    }
+                    hitSource.pitch = Random.Range(0.92f, 1.08f);
+                    hitSource.PlayOneShot(hitSound, hitVolume);
+                }
                 float before = sphere[blow.side];
                 Vector3 stood = player.position;
                 for (float t = 0f; t < stayTime; t += Time.deltaTime)
