@@ -34,6 +34,8 @@ namespace Collection.Story
         public Bicycle bicycle;
         [Tooltip("A character lower than this has fallen out of the world, and is put back on the ground (m).")]
         public float fallenBelow = -30f;
+        [Tooltip("What the level's edges look like near the character (LevelBounds.barrier): Digital Barrier.")]
+        public Material barrier;
 
         void OnEnable()
         {
@@ -49,7 +51,13 @@ namespace Collection.Story
         {
             // A level with no edges set up in its scene gets the usual ones.
             if (FindFirstObjectByType<LevelBounds>(FindObjectsInactive.Include) == null)
-                new GameObject("Level Bounds").AddComponent<LevelBounds>();
+            {
+                // (Off while it is set up: it builds the walls as it wakes.)
+                var bounds = new GameObject("Level Bounds");
+                bounds.SetActive(false);
+                bounds.AddComponent<LevelBounds>().barrier = barrier;
+                bounds.SetActive(true);
+            }
         }
 
         Vector3 startPlace;

@@ -26,6 +26,11 @@ namespace Collection.Story
         public float top = 220f;
         public float bottom = -40f;
         public float thickness = 6f;
+        [Tooltip("Drawn on the walls' inner faces (Digital Barrier): seen near the character only. Empty: the walls are not seen.")]
+        public Material barrier;
+        [Tooltip("How far the drawn walls reach under and over the land (m).")]
+        public float barrierBelow = 15f;
+        public float barrierAbove = 40f;
         [Tooltip("The Cinemachine cameras kept inside. Empty: every one in the scene that follows something (the outdoor and the cave camera).")]
         public CinemachineCamera[] cameras;
 
@@ -68,6 +73,8 @@ namespace Collection.Story
             Wall("Wall East", new Vector3(maxX + thickness * 0.5f, middleY, middleZ), new Vector3(thickness, height, depth + thickness * 2f));
             Wall("Wall South", new Vector3(middleX, middleY, minZ - thickness * 0.5f), new Vector3(width + thickness * 2f, height, thickness));
             Wall("Wall North", new Vector3(middleX, middleY, maxZ + thickness * 0.5f), new Vector3(width + thickness * 2f, height, thickness));
+            if (barrier != null)
+                Drawn(minX, maxX, minZ, maxZ);
 
             // The cameras' boxes, one for each: a camera stands behind and above what it follows, so its box is the
             // walls' rectangle moved by that much, and drawn in by how far the picture reaches each way from the
@@ -102,6 +109,52 @@ namespace Collection.Story
                     confiner = camera.gameObject.AddComponent<CinemachineConfiner3D>();
                 confiner.BoundingVolume = box;
             }
+        }
+
+        static readonly int BarrierCentreId = Shader.PropertyToID("_BarrierCentre");
+
+        // The walls drawn: one mesh of the four inner faces, round the rectangle.
+        void Drawn(float minX, float maxX, float minZ, float maxZ)
+        {
+            var corners = new[]
+            {
+                new Vector3(minX, 0f, minZ), new Vector3(maxX, 0f, minZ),
+                new Vector3(maxX, 0f, maxZ), new Vector3(minX, 0f, maxZ),
+            };
+            var vertices = new System.Collections.Generic.List<Vector3>();
+            var triangles = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 a = corners[i], b = corners[(i + 1) % 4];
+                int at = vertices.Count;
+                vertices.Add(a + Vector3.down * barrierBelow);
+                vertices.Add(b + Vector3.down * barrierBelow);
+                vertices.Add(b + Vector3.up * barrierAbove);
+                vertices.Add(a + Vector3.up * barrierAbove);
+                triangles.AddRange(new[] { at, at + 2, at + 1, at, at + 3, at + 2 });
+            }
+            var mesh = new Mesh { name = "Barrier" };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+
+            var drawn = new GameObject("Barrier");
+            drawn.transform.SetParent(transform, false);
+            drawn.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = drawn.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = barrier;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            drawn.layer = 2;
+        }
+
+        // Where the character is, for the drawn walls. (Far off when there is none, so none of it shows.)
+        void Update()
+        {
+            if (barrier == null)
+                return;
+            PlayerMovement player = PlayerMovement.Current;
+            Shader.SetGlobalVector(BarrierCentreId, player != null ? player.transform.position + Vector3.up : new Vector3(0f, -10000f, 0f));
         }
 
         void Wall(string name, Vector3 at, Vector3 size)

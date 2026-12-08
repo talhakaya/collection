@@ -12089,6 +12089,7 @@ MonoBehaviour:
   - {fileID: 406303409}
   bicycle: {fileID: 0}
   fallenBelow: -30
+  barrier: {fileID: 2100000, guid: 890285d207917504e8bdc16579d8c412, type: 2}
 --- !u!4 &675054525
 Transform:
   m_ObjectHideFlags: 0
