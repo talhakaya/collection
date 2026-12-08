@@ -10,7 +10,7 @@ namespace Collection.Story
     //
     // Each Hit sends a front out from the silhouette that reaches past the edges of the screen in `rise` seconds,
     // the lines showing behind it; then they fade away over `fall`. Nothing jumps: the lines come in behind the
-    // front, and go out slowly. Hits closer together than that are each a front of their own, and a pixel shows
+    // front, and go out quickly - half a second in all. Hits closer together than that are each a front of their own, and a pixel shows
     // the strongest of those that have reached it - so a new one only ever brings lines up, sweeping out over the
     // older ones as they fade. Four are kept; a fifth takes the place of the oldest.
     //
@@ -19,9 +19,9 @@ namespace Collection.Story
     public class ImpactRings : MonoBehaviour
     {
         [Tooltip("Seconds a hit's lines take to reach the edges of the screen.")]
-        public float rise = 0.6f;
+        public float rise = 0.3f;
         [Tooltip("Seconds they then take to fade away.")]
-        public float fall = 4.4f;
+        public float fall = 0.2f;
         [Tooltip("How soft the edge of a hit's front is (pixels at 1080 high): the lines come in through it.")]
         public float softness = 160f;
 
