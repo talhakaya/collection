@@ -265,6 +265,8 @@ namespace Collection.Story
                 Texture2D eyeTexture = catalog.Eyes(eyeType);
                 SetTexture(eyeLeft, eyeTexture);
                 SetTexture(eyeRight, eyeTexture);
+                // An eye type with no picture (None): no eyes, for a mask that draws its own.
+                eyeLeft.enabled = eyeRight.enabled = eyeTexture != null && !televisionHead;
             }
 
             if (mask != null)
@@ -282,10 +284,11 @@ namespace Collection.Story
         {
             if (headPart != null && headPart.TryGetComponent(out Renderer head))
                 head.enabled = !televisionHead;
+            bool eyes = !televisionHead && catalog != null && catalog.Eyes(eyeType) != null;
             if (eyeLeft != null)
-                eyeLeft.enabled = !televisionHead;
+                eyeLeft.enabled = eyes;
             if (eyeRight != null)
-                eyeRight.enabled = !televisionHead;
+                eyeRight.enabled = eyes;
             if (mask != null && televisionHead)
                 mask.enabled = false;
         }

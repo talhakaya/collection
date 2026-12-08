@@ -166,6 +166,9 @@ MonoBehaviour:
   - name: Sleepy
     id: sleepy
     texture: {fileID: 2800000, guid: 64180d3df3e606242ae553c9f925419d, type: 3}
+  - name: None
+    id: none
+    texture: {fileID: 0}
   masks:
   - name: Tribal
     id: tribal
@@ -173,6 +176,9 @@ MonoBehaviour:
   - name: Bandit
     id: bandit
     texture: {fileID: 2800000, guid: 70721bbbd4f04d94db4addfc57142731, type: 3}
+  - name: Cave Guy
+    id: cave_guy
+    texture: {fileID: 2800000, guid: e9d48cbb54e407a43a2f42fa334c6579, type: 3}
   tops:
   - name: T-Shirt
     id: t_shirt
@@ -206,6 +212,14 @@ MonoBehaviour:
       texture: {fileID: 2800000, guid: 1c4452ccbb22284448dc5f9e46ae56d3, type: 3}
       size: 0.4
       strength: 1
+  - name: None
+    id: none
+    coverage: 0
+    pieces: {fileID: 0}
+    pattern:
+      texture: {fileID: 0}
+      size: 0.5
+      strength: 1
   bottoms:
   - name: Trousers & Shoes
     id: trousers_shoes
@@ -234,6 +248,14 @@ MonoBehaviour:
   - name: Barefoot Shorts
     id: barefoot_shorts
     coverage: 34
+    pieces: {fileID: 0}
+    pattern:
+      texture: {fileID: 0}
+      size: 0.5
+      strength: 1
+  - name: None
+    id: none
+    coverage: 0
     pieces: {fileID: 0}
     pattern:
       texture: {fileID: 0}
