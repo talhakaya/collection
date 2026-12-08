@@ -60,6 +60,8 @@ Glue: I am the glue.
 Glue: I met many like you before.
 Glue: to each man I say the same
 Glue: I will come with you if you listen to my story
+Glue: they never do...
+Glue: pffft. men, am I right?
 ===
 
 title: GotGlue
@@ -142,8 +144,13 @@ TV: I am proud of you for going through with this.
 TV: in a sense, now I am your creator as well.
 TV: you are perfectly capable of moving on.
 <<cutscene Box>>
+TV: I know all the long nights you spent
+TV: wishing you could fit here.
+TV: but we worked hard on this.
+TV: I know you can do it.
 TV: get into this box.
 TV: you will see, once impossible, is now a pleasant fit.
+TV: I am proud of you, son.
 <<cutscene IntoTheBox>>
 ===
 
@@ -189,8 +196,17 @@ Cube 4: (placeholder: what cube 4 says when you have it)
 
 title: FieldHelper
 ---
-Villager: Hey, are you alright?
-Villager: Follow me, I'll get you to our town to heal.
+Villager: oh my... are you okay?
+Villager: that looked painful.
+Villager: but I can help.
+Villager: come visit our village when you can.
+Villager: we will support you.
+Villager: we will be so happy that you are here with us.
+Villager: as you can see, you and I are like-minded.
+Villager: our heads are so similar.
+Villager: and like-minded people should stick together.
+Villager: oh by the way, that bike over there.
+Villager: you can use that. that should help you get to the village, quicker.
 ===
 
 title: GreeterFirst

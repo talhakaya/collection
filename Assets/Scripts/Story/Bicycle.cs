@@ -114,7 +114,7 @@ namespace Collection.Story
         [Tooltip("How hard the bicycle is thrown (m/s).")]
         public float crashThrow = 5f;
         [Tooltip("Riding into a barrel breaks it and the bicycle goes on through. This often, the rider comes off as well.")]
-        [Range(0f, 1f)] public float barrelFallChance = 0.2f;
+        [Range(0f, 1f)] public float barrelFallChance = 0f;
 
         [Header("The rider")]
         [Tooltip("The rider's weight on the frame (kg).")]
