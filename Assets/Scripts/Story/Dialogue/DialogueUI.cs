@@ -18,6 +18,10 @@ namespace Collection.Story
     // It tells the conversation's NPCTrigger when each line starts and ends and which option was picked, which is
     // where anything that should happen in the scene is hooked up.
     //
+    // A line comes up word by word (secondsPerWord, longer after a comma or the end of a sentence), each word with a
+    // noise from its speaker's voice (voices: short sounds, one picked at random, at a slightly random pitch). A
+    // press while it is coming up shows the rest at once; the next one moves on.
+    //
     // After the user's own DialogueUI, for Yarn Spinner 3 (a presenter with async methods, where version 2 had a
     // view with callbacks).
     public class DialogueUI : DialoguePresenterBase
@@ -58,6 +62,29 @@ namespace Collection.Story
         [Tooltip("The same for a line in the middle of the screen.")]
         public GameObject centreContinueHint;
 
+        [Header("Words coming up")]
+        [Tooltip("Seconds between one word and the next. 0: the whole line at once.")]
+        public float secondsPerWord = 0.09f;
+        [Tooltip("Times as long after a word ending in a comma (or ; :) ...")]
+        public float commaPause = 2.5f;
+        [Tooltip("...and after one ending a sentence (. ! ? ...).")]
+        public float sentencePause = 4f;
+
+        [Serializable]
+        public class Voice
+        {
+            [Tooltip("The speaker's name as written in the Yarn script, before the colon. Empty: anyone without a voice of their own.")]
+            public string speaker;
+            public List<AudioClip> noises = new List<AudioClip>();
+            [Range(0f, 1f)] public float volume = 0.6f;
+            public float pitchMin = 0.92f;
+            public float pitchMax = 1.08f;
+            [Tooltip("A noise every this many words (1: every word).")]
+            [Min(1)] public int everyWords = 1;
+        }
+        [Tooltip("The noises a speaker makes as its words come up.")]
+        public List<Voice> voices = new List<Voice>();
+
         [Tooltip("Space between two options (in the canvas's units).")]
         public float optionGap = 10f;
 
@@ -73,12 +100,17 @@ namespace Collection.Story
         // that brought them up does not also dismiss them.
         const float InputDelay = 0.3f;
 
+        AudioSource voiceSource;
+        AudioClip lastNoise;
         int selectedOption;
         int verticalHeld;
         bool lastLineCentred;
 
         void Awake()
         {
+            voiceSource = gameObject.AddComponent<AudioSource>();
+            voiceSource.playOnAwake = false;
+            voiceSource.spatialBlend = 0f;
             lineMenu.SetActive(false);
             optionsMenu.SetActive(false);
             if (centreMenu != null)
@@ -198,7 +230,65 @@ namespace Collection.Story
             if (hint != null)
                 hint.SetActive(false);
 
+            // Word by word.
+            var shown = new List<TextMeshProUGUI>();
+            if (centred)
+            {
+                shown.Add(textCentre);
+                if (textCentreShadow != null)
+                    shown.Add(textCentreShadow);
+            }
+            else
+                shown.Add(textLine);
             float ready = Time.unscaledTime + InputDelay;
+            if (secondsPerWord > 0f)
+            {
+                Voice voice = VoiceOf(line.CharacterName);
+                foreach (TextMeshProUGUI t in shown)
+                {
+                    t.maxVisibleCharacters = 0;
+                    t.ForceMeshUpdate();
+                }
+                TMP_TextInfo info = shown[0].textInfo;
+                int count = info.characterCount;
+                int at = 0, words = 0;
+                float next = Time.unscaledTime;
+                while (this != null && at < count && !token.NextContentToken.IsCancellationRequested)
+                {
+                    if (Time.unscaledTime >= ready && (Main.inst.input.interactPressed || Clicked()))
+                    {
+                        at = count;
+                        ready = Time.unscaledTime + InputDelay;
+                        break;
+                    }
+                    if (Time.unscaledTime >= next)
+                    {
+                        // The next word: past any spaces, then up to the next space (its punctuation with it).
+                        while (at < count && char.IsWhiteSpace(info.characterInfo[at].character))
+                            at++;
+                        while (at < count && !char.IsWhiteSpace(info.characterInfo[at].character))
+                            at++;
+                        foreach (TextMeshProUGUI t in shown)
+                            t.maxVisibleCharacters = at;
+                        if (voice != null && words % voice.everyWords == 0)
+                            Speak(voice);
+                        words++;
+                        char last = at > 0 ? info.characterInfo[at - 1].character : ' ';
+                        float wait = secondsPerWord;
+                        if (last == '.' || last == '!' || last == '?')
+                            wait *= sentencePause;
+                        else if (last == ',' || last == ';' || last == ':')
+                            wait *= commaPause;
+                        next = Time.unscaledTime + wait;
+                    }
+                    await YarnTask.Yield();
+                }
+            }
+            if (this == null)
+                return;
+            foreach (TextMeshProUGUI t in shown)
+                t.maxVisibleCharacters = 99999;
+
             while (this != null && !token.NextContentToken.IsCancellationRequested)
             {
                 await YarnTask.Yield();
@@ -328,6 +418,35 @@ namespace Collection.Story
         {
             Mouse mouse = Mouse.current;
             return mouse != null && mouse.delta.ReadValue() != Vector2.zero;
+        }
+
+        // The speaker's voice, or the one for anyone (no speaker named), or none.
+        Voice VoiceOf(string speaker)
+        {
+            Voice anyone = null;
+            foreach (Voice voice in voices)
+            {
+                if (voice.noises.Count == 0)
+                    continue;
+                if (!string.IsNullOrEmpty(speaker) && voice.speaker == speaker)
+                    return voice;
+                if (string.IsNullOrEmpty(voice.speaker))
+                    anyone = voice;
+            }
+            return anyone;
+        }
+
+        // One of its noises, at random but not the last one again, at a slightly random pitch.
+        void Speak(Voice voice)
+        {
+            int index = UnityEngine.Random.Range(0, voice.noises.Count);
+            if (voice.noises[index] == lastNoise && voice.noises.Count > 1)
+                index = (index + UnityEngine.Random.Range(1, voice.noises.Count)) % voice.noises.Count;
+            lastNoise = voice.noises[index];
+            if (lastNoise == null)
+                return;
+            voiceSource.pitch = UnityEngine.Random.Range(voice.pitchMin, voice.pitchMax);
+            voiceSource.PlayOneShot(lastNoise, voice.volume);
         }
 
         static bool Clicked()
