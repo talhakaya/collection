@@ -70,7 +70,10 @@ namespace Collection.Story
                 pointer.wanted = false;
 
             Camera view = Camera.main;
-            bool quiet = view == null || Main.inst.dialogue.IsTalking() || Collection.Controls.TaloketoInputManager.Blocked;
+            // Nor while something else has the screen: black, the arrival in the grassy field.
+            CanvasGroup black = Main.inst.camera.screenFade;
+            bool quiet = view == null || Main.inst.dialogue.IsTalking() || Collection.Controls.TaloketoInputManager.Blocked
+                || (black != null && black.alpha > 0.01f) || FieldArrival.Arriving;
 
             if (!quiet && director != null)
             {

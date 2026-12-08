@@ -7,8 +7,8 @@ namespace Collection.Story
 {
     // Coming to the grassy field, the first time: out of the box the desert ended in, and out of the sky.
     //
-    //   First, if there is one to have (its Yarn node written, not had yet), a conversation on the couch
-    //   (session, sessionTalk), the way the desert's boss was offered; then black, and out of it into the fall.
+    //   The fall is had in the black: the level is seen only once the character has landed. (From up there the
+    //   whole of it shows, and the grass coming in at its finer levels of detail as the view nears it is ugly.)
     //
     //   The character falls from `height` metres as a ragdoll, turning over as it comes, lands, and lies
     //   there. It cannot get up.
@@ -37,9 +37,6 @@ namespace Collection.Story
         public Animator helper;
         [Tooltip("What the helper says, onlyOnce. On an object of its own under the helper: an NPCTrigger that is onlyOnce switches its object off once it has been had.")]
         public NPCTrigger helperTrigger;
-        [Tooltip("Optional: a conversation on the couch before the fall (TherapySession), once in a slot, while its Yarn node is written. Its own NPCTrigger, onlyOnce, that does nothing by itself.")]
-        public TherapySession session;
-        public NPCTrigger sessionTalk;
 
         [Tooltip("How high the fall is from (m).")]
         public float height = 50f;
@@ -55,6 +52,10 @@ namespace Collection.Story
         public float speed = 3.4f;
         public float stopsAt = 1.9f;
 
+        // From the level's start until the character is up after the helper has spoken: the arrival has the
+        // screen (QuestPointers stay away).
+        public static bool Arriving { get; private set; }
+
         static readonly int VelZParam = Animator.StringToHash("VelZ");
         static readonly int SpeedParam = Animator.StringToHash("Speed");
 
@@ -66,7 +67,7 @@ namespace Collection.Story
             StartCoroutine(Arrive());
         }
 
-        // From the couch's black into the fall, as it starts.
+        // Out of the black, once the character is down.
         IEnumerator OutOfTheBlack()
         {
             CanvasGroup black = Main.inst.camera.screenFade;
@@ -82,14 +83,10 @@ namespace Collection.Story
 
         IEnumerator Arrive()
         {
-            bool fromCouch = false;
-            if (session != null && TherapySession.Due(sessionTalk))
-            {
-                yield return session.Open();
-                yield return session.Talk(sessionTalk);
-                yield return session.Close();
-                fromCouch = true;
-            }
+            Arriving = true;
+            CanvasGroup black = Main.inst.camera.screenFade;
+            if (black != null)
+                black.alpha = 1f;
 
             PlayerControl control = PlayerControl.Of(player);
             Ragdoll ragdoll = player.GetComponent<Ragdoll>();
@@ -129,8 +126,6 @@ namespace Collection.Story
             model.rotation = Quaternion.AngleAxis(Random.Range(tipped * 0.5f, tipped), Vector3.Cross(Vector3.up, about)) * model.rotation;
             ragdoll.held = true;
             ragdoll.Fall(Vector3.zero, about * turns, modelPlace, modelFacing);
-            if (fromCouch)
-                StartCoroutine(OutOfTheBlack());
 
             // Down: near the ground and all but still. (Or after long enough, whatever it has landed on.) Kept
             // turning on the way, about a line that wanders.
@@ -150,6 +145,9 @@ namespace Collection.Story
                 if (!low)
                     ragdoll.Tumble(Quaternion.AngleAxis(fallen * 40f, Vector3.up) * about * (turns * 1.5f));
             }
+
+            // Landed: out of the black.
+            StartCoroutine(OutOfTheBlack());
 
             // Lying there, as the view comes in to the game's own.
             Vector3 far = waiting != null ? waiting.transform.position : Vector3.zero;
@@ -187,6 +185,7 @@ namespace Collection.Story
             ragdoll.held = false;
             while (ragdoll.Down)
                 yield return null;
+            Arriving = false;
             yield return Walk(body, () => home, 0.3f);
             helper.gameObject.SetActive(false);
         }
@@ -223,6 +222,11 @@ namespace Collection.Story
                 helper.SetFloat(SpeedParam, 0f, 0.1f, Time.deltaTime);
                 yield return null;
             }
+        }
+
+        void OnDestroy()
+        {
+            Arriving = false;
         }
 
         static Vector3 OnTheLand(Vector3 at)

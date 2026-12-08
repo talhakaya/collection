@@ -33,9 +33,12 @@ namespace Collection.Controls
 			"Glitch land",
 		};
 
+		/// Between levels: the couch, on black (TherapySession).
+		public const string TherapyScene = "Assets/Scenes/story therapy.unity";
+
 		public static bool IsStory(string scenePath)
 		{
-			return System.Array.IndexOf(StoryLevelScenes, scenePath) >= 0;
+			return System.Array.IndexOf(StoryLevelScenes, scenePath) >= 0 || scenePath == TherapyScene;
 		}
 
 		/// Whether a scene is one that is played - a game's, or the story's - rather than a menu.

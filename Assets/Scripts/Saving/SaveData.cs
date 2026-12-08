@@ -131,6 +131,15 @@ namespace Collection.Saving
 		/// The level is done but for its final boss, a game of the collection that has to be
 		/// beaten to go on to the next level (LevelBoss).
 		public bool bossDue;
+		/// The boss's game, by its name in the GameList.
+		public string bossGame = "";
+
+		/// A session on the couch that is due (TherapySession): the Yarn node to be talked
+		/// through there, before the boss is offered or the level is gone on to. Empty when
+		/// none is. While one is due, the story is in its own scene and not in the level.
+		public string therapy = "";
+		/// The session to have once the boss is beaten, before the next level.
+		public string therapyAfter = "";
 	}
 
 	[Serializable]

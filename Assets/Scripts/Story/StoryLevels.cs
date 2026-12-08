@@ -33,10 +33,22 @@ namespace Collection.Story
             }
         }
 
-        // Loads the slot's level: on starting or continuing a slot, and on coming back from a game.
+        // Whether the slot is between levels, on the couch: a session there is due, or the boss is.
+        public static bool OnTheCouch
+        {
+            get
+            {
+                StorySave story = SaveManager.Slot.story;
+                return (story.bossDue || !string.IsNullOrEmpty(story.therapy))
+                    && SceneUtility.GetBuildIndexByScenePath(GameContext.TherapyScene) >= 0;
+            }
+        }
+
+        // Loads the slot's level, or the couch if that is where it is: on starting or continuing a slot, on coming
+        // back from a game, and on going on from either.
         public static void Load()
         {
-            LoadingScreen.Load(CurrentScene);
+            LoadingScreen.Load(OnTheCouch ? GameContext.TherapyScene : CurrentScene);
         }
 
         // On to the next level, for the end of the cutscene between two. The character starts the new level where
@@ -57,6 +69,9 @@ namespace Collection.Story
             story.placeSaved = false;
             story.bikeSaved = false;
             story.bossDue = false;
+            // The session that comes after the boss, if the level has one, before this level is come to.
+            story.therapy = story.therapyAfter ?? "";
+            story.therapyAfter = "";
             SaveManager.Save();
             return true;
         }

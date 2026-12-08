@@ -2577,8 +2577,6 @@ MonoBehaviour:
   player: {fileID: 1500000002}
   helper: {fileID: 994335785}
   helperTrigger: {fileID: 814685538}
-  session: {fileID: 1228449677}
-  sessionTalk: {fileID: 2129754171}
   height: 50
   tipped: 35
   turns: 1.3
@@ -13134,82 +13132,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1217277787}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &1228449676
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1228449678}
-  - component: {fileID: 1228449677}
-  m_Layer: 0
-  m_Name: Therapy Session
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1228449677
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1228449676}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8b1c93180adcc3343af6c2d661570a97, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  player: {fileID: 1500000002}
-  couchMaterial: {fileID: 2100000, guid: db91501bc67300644ba449327e26816b, type: 2}
-  place: {x: 0, y: 400, z: 0}
-  width: 2.1
-  seatHeight: 0.95
-  seatDepth: 1.25
-  backHeight: 2.5
-  backThick: 0.45
-  armHeight: 1.55
-  armThick: 0.5
-  hipsOverSeat: 0.15
-  legsUp: 6
-  legsApart: 4
-  cameraDistance: 9.5
-  cameraHeight: 2.6
-  cameraRound: 28
-  lookAbove: 0.1
-  lookAside: 0.9
-  linesAt: -350
-  fieldOfView: 34
-  priority: 120
-  fadeTime: 1.2
-  pace: 0.2
-  breathRate: 0.23
-  breathLift: 0.07
-  breathTip: 0.8
-  driftSeconds: 3.5
-  driftMove: 0.14
-  driftTurn: {x: 2.2, y: 3, z: 2.4}
-  tremor: 0.35
-  tremorRate: 4
---- !u!4 &1228449678
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1228449676}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2129754170}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1230485498
 GameObject:
   m_ObjectHideFlags: 0
@@ -22503,69 +22425,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2126978279}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &2129754169
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2129754170}
-  - component: {fileID: 2129754171}
-  m_Layer: 0
-  m_Name: Couch Talk
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &2129754170
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2129754169}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1228449678}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2129754171
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2129754169}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fcf56eec5244cdb438878f0e561336e9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  id: desert boss after
-  uiPromptParent: {fileID: 0}
-  prompt: 
-  waitAtStart: 0
-  playOnAwake: 0
-  playOnTrigger: 0
-  onlyOnce: 1
-  disableOnConversationEnd: 0
-  conversation: DesertBossAfter
-  nextConversations: []
-  onActivate:
-    m_PersistentCalls:
-      m_Calls: []
-  onConversationStart:
-    m_PersistentCalls:
-      m_Calls: []
-  onConversationEnd:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1 &2134049413
 GameObject:
   m_ObjectHideFlags: 0
@@ -22826,4 +22685,3 @@ SceneRoots:
   - {fileID: 1433509154}
   - {fileID: 75503012}
   - {fileID: 221884326}
-  - {fileID: 1228449678}
