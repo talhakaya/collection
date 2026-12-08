@@ -19,7 +19,7 @@ Shader "Collection/Story/Digital Barrier"
 		_Frame4 ("Picture 4", 2D) = "white" {}
 		_Tile ("Metres a picture", Float) = 11
 		_Steps ("Steps a second", Float) = 8
-		[HDR] _Glow ("Glow (the holes)", Color) = (0.8, 1.6, 1.6, 1)
+		[HDR] _Glow ("Glow (the holes)", Color) = (1.25, 0.04, 0.03, 1)
 		_Film ("Film (the black)", Color) = (0, 0, 0, 0.35)
 		_Split ("Colour split (part of a picture)", Float) = 0.004
 		_Slide ("Rows slid sideways (part of a picture)", Float) = 0.04
