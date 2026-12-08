@@ -19432,7 +19432,12 @@ MonoBehaviour:
   after: Intro
   until: TVArtifacts
   fadeIn: 2
-  places: []
+  places:
+  - name: Cave
+    middle: {fileID: 0}
+    radius: 25
+    area: {fileID: 946487597}
+    track: {fileID: 8300000, guid: d796b8337a516aa4b8c51ecca69b9a74, type: 3}
   cues:
   - what: Intro
     when: 0

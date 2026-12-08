@@ -38,6 +38,8 @@ namespace Collection.Story
             public Transform middle;
             [Tooltip("How far from the middle (or from any of its children) the place reaches (m), on the ground.")]
             public float radius = 25f;
+            [Tooltip("Or a box: inside this collider (the cave's zone), in place of the middle and radius.")]
+            public Collider area;
             public AudioClip track;
         }
         public List<Place> places = new List<Place>();
@@ -94,7 +96,7 @@ namespace Collection.Story
             {
                 foreach (Place place in places)
                 {
-                    if (place.middle == null || place.track == null)
+                    if ((place.middle == null && place.area == null) || place.track == null)
                         continue;
                     if (Within(place, player.transform.position))
                     {
@@ -109,6 +111,8 @@ namespace Collection.Story
 
         static bool Within(Place place, Vector3 at)
         {
+            if (place.area != null)
+                return place.area.enabled && place.area.gameObject.activeInHierarchy && place.area.bounds.Contains(at);
             if (place.middle.childCount == 0)
                 return Near(place.middle.position, at, place.radius);
             foreach (Transform part in place.middle)
