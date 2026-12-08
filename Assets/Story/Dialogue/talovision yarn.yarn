@@ -154,6 +154,21 @@ TV: I am proud of you, son.
 <<cutscene IntoTheBox>>
 ===
 
+title: DesertBoss
+---
+// On the couch, on black, before the desert's boss (Ode to Pixel Days). Placeholder lines: rewrite freely.
+Therapist: so.
+Therapist: how did that make you feel?
+Therapist: take your time.
+===
+
+title: DesertBossAfter
+---
+// On the couch again, after the boss, before the fall into the grassy field. Delete this node to skip it.
+Therapist: and how do you feel now?
+Therapist: same time next week.
+===
+
 title: FieldCube1
 ---
 Cube 1: (placeholder: what cube 1 says before its game)

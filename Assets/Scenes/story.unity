@@ -13425,6 +13425,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   onlyInside: {fileID: 0}
+  hiddenInside: []
 --- !u!65 &946487597
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -16176,6 +16177,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1906715619}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1408473279
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1408473281}
+  - component: {fileID: 1408473280}
+  m_Layer: 0
+  m_Name: Therapy Session
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1408473280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1408473279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b1c93180adcc3343af6c2d661570a97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 1500000002}
+  couchMaterial: {fileID: 2100000, guid: db91501bc67300644ba449327e26816b, type: 2}
+  place: {x: 0, y: 400, z: 0}
+  width: 3.4
+  seatHeight: 0.95
+  seatDepth: 1.25
+  backHeight: 2.5
+  backThick: 0.45
+  armHeight: 1.55
+  armThick: 0.5
+  cameraDistance: 9.5
+  cameraHeight: 2.6
+  cameraRound: 28
+  lookAbove: 1.9
+  fieldOfView: 34
+  priority: 120
+  fadeTime: 1.2
+--- !u!4 &1408473281
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1408473279}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1425852265
 GameObject:
   m_ObjectHideFlags: 0
@@ -16367,6 +16429,9 @@ MonoBehaviour:
   optionsTopForCentre: 430
   speakerStyles:
   - speaker: God
+    centred: 1
+    showName: 0
+  - speaker: Therapist
     centred: 1
     showName: 0
   continueHint: {fileID: 942173077}
@@ -16868,14 +16933,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   animator: {fileID: 1193603254}
-  ragdoll: {fileID: 1500000008}
   duration: 0.8
   distance: 4
   pause: 0.15
   hipHeight: 0.38
-  fallChance: 0.2
-  fallWindow: {x: 0.25, y: 0.75}
-  fallCarry: 0.55
 --- !u!1 &1500000011
 GameObject:
   m_ObjectHideFlags: 0
@@ -19445,6 +19506,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   game: Ode to Pixel Days
   talk: {fileID: 1391933919}
+  session: {fileID: 1408473280}
 --- !u!4 &1906715619
 Transform:
   m_ObjectHideFlags: 0
@@ -21396,3 +21458,4 @@ SceneRoots:
   - {fileID: 689176671}
   - {fileID: 330599770}
   - {fileID: 589761992}
+  - {fileID: 1408473281}

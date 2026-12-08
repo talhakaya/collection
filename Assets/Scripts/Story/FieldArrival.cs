@@ -7,6 +7,9 @@ namespace Collection.Story
 {
     // Coming to the grassy field, the first time: out of the box the desert ended in, and out of the sky.
     //
+    //   First, if there is one to have (its Yarn node written, not had yet), a conversation on the couch
+    //   (session, sessionTalk), the way the desert's boss was offered; then black, and out of it into the fall.
+    //
     //   The character falls from `height` metres as a ragdoll, turning over as it comes, lands, and lies
     //   there. It cannot get up.
     //
@@ -34,6 +37,9 @@ namespace Collection.Story
         public Animator helper;
         [Tooltip("What the helper says, onlyOnce. On an object of its own under the helper: an NPCTrigger that is onlyOnce switches its object off once it has been had.")]
         public NPCTrigger helperTrigger;
+        [Tooltip("Optional: a conversation on the couch before the fall (TherapySession), once in a slot, while its Yarn node is written. Its own NPCTrigger, onlyOnce, that does nothing by itself.")]
+        public TherapySession session;
+        public NPCTrigger sessionTalk;
 
         [Tooltip("How high the fall is from (m).")]
         public float height = 50f;
@@ -60,8 +66,31 @@ namespace Collection.Story
             StartCoroutine(Arrive());
         }
 
+        // From the couch's black into the fall, as it starts.
+        IEnumerator OutOfTheBlack()
+        {
+            CanvasGroup black = Main.inst.camera.screenFade;
+            if (black == null)
+                yield break;
+            for (float t = 0f; t < 1f; t += Time.deltaTime)
+            {
+                black.alpha = 1f - Mathf.SmoothStep(0f, 1f, t);
+                yield return null;
+            }
+            black.alpha = 0f;
+        }
+
         IEnumerator Arrive()
         {
+            bool fromCouch = false;
+            if (session != null && TherapySession.Due(sessionTalk))
+            {
+                yield return session.Open();
+                yield return session.Talk(sessionTalk);
+                yield return session.Close();
+                fromCouch = true;
+            }
+
             PlayerControl control = PlayerControl.Of(player);
             Ragdoll ragdoll = player.GetComponent<Ragdoll>();
 
@@ -100,6 +129,8 @@ namespace Collection.Story
             model.rotation = Quaternion.AngleAxis(Random.Range(tipped * 0.5f, tipped), Vector3.Cross(Vector3.up, about)) * model.rotation;
             ragdoll.held = true;
             ragdoll.Fall(Vector3.zero, about * turns, modelPlace, modelFacing);
+            if (fromCouch)
+                StartCoroutine(OutOfTheBlack());
 
             // Down: near the ground and all but still. (Or after long enough, whatever it has landed on.) Kept
             // turning on the way, about a line that wanders.

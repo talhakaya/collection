@@ -1,0 +1,236 @@
+using System.Collections;
+using Collection.Saving;
+using Unity.Cinemachine;
+using UnityEngine;
+
+namespace Collection.Story
+{
+    // A session on the couch, between levels: the character sits on a couch on black, and someone who is never seen
+    // talks to it (the Therapist: centred lines, no name - DialogueUI's speakerStyles). A level's final boss is
+    // offered from one (LevelBoss), and the next level can open on one before it begins (FieldArrival).
+    //
+    // The couch is far too big for the character, which sits back in it with its legs straight out along the seat,
+    // like a child's. It is built when needed, from boxes, out of the way of the level, and seen in the studio view
+    // (CameraMan.EnterStudio): the character's layer alone, on black. The character is posed sitting in code, over
+    // its idle.
+    //
+    // Open, from a black screen: the couch, the character on it, the view, and the black fading away.
+    // Talk: a conversation, if its Yarn node is written and it has not been had in the slot yet.
+    // Close: back to black, and everything as it was.
+    public class TherapySession : MonoBehaviour
+    {
+        public Transform player;
+        public Material couchMaterial;
+        [Tooltip("Where the couch is put: anywhere out of the way of the level.")]
+        public Vector3 place = new Vector3(0f, 400f, 0f);
+
+        [Header("The couch (m)")]
+        public float width = 3.4f;
+        [Tooltip("How high the top of the seat cushion is.")]
+        public float seatHeight = 0.95f;
+        [Tooltip("From the front of the seat to the back cushion: longer than the character's legs.")]
+        public float seatDepth = 1.25f;
+        public float backHeight = 2.5f;
+        public float backThick = 0.45f;
+        public float armHeight = 1.55f;
+        public float armThick = 0.5f;
+
+        [Header("The view")]
+        [Tooltip("How far off the camera stands, how high, and how far round from straight in front (degrees).")]
+        public float cameraDistance = 9.5f;
+        public float cameraHeight = 2.6f;
+        public float cameraRound = 28f;
+        [Tooltip("How high over the seat the camera looks: well over the character's head, so that the couch is low in the picture and the centred lines are said over the dark above it.")]
+        public float lookAbove = 1.9f;
+        public float fieldOfView = 34f;
+        public int priority = 120;
+        [Tooltip("Seconds the black takes to fade, in and out.")]
+        public float fadeTime = 1.2f;
+
+        public bool IsOpen { get; private set; }
+
+        Transform couch;
+        GameObject view;
+        Animator body;
+        Transform model;
+        Vector3 modelPlace;
+        Quaternion modelFacing;
+        TelevisionHead head;
+        Transform hips, spine, chest, leftUpperLeg, rightUpperLeg, leftLowerLeg, rightLowerLeg;
+        Transform leftUpperArm, rightUpperArm, leftLowerArm, rightLowerArm;
+        Vector3 placeBefore;
+        Quaternion facingBefore;
+
+        // From a black screen.
+        public IEnumerator Open()
+        {
+            if (IsOpen)
+                yield break;
+            IsOpen = true;
+            CanvasGroup black = Main.inst.camera.screenFade;
+            if (black != null)
+                black.alpha = 1f;
+
+            PlayerControl.Of(player).Take(this);
+            placeBefore = player.position;
+            facingBefore = player.rotation;
+            body = player.GetComponentInChildren<Animator>();
+            body.enabled = true;
+            model = body.transform;
+            modelPlace = model.localPosition;
+            modelFacing = model.localRotation;
+            head = player.GetComponentInChildren<TelevisionHead>();
+            if (head != null)
+                head.keepFullSize = true;
+            hips = body.GetBoneTransform(HumanBodyBones.Hips);
+            spine = body.GetBoneTransform(HumanBodyBones.Spine);
+            chest = body.GetBoneTransform(HumanBodyBones.Chest);
+            leftUpperLeg = body.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            rightUpperLeg = body.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            leftLowerLeg = body.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+            rightLowerLeg = body.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            leftUpperArm = body.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            rightUpperArm = body.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            leftLowerArm = body.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+            rightLowerArm = body.GetBoneTransform(HumanBodyBones.RightLowerArm);
+
+            // The couch faces +z; the character sits in its middle, facing the same way.
+            couch = Build(player.gameObject.layer);
+            couch.position = place;
+            player.SetPositionAndRotation(place, Quaternion.identity);
+
+            Vector3 aim = place + new Vector3(0f, seatHeight + lookAbove, 0f);
+            Vector3 from = place + Quaternion.Euler(0f, cameraRound, 0f) * new Vector3(0f, cameraHeight, cameraDistance);
+            view = new GameObject("CM Couch Camera");
+            view.SetActive(false);
+            var camera = view.AddComponent<CinemachineCamera>();
+            LensSettings lens = camera.Lens;
+            lens.FieldOfView = fieldOfView;
+            camera.Lens = lens;
+            camera.Priority = new PrioritySettings { Enabled = true, Value = priority };
+            view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(aim - from, Vector3.up));
+            Main.inst.camera.EnterStudio(view);
+
+            // A frame for the view to cut to it and the pose to take, then out of the black.
+            yield return null;
+            yield return null;
+            yield return Fade(black, 1f, 0f);
+        }
+
+        // A conversation on the couch, once in a slot. Nothing if its node is not in the Yarn script yet.
+        public IEnumerator Talk(NPCTrigger talk)
+        {
+            if (!Due(talk))
+                yield break;
+            DialogueMan dialogue = Main.inst.dialogue;
+            talk.gameObject.SetActive(true);
+            talk.TryStartDialogue();
+            yield return null;
+            while (dialogue.IsTalking())
+                yield return null;
+        }
+
+        // Whether a conversation is there to be had: written, and not had yet.
+        public static bool Due(NPCTrigger talk)
+        {
+            if (talk == null || SaveManager.Slot.story.conversations.Contains(talk.conversation))
+                return false;
+            var runner = Main.inst.dialogue.dialogueUIMain.dialogueRunner;
+            bool written = runner.YarnProject != null && System.Linq.Enumerable.Contains(runner.YarnProject.NodeNames, talk.conversation);
+            if (!written)
+                Debug.LogWarning($"TherapySession: the Yarn script has no node \"{talk.conversation}\" yet; skipped.");
+            return written;
+        }
+
+        // To black, and everything put back.
+        public IEnumerator Close()
+        {
+            if (!IsOpen)
+                yield break;
+            CanvasGroup black = Main.inst.camera.screenFade;
+            yield return Fade(black, black != null ? black.alpha : 0f, 1f);
+
+            IsOpen = false;
+            model.localPosition = modelPlace;
+            model.localRotation = modelFacing;
+            if (head != null)
+                head.keepFullSize = false;
+            Main.inst.camera.ExitStudio(view);
+            Destroy(view);
+            Destroy(couch.gameObject);
+            PlayerControl control = PlayerControl.Of(player);
+            control.MoveTo(placeBefore, facingBefore);
+            control.Release(this);
+        }
+
+        IEnumerator Fade(CanvasGroup black, float from, float to)
+        {
+            if (black == null)
+                yield break;
+            for (float t = 0f; t < fadeTime; t += Time.deltaTime)
+            {
+                black.alpha = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / fadeTime));
+                yield return null;
+            }
+            black.alpha = to;
+        }
+
+        // Sitting, after the Animator has posed the body for the frame: the legs straight out ahead, the back
+        // against the cushion, the hands on the seat beside the thighs. Then the whole of it put so that the hips
+        // are on the seat, back against the cushion.
+        void LateUpdate()
+        {
+            if (!IsOpen)
+                return;
+            model.localPosition = modelPlace;
+            model.localRotation = modelFacing;
+            Vector3 across = model.right;
+            Pose.Bend(spine, across, -6f);
+            Pose.Bend(chest, across, -4f);
+            Pose.Bend(leftUpperLeg, across, -84f);
+            Pose.Bend(rightUpperLeg, across, -84f);
+            Pose.Bend(leftLowerLeg, across, 4f);
+            Pose.Bend(rightLowerLeg, across, 4f);
+            Pose.Bend(leftUpperArm, across, -12f);
+            Pose.Bend(rightUpperArm, across, -12f);
+            Pose.Bend(leftUpperArm, model.forward, -14f);
+            Pose.Bend(rightUpperArm, model.forward, 14f);
+            Pose.Bend(leftLowerArm, across, -25f);
+            Pose.Bend(rightLowerArm, across, -25f);
+
+            Vector3 seat = place + new Vector3(0f, seatHeight + 0.1f, -seatDepth * 0.5f + 0.18f);
+            model.position += seat - hips.position;
+        }
+
+        // The couch, its seat's front edge along z = seatDepth / 2 and its middle at the origin: a base, a seat
+        // cushion, a back, and two arms, all boxes.
+        Transform Build(int layer)
+        {
+            var made = new GameObject("Couch").transform;
+            float half = width * 0.5f;
+            float baseHeight = seatHeight - 0.28f;
+            float depth = seatDepth + backThick;
+            float middleZ = seatDepth * 0.5f - depth * 0.5f;
+            Box(made, "Base", new Vector3(0f, baseHeight * 0.5f, middleZ), new Vector3(width, baseHeight, depth));
+            Box(made, "Seat", new Vector3(0f, baseHeight + 0.14f, 0.02f), new Vector3(width - armThick * 2f - 0.02f, 0.28f, seatDepth + 0.02f));
+            Box(made, "Back", new Vector3(0f, backHeight * 0.5f, -seatDepth * 0.5f - backThick * 0.5f), new Vector3(width, backHeight, backThick));
+            for (int side = -1; side <= 1; side += 2)
+                Box(made, side < 0 ? "Left Arm" : "Right Arm", new Vector3(side * (half - armThick * 0.5f), armHeight * 0.5f, middleZ + 0.02f), new Vector3(armThick, armHeight, depth + 0.04f));
+            foreach (Transform part in made.GetComponentsInChildren<Transform>(true))
+                part.gameObject.layer = layer;
+            return made;
+        }
+
+        void Box(Transform parent, string name, Vector3 at, Vector3 size)
+        {
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = name;
+            Destroy(box.GetComponent<Collider>());
+            box.transform.SetParent(parent, false);
+            box.transform.localPosition = at;
+            box.transform.localScale = size;
+            if (couchMaterial != null)
+                box.GetComponent<MeshRenderer>().sharedMaterial = couchMaterial;
+        }
+    }
+}

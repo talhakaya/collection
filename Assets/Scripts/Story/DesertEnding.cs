@@ -199,6 +199,13 @@ namespace Collection.Story
             if (black != null)
                 black.alpha = 1f;
 
+            // Unseen now: the body as it was, for whatever comes next on the black (the boss's couch).
+            model.localScale = full;
+            for (int i = 0; i < limbs.Length; i++)
+                limbs[i].localRotation = easy[i];
+            animator.enabled = true;
+            player.rotation = stood;
+
             // The level is over: the head is the character's from now on.
             head.Save();
             Cutscene.FinishRunning();
