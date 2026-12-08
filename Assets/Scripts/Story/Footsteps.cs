@@ -49,8 +49,10 @@ namespace Collection.Story
             float rate = Mathf.Lerp(walkStepsPerSecond, sprintStepsPerSecond, Mathf.InverseLerp(walkSpeed, sprintSpeed, speed));
             float period = 1f / Mathf.Max(0.1f, rate);
 
-            // Standing, in the air, carried off (a teleport, a ride) or switched off: no steps.
-            if (speed < 0.3f || delta.magnitude > 1f || !controller.enabled || !controller.isGrounded)
+            // Standing, in the air, carried off (a teleport, a ride), switched off or on the sea's floor (the desert
+            // before it drains): no steps.
+            if (speed < 0.3f || delta.magnitude > 1f || !controller.enabled || !controller.isGrounded
+                || TelevisionEncounter.SeaIn)
             {
                 timer = period * 0.6f;
                 return;

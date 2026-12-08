@@ -9,7 +9,8 @@ namespace Collection.Story
     //
     //   The track: the scene's own, from the start. In a story level, it can wait for a conversation to have been
     //   had (`after`) and stop for good once another has (`until`): in the desert, the flute only once the
-    //   character can walk about, and not in its ending.
+    //   character has been sent off by the TV and the sea has gone (TelevisionEncounter.SeaIn), and not in its
+    //   ending.
     //
     //   Places: while the character is within one, its own track instead (the village's). Only over the scene's
     //   track, not over a cue's.
@@ -81,7 +82,7 @@ namespace Collection.Story
             !string.IsNullOrEmpty(conversation) && SaveManager.Slot.story.conversations.Contains(conversation);
 
         bool LevelOn() =>
-            (string.IsNullOrEmpty(after) || Had(after)) && !Had(until) && !untilStarted;
+            (string.IsNullOrEmpty(after) || Had(after)) && !Had(until) && !untilStarted && !TelevisionEncounter.SeaIn;
 
         bool untilStarted;
 

@@ -73,9 +73,14 @@ namespace Collection.Story
         Color sunBefore;
         bool landUp;
 
+        // Whether the desert is still sea: from the start until it has drained away (or is skipped, the TV met in an
+        // earlier visit). The desert's music and the character's footsteps wait for it.
+        public static bool SeaIn { get; private set; }
+
         // The sea, once it has drained: gone, with its floor and the camera that drew its reflections.
         void SeaGone()
         {
+            SeaIn = false;
             landUp = true;
             if (water != null && water.parent != null)
                 water.parent.gameObject.SetActive(false);
@@ -92,6 +97,7 @@ namespace Collection.Story
 
         void Awake()
         {
+            SeaIn = true;
             if (sun != null)
                 sunBefore = sun.color;
             SetDesert(0f);
@@ -295,6 +301,7 @@ namespace Collection.Story
 
         void OnDestroy()
         {
+            SeaIn = false;
             Shader.SetGlobalFloat(TiltShiftDisabledId, 0f);
         }
     }
