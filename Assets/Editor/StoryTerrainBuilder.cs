@@ -84,7 +84,16 @@ namespace Collection.EditorTools
                                 + (Mathf.PerlinNoise(SeedX + wx / Broad, SeedZ + wz / Broad) - 0.5f) * BroadHeight
                                 + (Mathf.PerlinNoise(SeedZ + wx / Fine, SeedX + wz / Fine) - 0.5f) * FineHeight;
 
-                            // Round to the middle tile's own edge near it.
+                            // Into the sea at the outer edge.
+                            float inFromEdge = Mathf.Min(Mathf.Min(wx - outerMinX, outerMaxX - wx), Mathf.Min(wz - outerMinZ, outerMaxZ - wz));
+                            height = Mathf.Lerp(SeaBed, height, Mathf.SmoothStep(0f, 1f, inFromEdge / ShoreOver));
+
+                            // And in the television's bay.
+                            float fromBay = Vector2.Distance(new Vector2(wx, wz), new Vector2(bay.x, bay.z));
+                            height = Mathf.Lerp(SeaBed, height, Mathf.SmoothStep(0f, 1f, (fromBay - BayRadius) / BayShore));
+
+                            // Round to the middle tile's own edge near it. Last, so that the sea and the bay, which
+                            // reaches past that edge, do not leave a cliff where the tiles meet.
                             float nearX = Mathf.Clamp(wx, corner.x, corner.x + size.x);
                             float nearZ = Mathf.Clamp(wz, corner.z, corner.z + size.z);
                             float away = Vector2.Distance(new Vector2(wx, wz), new Vector2(nearX, nearZ));
@@ -93,14 +102,6 @@ namespace Collection.EditorTools
                                 float edge = Sample(middleHeights, resolution, (nearX - corner.x) / size.x, (nearZ - corner.z) / size.z) * size.y + corner.y;
                                 height = Mathf.Lerp(edge, height, Mathf.SmoothStep(0f, 1f, away / MeetOver));
                             }
-
-                            // Into the sea at the outer edge.
-                            float inFromEdge = Mathf.Min(Mathf.Min(wx - outerMinX, outerMaxX - wx), Mathf.Min(wz - outerMinZ, outerMaxZ - wz));
-                            height = Mathf.Lerp(SeaBed, height, Mathf.SmoothStep(0f, 1f, inFromEdge / ShoreOver));
-
-                            // And in the television's bay.
-                            float fromBay = Vector2.Distance(new Vector2(wx, wz), new Vector2(bay.x, bay.z));
-                            height = Mathf.Lerp(SeaBed, height, Mathf.SmoothStep(0f, 1f, (fromBay - BayRadius) / BayShore));
 
                             heights[z, x] = Mathf.Clamp01((height - corner.y) / size.y);
                         }
