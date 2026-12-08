@@ -20,6 +20,9 @@ namespace Collection.Story
         public GameObject view;
         [Tooltip("Seconds for the view to get there before the lid moves.")]
         public float viewTime = 0.9f;
+        [Tooltip("Played as the lid starts up.")]
+        public AudioClip openSound;
+        [Range(0f, 1f)] public float openVolume = 0.9f;
 
         [Header("Coins")]
         public int coins = 20;
@@ -75,6 +78,13 @@ namespace Collection.Story
             ScreenFace face = FindFirstObjectByType<ScreenFace>();
             if (face != null && !string.IsNullOrEmpty(emote))
                 face.Show(emote);
+
+            if (openSound != null)
+            {
+                var sound = gameObject.AddComponent<AudioSource>();
+                sound.spatialBlend = 0f;
+                sound.PlayOneShot(openSound, openVolume);
+            }
 
             // Up past where it stops and back a little, like a lid thrown open.
             for (float t = 0f; t < lidTime; t += Time.deltaTime)

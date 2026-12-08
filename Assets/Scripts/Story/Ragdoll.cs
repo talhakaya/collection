@@ -33,6 +33,11 @@ namespace Collection.Story
         public LayerMask ground = ~0;
 
         public bool Down { get; private set; }
+        // The noise the character makes as the falling body hits the ground (PlayerVoice): a cry of pain, unless
+        // whatever made it fall has said otherwise for this fall (the drop into the field: FallDown).
+        public enum Landing { Hit, FallDown, Nothing }
+        [System.NonSerialized] public Landing landing = Landing.Hit;
+        bool landed;
         // Set by whatever has the character lying there for its own reasons (a cutscene): it cannot get up,
         // whatever is pressed, until this is cleared.
         [System.NonSerialized] public bool held;
@@ -87,6 +92,7 @@ namespace Collection.Story
             Down = true;
             downTime = 0f;
             rising = 0f;
+            landed = false;
 
             if (head != null)
                 head.keepFullSize = true;
@@ -127,6 +133,23 @@ namespace Collection.Story
             if (!Down)
                 return;
             downTime += Time.deltaTime;
+            // Landed: the hips near the ground, coming down no longer.
+            if (!landed && downTime > 0.15f && hips.position.y - Ground.Land(hips.position) < 0.45f)
+            {
+                landed = true;
+                PlayerVoice voice = PlayerVoice.Of(this);
+                if (voice != null)
+                {
+                    if (landing == Landing.Hit)
+                        voice.Hit();
+                    else if (landing == Landing.FallDown)
+                    {
+                        voice.Quiet();
+                        voice.FallDown();
+                    }
+                }
+                landing = Landing.Hit;
+            }
             if (downTime >= downFor && !held && Main.inst.input.anyPressed)
                 GetUp();
         }

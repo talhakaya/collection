@@ -55,10 +55,14 @@ namespace Collection.Story
         public float comesFrom = 20f;
         public float speed = 3.4f;
         public float stopsAt = 1.9f;
+        [Tooltip("Seconds the fall takes, from the top to the ground (measured: 3.9). A scream (PlayerVoice.longFall) longer than that starts in the black that long before the fall, so that it ends as the character lands.")]
+        public float fallSeconds = 3.9f;
 
         // From the level's start until the character is up after the helper has spoken: the arrival has the
         // screen (QuestPointers stay away).
         public static bool Arriving { get; private set; }
+        // From the level's start until the character has hit the ground: the level's music waits for it.
+        public static bool Falling { get; private set; }
 
         static readonly int VelZParam = Animator.StringToHash("VelZ");
         static readonly int SpeedParam = Animator.StringToHash("Speed");
@@ -85,15 +89,32 @@ namespace Collection.Story
             black.alpha = 0f;
         }
 
+        void OnDestroy()
+        {
+            Arriving = false;
+            Falling = false;
+        }
+
         IEnumerator Arrive()
         {
             Arriving = true;
+            Falling = true;
             CanvasGroup black = Main.inst.camera.screenFade;
             if (black != null)
                 black.alpha = 1f;
 
             PlayerControl control = PlayerControl.Of(player);
             Ragdoll ragdoll = player.GetComponent<Ragdoll>();
+
+            // The scream, from the black: as long as it is, the fall is timed to end with it.
+            PlayerVoice voice = PlayerVoice.Of(player);
+            if (voice != null && voice.longFall != null)
+            {
+                voice.Scream(voice.longFall);
+                control.Take(this);
+                yield return new WaitForSeconds(Mathf.Max(0f, voice.longFall.length - fallSeconds));
+                control.Release(this);
+            }
 
             // The view: where the game's own camera would stand for a character on the ground here, but further
             // off, and staying there.
@@ -129,6 +150,7 @@ namespace Collection.Story
             about = about.sqrMagnitude > 0.001f ? about.normalized : Vector3.right;
             model.rotation = Quaternion.AngleAxis(Random.Range(tipped * 0.5f, tipped), Vector3.Cross(Vector3.up, about)) * model.rotation;
             ragdoll.held = true;
+            ragdoll.landing = Ragdoll.Landing.FallDown;
             ragdoll.Fall(Vector3.zero, about * turns, modelPlace, modelFacing);
 
             bool shown = false;
@@ -143,6 +165,8 @@ namespace Collection.Story
                 float step = Time.fixedDeltaTime;
                 fallen += step;
                 bool low = player.position.y - Ground.Land(player.position) < 3f;
+                if (low)
+                    Falling = false;
                 bool slow = (player.position - was).magnitude < 1.5f * step;
                 still = low && slow ? still + step : 0f;
                 was = player.position;
@@ -156,6 +180,7 @@ namespace Collection.Story
                     ragdoll.Tumble(Quaternion.AngleAxis(fallen * 40f, Vector3.up) * about * (turns * 1.5f));
             }
 
+            Falling = false;
             // (Out of the black by now, whatever happened on the way.)
             if (!shown)
                 StartCoroutine(OutOfTheBlack());
@@ -233,11 +258,6 @@ namespace Collection.Story
                 helper.SetFloat(SpeedParam, 0f, 0.1f, Time.deltaTime);
                 yield return null;
             }
-        }
-
-        void OnDestroy()
-        {
-            Arriving = false;
         }
 
         static Vector3 OnTheLand(Vector3 at)

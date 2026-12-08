@@ -50,6 +50,8 @@ namespace Collection.Story
         [Tooltip("Played as each blow lands, at a slightly different pitch each time.")]
         public AudioClip hitSound;
         [Range(0f, 1f)] public float hitVolume = 1f;
+        [Tooltip("Seconds after a blow lands that the character cries out (PlayerVoice).")]
+        public float cryAfter = 0.18f;
         AudioSource hitSource;
         [Tooltip("How far round toward the camera the hammer is, from straight to the right of the picture (degrees): the side being hit is seen at that slant.")]
         [Range(0f, 60f)] public float slant = 28f;
@@ -338,6 +340,16 @@ namespace Collection.Story
                     }
                     hitSource.pitch = Random.Range(0.92f, 1.08f);
                     hitSource.PlayOneShot(hitSound, hitVolume);
+                }
+                // And the character cries out, a moment after the blow is heard: the last, straight to the face,
+                // worst of all.
+                PlayerVoice voice = PlayerVoice.Of(player);
+                if (voice != null)
+                {
+                    if (struck == Blows.Length - 1)
+                        voice.HitBig(cryAfter);
+                    else
+                        voice.Hit(cryAfter);
                 }
                 float before = sphere[blow.side];
                 Vector3 stood = player.position;

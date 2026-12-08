@@ -423,6 +423,8 @@ MonoBehaviour:
   lidTime: 0.7
   view: {fileID: 7333969947363499552}
   viewTime: 0.9
+  openSound: {fileID: 8300000, guid: 3fd3726a7c3226b46819a496c398ecb6, type: 3}
+  openVolume: 0.9
   coins: 20
   coin: {fileID: 8781115710199721522, guid: eadba798bcd9064498003f51c34d8d0e, type: 3}
   mouth: {fileID: 3588803359380635598}

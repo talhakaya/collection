@@ -82,7 +82,7 @@ namespace Collection.Story
             !string.IsNullOrEmpty(conversation) && SaveManager.Slot.story.conversations.Contains(conversation);
 
         bool LevelOn() =>
-            (string.IsNullOrEmpty(after) || Had(after)) && !Had(until) && !untilStarted && !TelevisionEncounter.SeaIn;
+            (string.IsNullOrEmpty(after) || Had(after)) && !Had(until) && !untilStarted && !TelevisionEncounter.SeaIn && !FieldArrival.Falling;
 
         bool untilStarted;
 

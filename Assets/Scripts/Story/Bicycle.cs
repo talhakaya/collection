@@ -407,7 +407,11 @@ namespace Collection.Story
 
             // The rider on over the handlebars; the bicycle up and away, tumbling.
             if (ragdoll != null)
+            {
                 ragdoll.Fall(velocity * 0.8f + Vector3.up * 2.5f, across * 3f, modelPlace, modelFacing);
+                // A cry as it comes off (and another as it lands: Ragdoll).
+                PlayerVoice.Of(ragdoll)?.Hit();
+            }
             // The fall has the rider now (or, with no ragdoll to fall as, the player again).
             riderControl.Release(this);
             Vector3 away = (Random.insideUnitSphere + Vector3.up * 1.5f).normalized * crashThrow;

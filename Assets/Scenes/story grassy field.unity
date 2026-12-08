@@ -2846,6 +2846,7 @@ MonoBehaviour:
   comesFrom: 20
   speed: 3.4
   stopsAt: 1.9
+  fallSeconds: 3.9
 --- !u!4 &175435147
 Transform:
   m_ObjectHideFlags: 0
@@ -17570,6 +17571,7 @@ GameObject:
   - component: {fileID: 1500000009}
   - component: {fileID: 1500000008}
   - component: {fileID: 1500000010}
+  - component: {fileID: 1832424014}
   m_Layer: 12
   m_Name: Player
   m_TagString: Untagged
@@ -22037,6 +22039,32 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1825713937}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1832424014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c452ef8460306d643905ab8e7d0acd1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gotHit:
+  - {fileID: 8300000, guid: addc362f62e8bb04ca9f1bed685e4fce, type: 3}
+  - {fileID: 8300000, guid: 6e2f2050819e31643924b2956b5cf006, type: 3}
+  - {fileID: 8300000, guid: 1205e9d2c22a5a8419dceb66a3c8ce6e, type: 3}
+  - {fileID: 8300000, guid: e6549488231dd7a4c94f4146c72e29cd, type: 3}
+  - {fileID: 8300000, guid: 974842da3215b8248911150740a3f68d, type: 3}
+  - {fileID: 8300000, guid: c4efdf31cfe09f0479b42ea491b1d5b9, type: 3}
+  - {fileID: 8300000, guid: e930b2e253cec784abc4bb1eb05868cb, type: 3}
+  gotHitBig: {fileID: 8300000, guid: 0570972f645cee04eb51c52e6144dad8, type: 3}
+  fallDown: {fileID: 8300000, guid: 66049deaca6f3a240a661e7c468c33b0, type: 3}
+  longFall: {fileID: 8300000, guid: 5cb1a60b64c3b1a43aa1f85775056fda, type: 3}
+  volume: 0.9
+  pitchMin: 0.95
+  pitchMax: 1.05
 --- !u!1 &1873625242
 GameObject:
   m_ObjectHideFlags: 0
