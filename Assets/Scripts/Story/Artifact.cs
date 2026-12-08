@@ -57,6 +57,9 @@ namespace Collection.Story
                 visualStart = visual.localPosition;
             if (glow != null)
                 MakeGlow();
+            // A close view of the two of them while they talk.
+            if (GetComponent<NPCTrigger>() != null && GetComponent<TalkCamera>() == null)
+                gameObject.AddComponent<TalkCamera>().subject = visual;
             // Not all bobbing together.
             phase = Mathf.Abs(id != null ? id.GetHashCode() % 628 : 0) * 0.01f;
         }

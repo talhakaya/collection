@@ -43,6 +43,8 @@ Shader "Collection/Story/Glow Billboard"
 				float _Pull;
 				float _Spin;
 			CBUFFER_END
+			// Set by TalkCamera: 1 hides every glow (at a conversation's close view).
+			float _GlowHidden;
 			TEXTURE2D(_BaseMap);
 			SAMPLER(sampler_BaseMap);
 
@@ -81,7 +83,9 @@ Shader "Collection/Story/Glow Billboard"
 
 			half4 frag(Varyings input) : SV_Target
 			{
-				return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
+				half4 colour = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
+				colour.a *= 1.0 - _GlowHidden;
+				return colour;
 			}
 			ENDHLSL
 		}
