@@ -4580,6 +4580,12 @@ MonoBehaviour:
   text: {fileID: 301068635}
   shownFor: 5
   fadeTime: 0.8
+  notes:
+  - {fileID: 8300000, guid: 1cbfbf032e154c64995aae921d43d509, type: 3}
+  - {fileID: 8300000, guid: 824b943ea85acc14db2d5711c8f27485, type: 3}
+  - {fileID: 8300000, guid: 216d259bff7f32846958d0e6b5fcf2e4, type: 3}
+  volume: 0.7
+  run: 0.6
 --- !u!114 &301068635
 MonoBehaviour:
   m_ObjectHideFlags: 0
