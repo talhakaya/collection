@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Collection.Saving;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -15,7 +16,8 @@ namespace Collection.Story
     //   Otherwise, back to black and on to the slot's level.
     //
     // The couch, an armchair for one, is far too big for the character, which sits back in it with its legs
-    // straight out along the seat, like a child's. It is made of boxes, under `couch` (Build Couch, from the
+    // straight out along the seat, like a child's. But the character grows from one visit to the next (growth: one
+    // a boss): bigger, then sitting like a grown-up with its feet on the floor, then too big for it, knees up. It is made of boxes, under `couch` (Build Couch, from the
     // component's menu, makes them again after its sizes are changed); the character is posed sitting on it in
     // code, over its idle. The view is `view`, where it stands in the scene, held by hand by someone not much
     // trying to keep it still: it rises and falls with their breathing, drifts about, and trembles.
@@ -43,6 +45,30 @@ namespace Collection.Story
         public float backThick = 0.45f;
         public float armHeight = 1.55f;
         public float armThick = 0.5f;
+
+        [System.Serializable]
+        public class Growth
+        {
+            [Tooltip("The character's size on this visit.")]
+            public float scale = 1f;
+            [Tooltip("Sitting like a grown-up: feet on the floor in front of the couch (knees as high as the legs make them), not legs out along the seat.")]
+            public bool feetDown;
+            [Tooltip("How much further back (and up) the camera is, to have all of it in the picture: 1 as the scene has it, 2 twice as far.")]
+            public float viewDistance = 1f;
+        }
+        [Header("Growing up")]
+        [Tooltip("One for each visit to the couch (each boss, before its game and after): the first, the second... The last one stays for any after.")]
+        public List<Growth> growth = new List<Growth>
+        {
+            new Growth { scale = 1f },
+            new Growth { scale = 1.6f, viewDistance = 1.1f },
+            new Growth { scale = 2.45f, feetDown = true, viewDistance = 1.3f },
+            new Growth { scale = 3.6f, feetDown = true, viewDistance = 1.7f },
+        };
+        [Tooltip("To try a visit out in the editor: 1 to 4. 0: the one the save is at.")]
+        public int tryVisit;
+        [Tooltip("Where the feet go, feet down: this far in front of the seat's edge (m, as a share of the character's size).")]
+        public float feetPastEdge = 0.05f;
 
         [Header("Sitting")]
         [Tooltip("How high the hip joints are over the seat (m): enough for the thighs to rest on it, not in it.")]
@@ -73,6 +99,7 @@ namespace Collection.Story
         public float tremorRate = 4f;
 
         bool sitting;
+        Growth grown;
         Animator body;
         Transform model;
         Vector3 modelPlace;
@@ -95,8 +122,11 @@ namespace Collection.Story
                 BuildCouch();
             Sit();
 
-            viewPlace = view.transform.position;
             viewFacing = view.transform.rotation;
+            // Back along its line of sight, from the couch's seat, as far as the character's size needs.
+            Vector3 lookingAt = couch.TransformPoint(new Vector3(0f, seatHeight, 0f));
+            viewPlace = lookingAt + (view.transform.position - lookingAt) * grown.viewDistance;
+            view.transform.position = viewPlace;
             viewSince = Random.Range(0f, 100f);
             // On black, only the character's layer (the couch is on it too), without the tilt-shift blur.
             Main.inst.camera.EnterStudio(view.gameObject);
@@ -180,7 +210,19 @@ namespace Collection.Story
             leftLowerArm = body.GetBoneTransform(HumanBodyBones.LeftLowerArm);
             rightLowerArm = body.GetBoneTransform(HumanBodyBones.RightLowerArm);
             player.SetPositionAndRotation(couch.position, couch.rotation);
+            grown = growth.Count > 0 ? growth[Mathf.Clamp(Visit() - 1, 0, growth.Count - 1)] : new Growth();
+            player.localScale = Vector3.one * grown.scale;
             sitting = true;
+        }
+
+        // Which visit to the couch this is, from 1: a boss's, before its game (the level not yet left) or after it
+        // (the level already moved on from).
+        int Visit()
+        {
+            if (tryVisit > 0)
+                return tryVisit;
+            StorySave story = SaveManager.Slot.story;
+            return Mathf.Max(1, story.bossDue ? story.level + 1 : story.level);
         }
 
         IEnumerator Fade(CanvasGroup black, float from, float to)
@@ -232,12 +274,16 @@ namespace Collection.Story
             Pose.Bend(spine, across, -6f);
             Pose.Bend(chest, across, -4f);
             // The legs pointed, not bent by so much from the idle (which stands a little differently on each
-            // side): along the seat, a touch up from it, and a little apart.
-            Vector3 ahead = Quaternion.AngleAxis(-legsUp, across) * model.forward;
-            Point(leftUpperLeg, leftLowerLeg, Quaternion.AngleAxis(-legsApart, model.up) * ahead);
-            Point(rightUpperLeg, rightLowerLeg, Quaternion.AngleAxis(legsApart, model.up) * ahead);
-            Point(leftLowerLeg, leftFoot, Quaternion.AngleAxis(-legsApart, model.up) * ahead);
-            Point(rightLowerLeg, rightFoot, Quaternion.AngleAxis(legsApart, model.up) * ahead);
+            // side): along the seat, a touch up from it, and a little apart. (Feet down, they are put after the
+            // body is on the seat: they go to the floor.)
+            if (grown == null || !grown.feetDown)
+            {
+                Vector3 ahead = Quaternion.AngleAxis(-legsUp, across) * model.forward;
+                Point(leftUpperLeg, leftLowerLeg, Quaternion.AngleAxis(-legsApart, model.up) * ahead);
+                Point(rightUpperLeg, rightLowerLeg, Quaternion.AngleAxis(legsApart, model.up) * ahead);
+                Point(leftLowerLeg, leftFoot, Quaternion.AngleAxis(-legsApart, model.up) * ahead);
+                Point(rightLowerLeg, rightFoot, Quaternion.AngleAxis(legsApart, model.up) * ahead);
+            }
             Pose.Bend(leftUpperArm, across, -12f);
             Pose.Bend(rightUpperArm, across, -12f);
             Pose.Bend(leftUpperArm, model.forward, -14f);
@@ -245,8 +291,50 @@ namespace Collection.Story
             Pose.Bend(leftLowerArm, across, -25f);
             Pose.Bend(rightLowerArm, across, -25f);
 
-            Vector3 seat = couch.TransformPoint(new Vector3(0f, seatHeight + hipsOverSeat, -seatDepth * 0.5f + 0.18f));
+            Vector3 seat = couch.TransformPoint(new Vector3(0f, seatHeight + hipsOverSeat * Size, -seatDepth * 0.5f + 0.18f * Size));
             model.position += seat - hips.position;
+
+            if (grown != null && grown.feetDown)
+            {
+                FootDown(leftUpperLeg, leftLowerLeg, leftFoot);
+                FootDown(rightUpperLeg, rightLowerLeg, rightFoot);
+            }
+        }
+
+        float Size => grown != null ? grown.scale : 1f;
+
+        // A leg with its foot on the floor in front of the couch, straight ahead of its hip (a little wider), the
+        // knee where the two lengths of the leg put it: up and forward.
+        void FootDown(Transform upper, Transform lower, Transform foot)
+        {
+            if (upper == null || lower == null || foot == null)
+                return;
+            float thigh = Vector3.Distance(upper.position, lower.position);
+            float shin = Vector3.Distance(lower.position, foot.position);
+            Vector3 hip = upper.position;
+            Vector3 forward = couch.forward;
+            // The ankle's height over the floor, as the character's size has it (the foot stands under it).
+            float ankle = 0.08f * Size;
+            Vector3 local = couch.InverseTransformPoint(hip);
+            float edge = seatDepth * 0.5f + feetPastEdge * Size;
+            float wide = local.x * 1.25f;
+            // Not further than the thigh reaches with the shin straight down: no further out than sitting.
+            float reach = Mathf.Min(edge, local.z + thigh * 0.95f);
+            Vector3 target = couch.TransformPoint(new Vector3(wide, 0f, reach)) + Vector3.up * ankle;
+
+            Vector3 toFoot = target - hip;
+            float d = Mathf.Clamp(toFoot.magnitude, Mathf.Abs(thigh - shin) + 0.001f, thigh + shin - 0.001f);
+            Vector3 dir = toFoot.normalized;
+            // Mostly up: legs too long for the floor fold with the knees rising (and only so far forward).
+            Vector3 pole = Vector3.ProjectOnPlane(Vector3.up + forward * 0.35f, dir).normalized;
+            float cosHip = Mathf.Clamp((thigh * thigh + d * d - shin * shin) / (2f * thigh * d), -1f, 1f);
+            Vector3 knee = hip + dir * (thigh * cosHip) + pole * (thigh * Mathf.Sqrt(1f - cosHip * cosHip));
+
+            Point(upper, lower, knee - hip);
+            Point(lower, foot, (hip + dir * d) - lower.position);
+            // The foot flat, toes ahead.
+            if (foot.childCount > 0)
+                Point(foot, foot.GetChild(0), forward);
         }
 
         // Turns a bone so that the next one along is in a direction from it.
