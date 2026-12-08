@@ -7,8 +7,10 @@ namespace Collection.Story
 {
     // Coming to the grassy field, the first time: out of the box the desert ended in, and out of the sky.
     //
-    //   The fall is had in the black: the level is seen only once the character has landed. (From up there the
-    //   whole of it shows, and the grass coming in at its finer levels of detail as the view nears it is ugly.)
+    //   The fall starts in the black: the view is already waiting where the character will land (so the grass
+    //   about it is all in by then), and comes out of the black when the character is `seenFrom` metres up, to
+    //   see it drop into the picture and land. (A view following it down would show the whole level, and the
+    //   grass coming in at its finer levels of detail as the view nears it, which is ugly.)
     //
     //   The character falls from `height` metres as a ragdoll, turning over as it comes, lands, and lies
     //   there. It cannot get up.
@@ -43,6 +45,8 @@ namespace Collection.Story
         [Tooltip("How far it is tipped over as the fall starts, at most (degrees), and how fast it turns on the way down (radians/s, about).")]
         public float tipped = 35f;
         public float turns = 1.3f;
+        [Tooltip("How high the character is (m) when the view comes out of the black, to see it fall into the picture.")]
+        public float seenFrom = 18f;
         [Tooltip("How much further off than the game's own camera the view of the landing is.")]
         public float wide = 1.5f;
         [Tooltip("Seconds lying on the ground before the helper sets out: the view comes in to the game's own in that time.")]
@@ -67,15 +71,15 @@ namespace Collection.Story
             StartCoroutine(Arrive());
         }
 
-        // Out of the black, once the character is down.
+        // Out of the black, quickly: the character is falling.
         IEnumerator OutOfTheBlack()
         {
             CanvasGroup black = Main.inst.camera.screenFade;
             if (black == null)
                 yield break;
-            for (float t = 0f; t < 1f; t += Time.deltaTime)
+            for (float t = 0f; t < 0.5f; t += Time.deltaTime)
             {
-                black.alpha = 1f - Mathf.SmoothStep(0f, 1f, t);
+                black.alpha = 1f - Mathf.SmoothStep(0f, 1f, t / 0.5f);
                 yield return null;
             }
             black.alpha = 0f;
@@ -127,6 +131,7 @@ namespace Collection.Story
             ragdoll.held = true;
             ragdoll.Fall(Vector3.zero, about * turns, modelPlace, modelFacing);
 
+            bool shown = false;
             // Down: near the ground and all but still. (Or after long enough, whatever it has landed on.) Kept
             // turning on the way, about a line that wanders.
             float fallen = 0f;
@@ -141,13 +146,19 @@ namespace Collection.Story
                 bool slow = (player.position - was).magnitude < 1.5f * step;
                 still = low && slow ? still + step : 0f;
                 was = player.position;
+                if (!shown && player.position.y - Ground.Land(player.position) < seenFrom)
+                {
+                    shown = true;
+                    StartCoroutine(OutOfTheBlack());
+                }
                 // (As much as the parts' own damping takes away, to keep the turning about steady.)
                 if (!low)
                     ragdoll.Tumble(Quaternion.AngleAxis(fallen * 40f, Vector3.up) * about * (turns * 1.5f));
             }
 
-            // Landed: out of the black.
-            StartCoroutine(OutOfTheBlack());
+            // (Out of the black by now, whatever happened on the way.)
+            if (!shown)
+                StartCoroutine(OutOfTheBlack());
 
             // Lying there, as the view comes in to the game's own.
             Vector3 far = waiting != null ? waiting.transform.position : Vector3.zero;

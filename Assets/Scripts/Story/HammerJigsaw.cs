@@ -81,8 +81,10 @@ namespace Collection.Story
         Vector2 middle;
 
         // Runs the jigsaw, then brings `hammer` (made, switched off) to its place by the character, at `waiting`
-        // turned `facing`, as the view comes down to `view` (the hammer game's camera, which is on).
-        public IEnumerator Play(Transform hammer, Vector3 waiting, Quaternion facing, Transform view, int layer)
+        // turned `facing`, as the view comes down to where `view` is. Into the world (the view is the
+        // conversation's, before the hammer game): out of the black as it starts down. Otherwise (the view is the
+        // hammer game's own, on black): staying on black.
+        public IEnumerator Play(Transform hammer, Vector3 waiting, Quaternion facing, UnityEngine.Pose view, int layer, bool intoTheWorld)
         {
             // The board: above the hammer's place, turned round so that the hammer on it faces the other way
             // (seen from the side the hammer game's camera is on).
@@ -109,8 +111,8 @@ namespace Collection.Story
             Vector3 lookAt = board.TransformPoint(new Vector3(0f, middle.y, 0f));
             Vector3 from = board.TransformPoint(new Vector3(0f, middle.y, cameraDistance));
             cameraObject.transform.SetPositionAndRotation(from, Quaternion.LookRotation(lookAt - from, Vector3.up));
-            Main.inst.camera.Cut();
-            cameraObject.SetActive(true);
+            // Only the character's layer, on black (what the pieces are on).
+            Main.inst.camera.EnterStudio(cameraObject);
 
             Transform cursor = MakeCursor(layer);
             TextMeshProUGUI words = MakeWords();
@@ -249,6 +251,12 @@ namespace Collection.Story
             // Down to the character: the hammer turned round to face it, and the view coming down with it to
             // the hammer game's own.
             hammer.SetParent(null, true);
+            if (intoTheWorld)
+            {
+                // Out of the black; the view goes on from here (as it is, it was the studio's).
+                Main.inst.camera.ExitStudio(cameraObject);
+                cameraObject.SetActive(true);
+            }
             Vector3 hammerFrom = hammer.position;
             Quaternion hammerTurned = hammer.rotation;
             Vector3 viewFrom = cameraObject.transform.position;
@@ -261,6 +269,7 @@ namespace Collection.Story
                 yield return null;
             }
             hammer.SetPositionAndRotation(waiting, facing);
+            // (To a view where this one is now: a cut is no change.)
             Main.inst.camera.Cut();
             cameraObject.SetActive(false);
             Destroy(cameraObject);

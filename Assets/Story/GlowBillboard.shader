@@ -17,6 +17,9 @@ Shader "Collection/Story/Glow Billboard"
 		_BaseColor ("Colour", Color) = (1, 1, 1, 1)
 		_Pull ("Pull toward the camera (m)", Float) = 1
 		_Spin ("Turning (degrees a second)", Float) = 12
+		// Where each glow's turning starts (degrees), so that they are not all turned alike: set on each one
+		// (Artifact, with a property block).
+		[HideInInspector] _Phase ("Phase", Float) = 0
 	}
 
 	SubShader
@@ -42,6 +45,7 @@ Shader "Collection/Story/Glow Billboard"
 				float4 _BaseColor;
 				float _Pull;
 				float _Spin;
+				float _Phase;
 			CBUFFER_END
 			// Set by TalkCamera: 1 hides every glow (at a conversation's close view).
 			float _GlowHidden;
@@ -65,8 +69,8 @@ Shader "Collection/Story/Glow Billboard"
 				Varyings output;
 				float3 middle = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
 				float2 size = float2(length(UNITY_MATRIX_M._m00_m10_m20), length(UNITY_MATRIX_M._m01_m11_m21));
-				// Each a little differently turned, by where it is.
-				float angle = radians(_Time.y * _Spin) + dot(middle, float3(1.7, 0.3, 2.9));
+				// Turning steadily, whatever the thing it is behind does.
+				float angle = radians(_Time.y * _Spin + _Phase);
 				float s = sin(angle), c = cos(angle);
 				float2 corner = input.positionOS.xy * size;
 				corner = float2(corner.x * c - corner.y * s, corner.x * s + corner.y * c);

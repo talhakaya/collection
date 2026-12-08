@@ -78,6 +78,10 @@ namespace Collection.Story
             renderer.sharedMaterial = glow;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            // Not all turned alike.
+            var block = new MaterialPropertyBlock();
+            block.SetFloat("_Phase", Random.Range(0f, 360f));
+            renderer.SetPropertyBlock(block);
         }
 
         // For the NPCTrigger's onConversationEnd: asks whether to play the game, and plays it. Once won, the

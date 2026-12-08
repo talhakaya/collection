@@ -125,6 +125,53 @@ namespace Collection.Story
             asked = true;
         }
 
+        // The hammer, put together at the conversation's jigsaw (Assemble) and waiting by the character since.
+        Transform assembled;
+        bool assembling;
+
+        // For the jigsaw's Cutscene (by way of DesertEnding.Jigsaw): the artifacts put together into the hammer
+        // (HammerJigsaw), which comes down out of the black to the character's side, where the hammer game will
+        // have it, and waits there; then the cutscene is over. Without a jigsaw, nothing: the hammer game gathers
+        // the artifacts itself.
+        public void Assemble()
+        {
+            if (jigsaw == null || assembled != null || assembling)
+            {
+                Cutscene.FinishRunning();
+                return;
+            }
+            StartCoroutine(AssembleRun());
+        }
+
+        IEnumerator AssembleRun()
+        {
+            assembling = true;
+            Transform player = director != null ? director.player : PlayerMovement.Current.transform;
+            Where(player, out Vector3 waiting, out Quaternion fromTheSide);
+            Camera view = Camera.main;
+            var back = new UnityEngine.Pose(view.transform.position, view.transform.rotation);
+            Transform hammer = Build(player.gameObject.layer);
+            hammer.gameObject.SetActive(false);
+            HideArtifacts();
+            yield return jigsaw.Play(hammer, waiting, fromTheSide, back, player.gameObject.layer, true);
+            assembled = hammer;
+            assembling = false;
+            Cutscene.FinishRunning();
+        }
+
+        // Where the hammer waits by the character: as Run has it, from the view there is now.
+        void Where(Transform player, out Vector3 waiting, out Quaternion fromTheSide)
+        {
+            TelevisionHead head = player.GetComponentInChildren<TelevisionHead>();
+            Camera view = Camera.main;
+            Vector3 ahead = view != null ? Vector3.ProjectOnPlane(view.transform.forward, Vector3.up) : -player.forward;
+            ahead = ahead.sqrMagnitude > 0.001f ? ahead.normalized : Vector3.forward;
+            Vector3 right = Vector3.Cross(Vector3.up, ahead);
+            Vector3 side = (right * Mathf.Cos(slant * Mathf.Deg2Rad) - ahead * Mathf.Sin(slant * Mathf.Deg2Rad)).normalized;
+            fromTheSide = Quaternion.LookRotation(Vector3.Cross(side, Vector3.up), Vector3.up);
+            waiting = head.transform.position + side * (head.FullRadius + HeadLength * 0.5f + waitsAt);
+        }
+
         // For a Cutscene's onStart.
         public void Play()
         {
@@ -178,18 +225,25 @@ namespace Collection.Story
             if (face != null)
                 face.Show(terror, true);
 
-            // The artifacts come together where the hammer will be, and are the hammer.
-            Transform hammer = Build(player.gameObject.layer);
-            hammer.gameObject.SetActive(false);
+            // The artifacts come together where the hammer will be, and are the hammer: put together already
+            // (Assemble, at the conversation's jigsaw), or now.
             Vector3 waiting = middle + side * (radius + HeadLength * 0.5f + waitsAt);
-            if (jigsaw != null)
+            Transform hammer = assembled;
+            if (hammer != null)
             {
-                // Put together by the player first (HammerJigsaw), and brought down to its place.
+                hammer.SetPositionAndRotation(waiting, fromTheSide);
+            }
+            else if (jigsaw != null)
+            {
+                hammer = Build(player.gameObject.layer);
+                hammer.gameObject.SetActive(false);
                 HideArtifacts();
-                yield return jigsaw.Play(hammer, waiting, fromTheSide, cameraObject.transform, player.gameObject.layer);
+                yield return jigsaw.Play(hammer, waiting, fromTheSide, new UnityEngine.Pose(cameraObject.transform.position, cameraObject.transform.rotation), player.gameObject.layer, false);
             }
             else
             {
+                hammer = Build(player.gameObject.layer);
+                hammer.gameObject.SetActive(false);
                 yield return Gather(waiting, player.gameObject.layer);
                 hammer.SetPositionAndRotation(waiting, fromTheSide);
                 hammer.gameObject.SetActive(true);

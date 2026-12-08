@@ -1,5 +1,4 @@
 using System.Collections;
-using Collection.UI;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -8,7 +7,8 @@ namespace Collection.Story
     // How the desert ends, in the television's last conversation there. The conversation stops for each of
     // these in turn (each is a Cutscene's onStart; the hammer between the first two is HammerGame's):
     //
-    //   Jigsaw: the artifacts are put together. For now a screen that says it has been done.
+    //   Jigsaw: the artifacts are put together into the hammer, by the player (HammerGame.Assemble, HammerJigsaw),
+    //   and it comes down to the character's side to wait for the next.
     //
     //   ShowBox: a cardboard box appears on the ground by the character, open at the top, its flaps out, and
     //   the view comes in close to it. The box is exactly the size of the character's head, which by now is a
@@ -63,19 +63,14 @@ namespace Collection.Story
         float boxSide;
         GameObject boxCamera;
 
-        // For a Cutscene's onStart; the cutscene goes on until this is answered.
+        // For a Cutscene's onStart; the cutscene goes on until the hammer is put together (HammerGame.Assemble).
         public void Jigsaw()
         {
-            var screen = new MenuScreen { title = "Jigsaw complete!" };
-            screen.body = () => "(The jigsaw puzzle of the artifacts goes here.)";
-            System.Action on = () =>
-            {
-                Menus.CloseAll();
+            HammerGame hammer = GetComponent<HammerGame>();
+            if (hammer != null)
+                hammer.Assemble();
+            else
                 Cutscene.FinishRunning();
-            };
-            screen.Button("Continue", on);
-            screen.cancel = on;
-            Menus.Push(screen);
         }
 
         // For a Cutscene's onStart.
