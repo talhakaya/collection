@@ -13,6 +13,8 @@ namespace Collection.Story
     {
         [Tooltip("Switched on only while the character is inside: the cave's own lights, which would otherwise light the ground outside its walls.")]
         public GameObject onlyInside;
+        [Tooltip("Switched off while the character is inside: things the cave view would otherwise draw over or around it, as a house on this one's roof, or the house under this one.")]
+        public GameObject[] hiddenInside;
 
         BoxCollider box;
         bool inside;
@@ -45,6 +47,7 @@ namespace Collection.Story
             inside = now;
             if (onlyInside != null)
                 onlyInside.SetActive(inside);
+            Hide(inside);
             if (inside)
                 Main.inst.camera.EnterCave();
             else
@@ -57,7 +60,18 @@ namespace Collection.Story
                 Main.inst.camera.ExitCave();
             if (onlyInside != null)
                 onlyInside.SetActive(false);
+            if (inside)
+                Hide(false);
             inside = false;
+        }
+
+        void Hide(bool hidden)
+        {
+            if (hiddenInside == null)
+                return;
+            foreach (GameObject thing in hiddenInside)
+                if (thing != null)
+                    thing.SetActive(!hidden);
         }
     }
 }

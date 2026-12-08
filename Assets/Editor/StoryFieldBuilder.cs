@@ -81,6 +81,8 @@ namespace Collection.EditorTools
         // Houses: wall height and thickness, the door's width and height, and how far the ground around one is
         // levelled.
         const float WallHeight = 4f, Wall = 0.4f, DoorWidth = 2.6f, DoorHeight = 3f, Levelled = 1.5f, LevelledBlend = 3f;
+        const float HouseClearance = 2f;
+        const float StairsRun = 7f, StairsWidth = 2f, StepRise = 0.3f, StairsHole = 0.65f, StairsLanding = 2f, RoofHouseWide = 6.5f, RoofHouseDeep = 5f;
         // The smallest drawn house or cube, in pixels, so specks left at the edges of other colours are not taken
         // for one.
         const int SmallestHouse = 60, SmallestCube = 15;
@@ -458,8 +460,10 @@ namespace Collection.EditorTools
         {
             if (Sample(path, x, z) > -PathClearance || Sample(mountain, x, z) > 0f)
                 return false;
+            // Clear of the walls by more than a plant is wide, so that none leans in through them.
             foreach (House house in houses)
-                if (house.rect.Contains(new Vector2(x, z)))
+                if (x > house.rect.xMin - HouseClearance && x < house.rect.xMax + HouseClearance
+                    && z > house.rect.yMin - HouseClearance && z < house.rect.yMax + HouseClearance)
                     return false;
             float chance = Mathf.InverseLerp(-GrassFade, GrassInset, Sample(grass, x, z));
             float scattered = Mathf.Abs(Mathf.Sin(x * 12.9898f + z * 78.233f) * 43758.5453f) % 1f;
@@ -599,54 +603,188 @@ namespace Collection.EditorTools
             var village = new GameObject(VillageName);
             Undo.RegisterCreatedObjectUndo(village, "Build Field From Map");
 
-            Material wall = HouseMaterial("House Wall", new Color(0.77f, 0.53f, 0.57f));
-            Material roof = HouseMaterial("House Roof", new Color(0.55f, 0.33f, 0.36f));
-            Material floor = HouseMaterial("House Floor", new Color(0.42f, 0.3f, 0.22f));
-            int cave = LayerMask.NameToLayer("Cave"), ceiling = LayerMask.NameToLayer("CaveCeiling");
             float ground = water + LandAbove;
+
+            // The biggest house (the pub) has stairs up onto its roof and a little house up there.
+            int biggest = -1;
+            for (int h = 0; h < houses.Count; h++)
+                if (biggest < 0 || houses[h].rect.width * houses[h].rect.height > houses[biggest].rect.width * houses[biggest].rect.height)
+                    biggest = h;
 
             for (int h = 0; h < houses.Count; h++)
             {
                 Rect r = houses[h].rect;
                 Vector2 door = houses[h].door;
-                var house = new GameObject($"House {h + 1}").transform;
-                house.SetParent(village.transform, false);
-                house.position = new Vector3(r.center.x, ground, r.center.y);
+                int side = DoorSide(r, door);
+                Rect? hole = null;
+                Rect top = default;
+                if (h == biggest)
+                    UpTheStairs(r, side, out hole, out top);
 
-                // Which side the door is in: the one its dot is nearest.
-                float[] toSide = { door.y - r.yMin, r.yMax - door.y, door.x - r.xMin, r.xMax - door.x };
-                int side = 0;
-                for (int i = 1; i < toSide.Length; i++)
-                    if (toSide[i] < toSide[side])
-                        side = i;
+                CaveZone zone = BuildHouse(village.transform, $"House {h + 1}", r, door, side, ground, hole);
+                if (h != biggest)
+                    continue;
+                Transform house = zone.transform.parent;
+                BuildStairs(house, r, side, ground);
+                if (top.width <= 0f)
+                    continue;
 
-                Box(house, "Floor", new Vector3(r.center.x, ground - 0.1f, r.center.y), new Vector3(r.width, 0.3f, r.height), floor, cave);
-                Box(house, "Roof", new Vector3(r.center.x, ground + WallHeight + 0.15f, r.center.y), new Vector3(r.width + 0.6f, 0.3f, r.height + 0.6f), roof, ceiling);
+                // The little house's door is in the same side as the big one's, in the middle of it.
+                Vector2 topDoor = side == 0 ? new Vector2(top.center.x, top.yMin) : side == 1 ? new Vector2(top.center.x, top.yMax)
+                    : side == 2 ? new Vector2(top.xMin, top.center.y) : new Vector2(top.xMax, top.center.y);
+                CaveZone topZone = BuildHouse(village.transform, $"House {h + 1} Roof", top, topDoor, side, ground + WallHeight + 0.3f, null);
 
-                WallAlongX(house, "South Wall", r.xMin, r.xMax, r.yMin + Wall / 2f, ground, side == 0 ? door.x : (float?)null, wall, ceiling);
-                WallAlongX(house, "North Wall", r.xMin, r.xMax, r.yMax - Wall / 2f, ground, side == 1 ? door.x : (float?)null, wall, cave);
-                WallAlongZ(house, "West Wall", r.yMin + Wall, r.yMax - Wall, r.xMin + Wall / 2f, ground, side == 2 ? door.y : (float?)null, wall, cave);
-                WallAlongZ(house, "East Wall", r.yMin + Wall, r.yMax - Wall, r.xMax - Wall / 2f, ground, side == 3 ? door.y : (float?)null, wall, cave);
-
-                var inside = new GameObject("Inside");
-                inside.transform.SetParent(house, false);
-                var light = new GameObject("Light").AddComponent<Light>();
-                light.transform.SetParent(inside.transform, false);
-                light.transform.position = new Vector3(r.center.x, ground + WallHeight - 1f, r.center.y);
-                light.type = LightType.Point;
-                light.color = new Color(1f, 0.75f, 0.5f);
-                light.intensity = 4f;
-                light.range = Mathf.Max(r.width, r.height) * 0.75f + 3f;
-                light.shadows = LightShadows.None;
-
-                var zone = new GameObject("Cave Zone");
-                zone.transform.SetParent(house, false);
-                zone.transform.position = new Vector3(r.center.x, ground + WallHeight / 2f, r.center.y);
-                var box = zone.AddComponent<BoxCollider>();
-                box.isTrigger = true;
-                box.size = new Vector3(r.width - Wall * 2f, WallHeight, r.height - Wall * 2f);
-                zone.AddComponent<CaveZone>().onlyInside = inside;
+                // Each hidden from inside the other, which the cave view would otherwise draw over or around it.
+                zone.hiddenInside = new[] { topZone.transform.parent.gameObject };
+                topZone.hiddenInside = new[] { house.gameObject };
             }
+        }
+
+        // Which side of the house the door is in: the one its dot is nearest. 0 south, 1 north, 2 west, 3 east.
+        static int DoorSide(Rect r, Vector2 door)
+        {
+            float[] toSide = { door.y - r.yMin, r.yMax - door.y, door.x - r.xMin, r.xMax - door.x };
+            int side = 0;
+            for (int i = 1; i < toSide.Length; i++)
+                if (toSide[i] < toSide[side])
+                    side = i;
+            return side;
+        }
+
+        // The way in through a house's door (into it) and the way to the left of someone going in.
+        static void Facing(int side, out Vector2 forward, out Vector2 left)
+        {
+            forward = side == 0 ? Vector2.up : side == 1 ? Vector2.down : side == 2 ? Vector2.right : Vector2.left;
+            left = new Vector2(-forward.y, forward.x);
+        }
+
+        // A world rect from one in the house's own terms: across it (to the left, from its middle) and into it
+        // (from its middle).
+        static Rect HouseRect(Rect r, int side, float acrossFrom, float acrossTo, float inFrom, float inTo)
+        {
+            Facing(side, out Vector2 forward, out Vector2 left);
+            Vector2 a = r.center + left * acrossFrom + forward * inFrom, b = r.center + left * acrossTo + forward * inTo;
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
+        // How wide (left to right, coming in) and deep (door to back) a house is.
+        static void Extent(Rect r, int side, out float wide, out float deep)
+        {
+            wide = side < 2 ? r.width : r.height;
+            deep = side < 2 ? r.height : r.width;
+        }
+
+        // The stairs go along the back wall from its middle, climbing to the left, and come up through a hole in
+        // the roof over their top part (where there is not head room under it); the little house on the roof
+        // takes its back left corner, short of the stairs' top so there is roof to step out onto.
+        static void UpTheStairs(Rect r, int side, out Rect? hole, out Rect top)
+        {
+            Extent(r, side, out float wide, out float deep);
+            float back = deep / 2f - Wall;
+            float run = Mathf.Min(StairsRun, wide / 2f - Wall - 0.5f);
+            hole = HouseRect(r, side, run * (1f - StairsHole), run, back - StairsWidth - 0.4f, back);
+
+            float topFrom = run + StairsLanding, topTo = wide / 2f;
+            float topWide = Mathf.Min(RoofHouseWide, topTo - topFrom);
+            top = topWide < RoofHouseWide / 2f ? default
+                : HouseRect(r, side, topTo - topWide, topTo, deep / 2f - Mathf.Min(RoofHouseDeep, deep - 2f), deep / 2f);
+        }
+
+        // Steps to look at, without colliders, and one sloping collider over them to walk up, which a character
+        // goes up more smoothly than steps.
+        static void BuildStairs(Transform house, Rect r, int side, float ground)
+        {
+            Extent(r, side, out float wide, out float deep);
+            Facing(side, out Vector2 forward, out Vector2 left);
+            float back = deep / 2f - Wall;
+            float run = Mathf.Min(StairsRun, wide / 2f - Wall - 0.5f);
+            float rise = WallHeight + 0.3f;
+            int steps = Mathf.Max(2, Mathf.RoundToInt(rise / StepRise));
+            float tread = run / steps;
+            Material material = HouseMaterial("House Floor", new Color(0.42f, 0.3f, 0.22f));
+            int cave = LayerMask.NameToLayer("Cave");
+
+            var stairs = new GameObject("Stairs").transform;
+            stairs.SetParent(house, false);
+            for (int i = 0; i < steps; i++)
+            {
+                float height = rise * (i + 1) / steps;
+                Rect step = HouseRect(r, side, tread * i, tread * (i + 1), back - StairsWidth, back);
+                Box(stairs, $"Step {i + 1}", new Vector3(step.center.x, ground + height / 2f, step.center.y), new Vector3(step.width, height, step.height), material, cave);
+                if (i < steps - 1)
+                    Object.DestroyImmediate(stairs.GetChild(i).GetComponent<BoxCollider>());
+            }
+
+            // Through the front edge of every step, from the floor a step short of the first to the top step,
+            // which is stood on as it is.
+            Vector2 middle = r.center + left * (run / 2f - tread) + forward * (back - StairsWidth / 2f);
+            float length = Mathf.Sqrt(run * run + rise * rise);
+            var ramp = new GameObject("Ramp");
+            ramp.layer = cave;
+            ramp.transform.SetParent(stairs, false);
+            ramp.transform.rotation = Quaternion.LookRotation(new Vector3(left.x, 0f, left.y)) * Quaternion.Euler(-Mathf.Atan2(rise, run) * Mathf.Rad2Deg, 0f, 0f);
+            ramp.transform.position = new Vector3(middle.x, ground + rise / 2f, middle.y) - ramp.transform.up * 0.1f;
+            ramp.AddComponent<BoxCollider>().size = new Vector3(StairsWidth, 0.2f, length);
+        }
+
+        // A house: a floor, four walls with a gap for the door in one, a roof (with a hole in it, if there is one),
+        // a light, and a CaveZone over its inside, so going in changes the view to the cave view as a cave does.
+        static CaveZone BuildHouse(Transform village, string name, Rect r, Vector2 door, int side, float ground, Rect? hole)
+        {
+            Material wall = HouseMaterial("House Wall", new Color(0.77f, 0.53f, 0.57f));
+            Material roof = HouseMaterial("House Roof", new Color(0.55f, 0.33f, 0.36f));
+            Material floor = HouseMaterial("House Floor", new Color(0.42f, 0.3f, 0.22f));
+            int cave = LayerMask.NameToLayer("Cave"), ceiling = LayerMask.NameToLayer("CaveCeiling");
+
+            var house = new GameObject(name).transform;
+            house.SetParent(village, false);
+            house.position = new Vector3(r.center.x, ground, r.center.y);
+
+            Box(house, "Floor", new Vector3(r.center.x, ground - 0.1f, r.center.y), new Vector3(r.width, 0.3f, r.height), floor, cave);
+            Rect over = Rect.MinMaxRect(r.xMin - 0.3f, r.yMin - 0.3f, r.xMax + 0.3f, r.yMax + 0.3f);
+            foreach (Rect piece in Around(over, hole))
+                Box(house, "Roof", new Vector3(piece.center.x, ground + WallHeight + 0.15f, piece.center.y), new Vector3(piece.width, 0.3f, piece.height), roof, ceiling);
+
+            WallAlongX(house, "South Wall", r.xMin, r.xMax, r.yMin + Wall / 2f, ground, side == 0 ? door.x : (float?)null, wall, ceiling);
+            WallAlongX(house, "North Wall", r.xMin, r.xMax, r.yMax - Wall / 2f, ground, side == 1 ? door.x : (float?)null, wall, cave);
+            WallAlongZ(house, "West Wall", r.yMin + Wall, r.yMax - Wall, r.xMin + Wall / 2f, ground, side == 2 ? door.y : (float?)null, wall, cave);
+            WallAlongZ(house, "East Wall", r.yMin + Wall, r.yMax - Wall, r.xMax - Wall / 2f, ground, side == 3 ? door.y : (float?)null, wall, cave);
+
+            var inside = new GameObject("Inside");
+            inside.transform.SetParent(house, false);
+            var light = new GameObject("Light").AddComponent<Light>();
+            light.transform.SetParent(inside.transform, false);
+            light.transform.position = new Vector3(r.center.x, ground + WallHeight - 1f, r.center.y);
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.75f, 0.5f);
+            light.intensity = 4f;
+            light.range = Mathf.Max(r.width, r.height) * 0.75f + 3f;
+            light.shadows = LightShadows.None;
+
+            var zone = new GameObject("Cave Zone");
+            zone.transform.SetParent(house, false);
+            zone.transform.position = new Vector3(r.center.x, ground + WallHeight / 2f, r.center.y);
+            var box = zone.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(r.width - Wall * 2f, WallHeight, r.height - Wall * 2f);
+            var caveZone = zone.AddComponent<CaveZone>();
+            caveZone.onlyInside = inside;
+            return caveZone;
+        }
+
+        // A rect in pieces around a hole in it: the strips either side of the hole, and above and below it.
+        static IEnumerable<Rect> Around(Rect whole, Rect? hole)
+        {
+            if (hole == null)
+            {
+                yield return whole;
+                yield break;
+            }
+            Rect h = hole.Value;
+            yield return Rect.MinMaxRect(whole.xMin, whole.yMin, h.xMin, whole.yMax);
+            yield return Rect.MinMaxRect(h.xMax, whole.yMin, whole.xMax, whole.yMax);
+            yield return Rect.MinMaxRect(h.xMin, whole.yMin, h.xMax, h.yMin);
+            yield return Rect.MinMaxRect(h.xMin, h.yMax, h.xMax, whole.yMax);
         }
 
         // Invisible walls a little way out into every water, along its shore: the line where the land is
