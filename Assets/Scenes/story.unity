@@ -3020,6 +3020,7 @@ GameObject:
   - component: {fileID: 330599766}
   - component: {fileID: 330599765}
   - component: {fileID: 330599764}
+  - component: {fileID: 330599771}
   m_Layer: 0
   m_Name: Desert Ending
   m_TagString: Untagged
@@ -3182,6 +3183,7 @@ MonoBehaviour:
   faceTime: 0.9
   faceStays: 1.6
   model: {fileID: 7076561362652105043, guid: 1685d57b4b4b60f47b265e3d45f10239, type: 3}
+  jigsaw: {fileID: 330599771}
   handleMaterial: {fileID: 2100000, guid: 050de8c938b7df94792d794132cc5d79, type: 2}
   headMaterial: {fileID: 2100000, guid: 65497bda398568f4da5fc42242a0d283, type: 2}
   glueMaterial: {fileID: 2100000, guid: e3c0e4737e7573e48ae679d3ee4a7978, type: 2}
@@ -3238,6 +3240,42 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &330599771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330599763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7affd005db51d2240b0b4afd21558032, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  stick: {fileID: 6710760966494235790, guid: a21b91b3fa8d2f04c90d018ad5099eb8, type: 3}
+  hardBit: {fileID: 7615802713378841915, guid: c02b648b1d72dad4d971a85cea95d7a2, type: 3}
+  glue: {fileID: 7313300626491490824, guid: 562587f84fc61b84bbb2ebd93772c623, type: 3}
+  shadow: {fileID: 2100000, guid: b9a0b82a83d33094482a7e06f7edd252, type: 2}
+  shadowNear: {r: 0.32, g: 0.32, b: 0.36, a: 1}
+  cursorMaterial: {fileID: 2100000, guid: 6eb75f1d7a1b04347ab42eba6ee06cb6, type: 2}
+  above: 30
+  cameraDistance: 4.6
+  fieldOfView: 34
+  priority: 60
+  stickStart: {x: -1.5, y: 0.05}
+  hardBitStart: {x: 1.45, y: 0.6}
+  glueStart: {x: 1.5, y: -0.65}
+  snapDistance: 0.2
+  snapAngle: 25
+  cursorSpeed: 1.6
+  turnSpeed: 150
+  wheelStep: 15
+  wobble: 15
+  wobbleSpeed: 1.3
+  comeDownTime: 2.2
+  grabWord: GRAB
+  dropWord: DROP
+  turnWord: TURN
 --- !u!1 &331004146
 GameObject:
   m_ObjectHideFlags: 0
@@ -14894,7 +14932,16 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1795502336577616784, guid: 562587f84fc61b84bbb2ebd93772c623, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 4536716576288950989, guid: 562587f84fc61b84bbb2ebd93772c623, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 1164647235817576960, guid: 562587f84fc61b84bbb2ebd93772c623, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 7975207061287996475, guid: 562587f84fc61b84bbb2ebd93772c623, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 7902477436854793253, guid: 562587f84fc61b84bbb2ebd93772c623, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: 562587f84fc61b84bbb2ebd93772c623, type: 3}

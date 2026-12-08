@@ -31,6 +31,9 @@ namespace Collection.Story
     // told here, when the last blow has landed). The head is left flat but is not kept in the save here: whoever
     // ends the level keeps it (DesertEnding), so a level left halfway starts again with a round head to flatten.
     //
+    // Before the blows, the artifacts become the hammer: put together as a jigsaw (`jigsaw`), or else flying
+    // together by themselves.
+    //
     // The hammer is `model` (Assets/Story/Artifacts/Hammer, from the drawings: ArtifactModelBuilder), or without
     // one a placeholder of plain shapes.
     public class HammerGame : MonoBehaviour
@@ -56,6 +59,8 @@ namespace Collection.Story
         [Header("The hammer")]
         [Tooltip("The hammer: about the middle of its head, its face to the left (-x), HeadLength / 2 from the middle.")]
         public GameObject model;
+        [Tooltip("Optional: the artifacts are put together into the hammer by the player first. Without it they fly together.")]
+        public HammerJigsaw jigsaw;
         public Material handleMaterial;
         public Material headMaterial;
         public Material glueMaterial;
@@ -177,17 +182,26 @@ namespace Collection.Story
             Transform hammer = Build(player.gameObject.layer);
             hammer.gameObject.SetActive(false);
             Vector3 waiting = middle + side * (radius + HeadLength * 0.5f + waitsAt);
-            yield return Gather(waiting, player.gameObject.layer);
-            hammer.SetPositionAndRotation(waiting, fromTheSide);
-            hammer.gameObject.SetActive(true);
-            for (float t = 0f; t < 0.3f; t += Time.deltaTime)
+            if (jigsaw != null)
             {
-                // In with a little too much, and back.
-                float shown = t / 0.3f;
-                hammer.localScale = Vector3.one * (shown + Mathf.Sin(shown * Mathf.PI) * 0.25f);
-                yield return null;
+                // Put together by the player first (HammerJigsaw), and brought down to its place.
+                HideArtifacts();
+                yield return jigsaw.Play(hammer, waiting, fromTheSide, cameraObject.transform, player.gameObject.layer);
             }
-            hammer.localScale = Vector3.one;
+            else
+            {
+                yield return Gather(waiting, player.gameObject.layer);
+                hammer.SetPositionAndRotation(waiting, fromTheSide);
+                hammer.gameObject.SetActive(true);
+                for (float t = 0f; t < 0.3f; t += Time.deltaTime)
+                {
+                    // In with a little too much, and back.
+                    float shown = t / 0.3f;
+                    hammer.localScale = Vector3.one * (shown + Mathf.Sin(shown * Mathf.PI) * 0.25f);
+                    yield return null;
+                }
+                hammer.localScale = Vector3.one;
+            }
 
             TextMeshProUGUI words = MakeWords();
             Vector3 hammerWas = waiting;
@@ -335,6 +349,16 @@ namespace Collection.Story
         }
 
         // The artifacts that are won fly to a place and are gone.
+        // The artifacts following the character, gone: they are the jigsaw's pieces now.
+        void HideArtifacts()
+        {
+            if (director == null)
+                return;
+            foreach (Artifact artifact in director.artifacts)
+                if (artifact != null && artifact.isActiveAndEnabled && artifact.Won)
+                    artifact.gameObject.SetActive(false);
+        }
+
         IEnumerator Gather(Vector3 to, int layer)
         {
             var coming = new List<Transform>();
