@@ -118,6 +118,24 @@ namespace Collection.Story
 			}
 		}
 
+		/// The screen switched off: nothing plays, and it is black, until a face is shown again
+		/// (asleep: FieldStory).
+		public void TurnOff()
+		{
+			preparing = false;
+			retiring = null;
+			current.Stop();
+			next.Stop();
+			Showing = "";
+			if (screen != null)
+			{
+				RenderTexture was = RenderTexture.active;
+				RenderTexture.active = screen;
+				GL.Clear(true, true, Color.black);
+				RenderTexture.active = was;
+			}
+		}
+
 		// Made ready on the spare player; Update puts it on the screen when it is.
 		private void Play(VideoClip clip, bool loop, string name)
 		{

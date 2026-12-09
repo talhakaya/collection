@@ -159,7 +159,7 @@ title: DesertBoss
 // On the couch, on black, before the desert's boss (Ode to Pixel Days). Placeholder lines: rewrite freely.
 Therapist: so.
 Therapist: what's this all about then?
-Therapist: a huge tv, a box, on a desert?
+Therapist: a huge tv, a cardboard box, a desert?
 Therapist: actually, scratch that.
 Therapist: I have an idea what you are getting at.
 Therapist: I'm more curious about this next thing...
@@ -292,56 +292,101 @@ Guy Hiding: please go.
 title: ElderCall
 ---
 // The first time you walk into the village: the elder shouts from the big house's roof.
-Elder: Hey, you there! Come here!
+Elder: hey, you there! come here!
 ===
 
 title: ElderMission
 ---
 // Talking to the elder on the roof: he gives you the mission (the four cubes). Placeholder: write the lines.
-Elder: (placeholder: the mission - bring me the four cubes)
+Elder: welcome to our slice of heaven
+Elder: everybody gets along here.
+Elder: hang out all you want.
+Elder: but I do have a request when you can get to it.
+Elder: I've been notified of some troubling news.
+Elder: near the time of your fall, some artifacts also fell from the sky.
+Elder: as the elder of this village, it falls to me to say, this is a bad omen.
+Elder: (I always wanted to say "bad omen") 
+Elder: (this is the best day of my life as an elder)
+Elder: we need to see to these artifacts, sense their intention.
+Elder: bring them to me, let's deal with them.
 ===
 
 title: ElderWaiting
 ---
 // Talking to the elder again while some cubes are still out there. Placeholder.
-Elder: (placeholder: you don't have them all yet)
+Elder: bring the 4 artifacts to me. let's deal with them.
 ===
 
 title: ElderArtifacts
 ---
 // With every cube, at the elder. The jigsaw is a placeholder for now; night falls at <<cutscene Night>>,
 // and the chase starts as this conversation ends. Placeholder lines: rewrite freely.
-Elder: (placeholder: you brought them all)
+Elder: there they are! thank you so much for bringing the artifacts.
+Elder: I can sense them vibrating with energy, it seems like they want to come together.
+Elder: (hmm, is this a bad idea? my elder senses are tingling)
+Elder: (aaah I guess it is fine)
+Elder: want to give this a go? I am not sure what's going to happen, but...
 <<cutscene FieldJigsaw>>
-Elder: (placeholder: what he says about what they made)
+Elder: oh okay. that's ummm.
+Elder: that's quite a lively fire.
+Elder: this is okay? I think?
+Elder: ummm. I'm not sure about this.
 <<cutscene Night>>
-Elder: (placeholder: the last thing he says before they all come after you)
+Elder: what have you done?
+Elder: you have burnt our beautiful village!
+Elder: we will not forgive you for this!
+Elder: you better run!
 ===
 
 title: LoneGuy1
 ---
 // The man in the lone house by the west pond: the first time you talk to him (by day, or at night before the
 // chase is through). Placeholder.
-Lone Guy: (placeholder: first talk)
+Lone Guy: hey, who are you?
+Lone Guy: are you chill?
+Lone Guy: you are not sent by the villagers, are you?
+Lone Guy: I don't get along with that bunch.
+Lone Guy: I'm out here minding my own business.
 ===
 
 title: LoneGuy2
 ---
 // The second time. Placeholder.
-Lone Guy: (placeholder: second talk)
+Lone Guy: much more peaceful here, if you ask me.
+Lone Guy: I think villagers are not bad people, it's just...
+Lone Guy: I think I have a bit of a social anxiety.
+Lone Guy: so I ended up making a pact with the villagers.
+Lone Guy: they can't get near me, and I can't get near them.
+Lone Guy: must say, I really appreciate solitude.
+Lone Guy: sounds of nature, the lake.
+Lone Guy: yeah I just think it's better here.
 ===
 
 title: LoneGuy3
 ---
 // The third time, and every time after. Placeholder.
-Lone Guy: (placeholder: third talk)
+Lone Guy: although it's still nice to open my mouth sometimes.
+Lone Guy: been a while since I talked.
+Lone Guy: nice to meet you.
 ===
 
 title: FieldEnd
 ---
 // The lone man, after you have got through the chase: the level's last conversation. The chase's music stops
 // as it starts; at its end, the couch and the boss (Crime Factory). Placeholder lines: rewrite freely.
-Lone Guy: (placeholder: he didn't turn, he's still chill)
+Lone Guy: jeez man, what's this all about?
+Lone Guy: why are they after you?
+Lone Guy: don't worry, villagers can't get to you here.
+Lone Guy: I saw smoke coming out of the village.
+Lone Guy: what did you do?
+Lone Guy: are you a baddie?
+Lone Guy: look, I made a similar mistake once.
+Lone Guy: it's actually the reason why I've been kicked out of the village.
+Lone Guy: sometimes the only solution is to run away, to start anew.
+Lone Guy: I'm not proud of it, but I don't really know what else to do.
+Lone Guy: I have an extra mat here, you look tired, and it's night time.
+Lone Guy: get some rest.
+Lone Guy: you can worry about it tomorrow.
 ===
 
 title: FieldBoss

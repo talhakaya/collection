@@ -72,6 +72,10 @@ namespace Collection.Story
         public NPCTrigger loneGuyTalk;
         [Tooltip("The level's last conversation: its start ends the chase, its end calls LevelBoss.Begin.")]
         public NPCTrigger loneGuyEnd;
+        [Tooltip("The spare mat the character sleeps on at the end: a box, its forward toward where the head goes, its scale its size.")]
+        public Transform mat;
+        [Tooltip("How high above the mat the body's back lies (m): the body's own thickness behind its middle.")]
+        public float lieAbove = 0.12f;
 
         public bool Chasing { get; private set; }
         public float ChaseStartedAt { get; private set; }
@@ -272,11 +276,115 @@ namespace Collection.Story
                 music.Take(null);
         }
 
-        // For the end of the lone man's last conversation.
+        // For the end of the lone man's last conversation: the character goes to sleep on the spare mat (`mat`),
+        // then the couch and the boss.
         public void EndLevel()
         {
+            StartCoroutine(GoToSleep());
+        }
+
+        // To the foot of the mat, walking, along the navigation mesh; turned away from its head; down on its back
+        // along it; the face on the screen goes off; then black, and the level is over.
+        IEnumerator GoToSleep()
+        {
+            PlayerMovement player = PlayerMovement.Current;
+            if (player != null && mat != null)
+            {
+                PlayerControl control = PlayerControl.Of(player);
+                control.Take(this, false);
+                CharacterController body = player.GetComponent<CharacterController>();
+                Animator animator = player.GetComponentInChildren<Animator>();
+
+                // The mat's foot: its middle, back along it by a little less than half its length.
+                Vector3 head = mat.forward;
+                Vector3 foot = mat.position - head * (mat.lossyScale.z * 0.5f - 0.1f);
+                var corners = new List<Vector3>();
+                var path = new UnityEngine.AI.NavMeshPath();
+                if (UnityEngine.AI.NavMesh.SamplePosition(player.transform.position, out var from, 2f, ~0)
+                    && UnityEngine.AI.NavMesh.SamplePosition(foot, out var to, 2f, ~0)
+                    && UnityEngine.AI.NavMesh.CalculatePath(from.position, to.position, ~0, path)
+                    && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete)
+                    corners.AddRange(path.corners);
+                corners.Add(foot);
+
+                const float walk = 1.9f;
+                float gave = Time.time + 12f;
+                foreach (Vector3 corner in corners)
+                {
+                    while (Time.time < gave)
+                    {
+                        Vector3 way = corner - player.transform.position;
+                        way.y = 0f;
+                        if (way.magnitude < 0.08f)
+                            break;
+                        Quaternion facing = Quaternion.LookRotation(way, Vector3.up);
+                        player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, facing, 420f * Time.deltaTime);
+                        Vector3 step = way.normalized * Mathf.Min(walk * Time.deltaTime, way.magnitude);
+                        body.Move(step + Vector3.down * 2f * Time.deltaTime);
+                        Walking(animator, walk);
+                        yield return null;
+                    }
+                }
+                Walking(animator, 0f);
+
+                // Turned with its back to the mat's head, to lie down backwards along it.
+                Quaternion away = Quaternion.LookRotation(-head, Vector3.up);
+                while (Quaternion.Angle(player.transform.rotation, away) > 1f)
+                {
+                    player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, away, 300f * Time.deltaTime);
+                    Walking(animator, 0f);
+                    yield return null;
+                }
+                yield return new WaitForSeconds(0.3f);
+
+                // Down onto its back: the body tipped over backwards about its feet, onto the mat.
+                control.Take(this, true);
+                TelevisionHead tv = player.GetComponentInChildren<TelevisionHead>();
+                if (tv != null)
+                    tv.keepFullSize = true;
+                if (animator != null)
+                {
+                    Transform model = animator.transform;
+                    Quaternion standing = model.localRotation;
+                    Vector3 place = model.localPosition;
+                    float matTop = mat.position.y + mat.lossyScale.y * 0.5f;
+                    float lift = matTop - player.transform.position.y + control.Standing - 0.02f + lieAbove;
+                    for (float t = 0f; t < 1f; t += Time.deltaTime / 1.3f)
+                    {
+                        float eased = Mathf.SmoothStep(0f, 1f, t);
+                        model.localRotation = Quaternion.Euler(-90f * eased, 0f, 0f) * standing;
+                        model.localPosition = place + Vector3.up * (lift * eased);
+                        yield return null;
+                    }
+                    model.localRotation = Quaternion.Euler(-90f, 0f, 0f) * standing;
+                    model.localPosition = place + Vector3.up * lift;
+                }
+
+                // Asleep: the screen goes off.
+                yield return new WaitForSeconds(1.2f);
+                ScreenFace face = player.GetComponentInChildren<ScreenFace>();
+                if (face != null)
+                    face.TurnOff();
+                yield return new WaitForSeconds(1.8f);
+            }
+
+            yield return Fade(Main.inst.camera.screenFade, 1f, 1.5f);
+            yield return new WaitForSeconds(0.5f);
             if (boss != null)
                 boss.Begin();
+        }
+
+        static readonly int VelZParam = Animator.StringToHash("VelZ");
+        static readonly int VelXParam = Animator.StringToHash("VelX");
+        static readonly int SpeedParam = Animator.StringToHash("Speed");
+
+        static void Walking(Animator animator, float speed)
+        {
+            if (animator == null)
+                return;
+            animator.SetFloat(VelXParam, 0f, 0.1f, Time.deltaTime);
+            animator.SetFloat(VelZParam, speed, 0.1f, Time.deltaTime);
+            animator.SetFloat(SpeedParam, speed, 0.1f, Time.deltaTime);
         }
 
         public bool Safe(Vector3 at) => safe != null && safe.bounds.Contains(at);
