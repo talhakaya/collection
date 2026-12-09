@@ -168,6 +168,13 @@ namespace Collection.Story
 
             // The character stands where the hips are, on the ground under them, facing as it did.
             Vector3 place = hips.position;
+            // Not in a pond (thrown off the bicycle into one): on the nearest dry land, or the steep shore under
+            // the water keeps the character there.
+            if (Ground.Wet(place))
+            {
+                Vector3 dry = Ground.Dry(place, controller.radius, controller.height, 25f, 0.5f, transform);
+                place = new Vector3(dry.x, Mathf.Max(place.y, dry.y + 1f), dry.z);
+            }
             float feet = place.y - 1f;
             // The first thing under the hips that is not the character itself. With nothing under them the body
             // has ended up under the ground (the land came up through it): then the first thing under the sky.

@@ -33,6 +33,9 @@ namespace Collection.Story
 
         // How high the character's own place is above the ground it stands on (m).
         public float Standing => controller.height * 0.5f - controller.center.y + controller.skinWidth;
+        // How wide (its radius) and how tall the character is (m).
+        public float Radius => controller.radius;
+        public float Height => controller.height;
 
         public static PlayerControl Of(Component player)
         {

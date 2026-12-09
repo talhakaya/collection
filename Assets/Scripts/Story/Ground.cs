@@ -43,6 +43,71 @@ namespace Collection.Story
             return float.MinValue;
         }
 
+        // ---- Water -----------------------------------------------------------------------------------------------
+
+        // The surfaces of still water in the scene (Pond), each a height everywhere: the land under it is wet.
+        static readonly System.Collections.Generic.List<Transform> waters = new System.Collections.Generic.List<Transform>();
+
+        public static void AddWater(Transform surface)
+        {
+            if (!waters.Contains(surface))
+                waters.Add(surface);
+        }
+
+        public static void RemoveWater(Transform surface)
+        {
+            waters.Remove(surface);
+        }
+
+        // Whether the land at a place is under water, or within `margin` metres over it: a pond's shore, which
+        // drops away steeply under the water and is too steep to walk back up.
+        public static bool Wet(Vector3 at, float margin = 0.3f)
+        {
+            if (waters.Count == 0)
+                return false;
+            float land = Land(at);
+            if (land == float.MinValue)
+                return false;
+            foreach (Transform water in waters)
+                if (water != null && water.gameObject.activeInHierarchy && land < water.position.y + margin)
+                    return true;
+            return false;
+        }
+
+        // The nearest place to `at`, along the ground, that is land at least `dryBy` metres over the water, with room
+        // to stand (`radius` wide, `height` tall, nothing solid in the way but `not`'s own colliders). `at` itself
+        // when it is that already, or when there is no such place within `within` metres. Its height is the land's.
+        public static Vector3 Dry(Vector3 at, float radius, float height, float within, float dryBy, params Transform[] not)
+        {
+            if (!Wet(at, dryBy))
+                return at;
+            const int Directions = 24;
+            for (float r = 0.5f; r <= within; r += 0.5f)
+            {
+                for (int d = 0; d < Directions; d++)
+                {
+                    float angle = d * Mathf.PI * 2f / Directions;
+                    Vector3 place = at + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * r;
+                    if (Wet(place, dryBy))
+                        continue;
+                    place.y = Land(place);
+                    if (Roomy(place, radius, height, not))
+                        return place;
+                }
+            }
+            return at;
+        }
+
+        static bool Roomy(Vector3 feet, float radius, float height, Transform[] not)
+        {
+            Vector3 bottom = feet + Vector3.up * (radius + 0.15f);
+            Vector3 top = feet + Vector3.up * Mathf.Max(radius + 0.15f, height - radius);
+            foreach (Collider hit in Physics.OverlapCapsule(bottom, top, radius, ~0, QueryTriggerInteraction.Ignore))
+                if (!Among(hit.transform, not))
+                    return false;
+            return true;
+        }
+
         static bool Among(Transform what, Transform[] not)
         {
             foreach (Transform one in not)

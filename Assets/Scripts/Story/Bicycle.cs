@@ -257,6 +257,10 @@ namespace Collection.Story
             // Up on its wheels where it is, facing the way the rider faces.
             // (Where it is seen to be: one put somewhere this moment, PutAt, is not there yet for the physics.)
             Vector3 place = frame.transform.position;
+            // Not in a pond, where it was left after a crash or ridden into the shallows: the shore under the water
+            // is too steep to ride back up. On the nearest dry land instead.
+            if (Ground.Wet(place))
+                place = Ground.Dry(place, 0.6f, 1.2f, 25f, 1f, transform, rider);
             place.y = GroundUnder(place, rider.position.y - 1f) + 0.02f;
             Stand(place, Quaternion.Euler(0f, rider.eulerAngles.y, 0f));
 
@@ -350,6 +354,19 @@ namespace Collection.Story
         {
             Vector3 beside = frame.position - frame.transform.right * 0.7f;
             Vector3 velocity = frame.linearVelocity;
+            // Not into a pond: the other side, or else the nearest dry land (and then standing still).
+            if (Ground.Wet(beside))
+            {
+                Vector3 other = frame.position + frame.transform.right * 0.7f;
+                if (!Ground.Wet(other))
+                    beside = other;
+                else
+                {
+                    Vector3 dry = Ground.Dry(beside, riderControl.Radius, riderControl.Height, 25f, 0.5f, transform, rider);
+                    beside = new Vector3(dry.x, Mathf.Max(beside.y, dry.y + 1f), dry.z);
+                    velocity = Vector3.zero;
+                }
+            }
             riderAnimator.transform.localPosition = riderModelPlace;
             riderAnimator.transform.localRotation = riderModelFacing;
             Release();
@@ -428,6 +445,29 @@ namespace Collection.Story
         {
             if (Ridden && Time.time > mountedAt + 0.3f && Main.inst.input.rollPressed)
                 Dismount();
+            BackOutOfTheWater();
+        }
+
+        // Left lying in a pond (thrown in by a crash), where the character may not be able to reach it, or ride it
+        // out up the steep shore: once it has come to rest there, stood back up on the nearest dry land.
+        float wetFor;
+        void BackOutOfTheWater()
+        {
+            // (In the water itself, not just on the shore: one lying on the bank is reachable.)
+            if (Ridden || !simulated || frame.linearVelocity.sqrMagnitude > 0.25f || !Ground.Wet(frame.position, 0f))
+            {
+                wetFor = 0f;
+                return;
+            }
+            wetFor += Time.deltaTime;
+            if (wetFor < 2f)
+                return;
+            wetFor = 0f;
+            Vector3 dry = Ground.Dry(frame.position, 0.6f, 1.2f, 60f, 1f, transform, PlayerMovement.Current != null ? PlayerMovement.Current.transform : null);
+            if (Ground.Wet(dry, 1f))
+                return;
+            dry.y = GroundUnder(dry, dry.y) + 0.02f;
+            Stand(dry, Quaternion.Euler(0f, frame.transform.eulerAngles.y, 0f));
         }
 
         void FixedUpdate()
