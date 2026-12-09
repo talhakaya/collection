@@ -169,6 +169,19 @@ namespace Collection.Story
             }
         }
 
+        // For a level's own story (FieldStory: the chase): this plays from now on, over the scene's track and its
+        // places, until GiveBack. Null: nothing.
+        public void Take(AudioClip clip, bool loop = true, float fade = 2f)
+        {
+            cued = true;
+            StoryMusic.Play(clip, loop, loop, fade);
+        }
+
+        public void GiveBack()
+        {
+            cued = false;
+        }
+
         void OnDrawGizmosSelected()
         {
             Gizmos.color = new Color(1f, 0.8f, 0.2f, 0.6f);

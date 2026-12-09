@@ -413,6 +413,13 @@ namespace Collection.Story
                 Crash();
         }
 
+        // The rider knocked off, as in a crash (something caught them: FieldStory's chase).
+        public void Throw()
+        {
+            if (Ridden)
+                Crash();
+        }
+
         void Crash()
         {
             Ragdoll ragdoll = riderRagdoll;

@@ -36,6 +36,9 @@ namespace Collection.Story
         public float fallenBelow = -30f;
         [Tooltip("What the level's edges look like near the character (LevelBounds.barrier): Digital Barrier.")]
         public Material barrier;
+        // Whether the artifacts not won yet are pointed to (QuestPointers). A level's own story may hold that back
+        // until it has asked for them (FieldStory).
+        [System.NonSerialized] public bool pointToArtifacts = true;
 
         void OnEnable()
         {

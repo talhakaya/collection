@@ -288,3 +288,57 @@ title: GreeterLast
 ---
 Guy Hiding: please go.
 ===
+
+title: ElderCall
+---
+// The first time you walk into the village: the elder shouts from the big house's roof.
+Elder: Hey, you there! Come here!
+===
+
+title: ElderMission
+---
+// Talking to the elder on the roof: he gives you the mission (the four cubes). Placeholder: write the lines.
+Elder: (placeholder: the mission - bring me the four cubes)
+===
+
+title: ElderWaiting
+---
+// Talking to the elder again while some cubes are still out there. Placeholder.
+Elder: (placeholder: you don't have them all yet)
+===
+
+title: ElderArtifacts
+---
+// With every cube, at the elder. The jigsaw is a placeholder for now; night falls at <<cutscene Night>>,
+// and the chase starts as this conversation ends. Placeholder lines: rewrite freely.
+Elder: (placeholder: you brought them all)
+<<cutscene FieldJigsaw>>
+Elder: (placeholder: what he says about what they made)
+<<cutscene Night>>
+Elder: (placeholder: the last thing he says before they all come after you)
+===
+
+title: LoneGuy
+---
+// The man in the lone house by the west pond, before the chase is through. Placeholder.
+Lone Guy: (placeholder: he's chill)
+===
+
+title: FieldEnd
+---
+// The lone man, after you have got through the chase: the level's last conversation. The chase's music stops
+// as it starts; at its end, the couch and the boss (Crime Factory). Placeholder lines: rewrite freely.
+Lone Guy: (placeholder: he didn't turn, he's still chill)
+===
+
+title: FieldBoss
+---
+// On the couch, before the grassy field's boss (Crime Factory). Placeholder: write the lines.
+Therapist: (placeholder)
+===
+
+title: FieldBossAfter
+---
+// On the couch again after the boss, before the next level. Delete this node to skip it.
+Therapist: (placeholder)
+===

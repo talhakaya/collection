@@ -154,6 +154,13 @@ namespace Collection.Story
                 GetUp();
         }
 
+        // Up at once, whatever is pressed and however long it has lain (a story starting a moment over: the chase).
+        public void StandUpNow()
+        {
+            if (Down)
+                GetUp();
+        }
+
         void GetUp()
         {
             Down = false;

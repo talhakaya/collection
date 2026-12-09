@@ -80,7 +80,7 @@ namespace Collection.Story
                 int slot = 0;
                 foreach (Artifact artifact in director.artifacts)
                 {
-                    if (artifact != null && artifact.isActiveAndEnabled && !artifact.Won)
+                    if (director.pointToArtifacts && artifact != null && artifact.isActiveAndEnabled && !artifact.Won)
                         Point(slot, view, artifact.transform.position, colour);
                     slot++;
                 }
@@ -103,6 +103,15 @@ namespace Collection.Story
                 Bicycle bicycle = director.bicycle;
                 if (bicycle != null && bicycle.isActiveAndEnabled && !bicycle.Ridden)
                     Point(slot, view, bicycle.frame.position + Vector3.up * 0.6f, bicycleColour);
+                slot++;
+
+                // Whoever the level's own story wants the player to go to (QuestTarget).
+                foreach (QuestTarget target in QuestTarget.All)
+                {
+                    if (target.pointed)
+                        Point(slot, view, target.Point, target.colour);
+                    slot++;
+                }
             }
 
             // (A frame is never counted as longer than a twentieth of a second: the first after a scene has loaded
