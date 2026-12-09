@@ -318,10 +318,23 @@ Elder: (placeholder: what he says about what they made)
 Elder: (placeholder: the last thing he says before they all come after you)
 ===
 
-title: LoneGuy
+title: LoneGuy1
 ---
-// The man in the lone house by the west pond, before the chase is through. Placeholder.
-Lone Guy: (placeholder: he's chill)
+// The man in the lone house by the west pond: the first time you talk to him (by day, or at night before the
+// chase is through). Placeholder.
+Lone Guy: (placeholder: first talk)
+===
+
+title: LoneGuy2
+---
+// The second time. Placeholder.
+Lone Guy: (placeholder: second talk)
+===
+
+title: LoneGuy3
+---
+// The third time, and every time after. Placeholder.
+Lone Guy: (placeholder: third talk)
 ===
 
 title: FieldEnd
@@ -341,4 +354,88 @@ title: FieldBossAfter
 ---
 // On the couch again after the boss, before the next level. Delete this node to skip it.
 Therapist: (placeholder)
+===
+
+title: Villager2A
+---
+// The villager by house 2, by day: the first time you talk to them. Placeholder.
+Villager: (placeholder: house 2, first talk)
+===
+
+title: Villager2B
+---
+// The villager by house 2, by day: every time after. Placeholder.
+Villager: (placeholder: house 2, again)
+===
+
+title: Villager3A
+---
+// The villager by house 3, by day: the first time you talk to them. Placeholder.
+Villager: (placeholder: house 3, first talk)
+===
+
+title: Villager3B
+---
+// The villager by house 3, by day: every time after. Placeholder.
+Villager: (placeholder: house 3, again)
+===
+
+title: Villager4A
+---
+// The villager by house 4, by day: the first time you talk to them. Placeholder.
+Villager: (placeholder: house 4, first talk)
+===
+
+title: Villager4B
+---
+// The villager by house 4, by day: every time after. Placeholder.
+Villager: (placeholder: house 4, again)
+===
+
+title: Villager5A
+---
+// The villager by house 5, by day: the first time you talk to them. Placeholder.
+Villager: (placeholder: house 5, first talk)
+===
+
+title: Villager5B
+---
+// The villager by house 5, by day: every time after. Placeholder.
+Villager: (placeholder: house 5, again)
+===
+
+title: Villager6A
+---
+// The villager by house 6, by day: the first time you talk to them. Placeholder.
+Villager: (placeholder: house 6, first talk)
+===
+
+title: Villager6B
+---
+// The villager by house 6, by day: every time after. Placeholder.
+Villager: (placeholder: house 6, again)
+===
+
+title: Villager7A
+---
+// The villager by house 7, by day: the first time you talk to them. Placeholder.
+Villager: (placeholder: house 7, first talk)
+===
+
+title: Villager7B
+---
+// The villager by house 7, by day: every time after. Placeholder.
+Villager: (placeholder: house 7, again)
+===
+
+title: Villager8A
+---
+// The villager by house 8, by day: the first time you talk to them. Placeholder.
+Villager: (placeholder: house 8, first talk)
+===
+
+title: Villager8B
+---
+// The villager by house 8, by day: every time after. Placeholder.
+Villager: (placeholder: house 8, again)
 ===

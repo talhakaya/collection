@@ -94,6 +94,13 @@ namespace Games.LetsNeverDoThatAgain
 	        sceneCount++;
 	        if (sceneCount > maxCount)
 	        {
+	            // In the collection: the end of the space scene is the game's end, which in the story mode
+	            // wins its artifact. Outside the story it goes round to the title, as it always did.
+	            if (Collection.Story.StoryGames.Finish())
+	            {
+	                sceneCount = maxCount;
+	                return;
+	            }
 	            sceneCount = 0;
 	        }
 	        travelling = true;

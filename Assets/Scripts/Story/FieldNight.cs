@@ -36,6 +36,14 @@ namespace Collection.Story
         [Tooltip("How much of the bright sky everything but the terrains reflects at night - which is to say the water.")]
         public float skyReflections = 1f;
 
+        [Header("Sky")]
+        [Tooltip("How bright the sky is at night, as its exposure (the day's is the skybox's own).")]
+        public float nightSkyExposure = 0.18f;
+        [Tooltip("The sky's tint at night: a dark blue.")]
+        public Color nightSkyTint = new Color(0.2f, 0.3f, 0.85f);
+        [Tooltip("How thick the sky's air is at night (the procedural sky's Atmosphere Thickness): thinner takes away the glow along the horizon, which the field's colour grading turns green.")]
+        public float nightAtmosphere = 0.35f;
+
         [Header("Lantern")]
         public Color lanternColour = new Color(1f, 0.74f, 0.45f);
         public float lanternIntensity = 7f;
@@ -75,6 +83,13 @@ namespace Collection.Story
         Color daySky, dayEquator, dayGround;
 
         Light lantern;
+        // The scene's skybox, copied so that night can darken it without changing the asset; and its day.
+        Material skybox, daySkybox;
+        float daySkyExposure, dayAtmosphere;
+        Color daySkyTint;
+        static readonly int ExposureId = Shader.PropertyToID("_Exposure");
+        static readonly int SkyTintId = Shader.PropertyToID("_SkyTint");
+        static readonly int AtmosphereId = Shader.PropertyToID("_AtmosphereThickness");
         // The sky alone, for the water to go on reflecting at full strength while the land reflects next to
         // nothing: everything but the terrains is given it at night.
         ReflectionProbe sky;
@@ -103,6 +118,16 @@ namespace Collection.Story
             daySky = colours[0];
             dayEquator = colours[1];
             dayGround = colours[2];
+
+            daySkybox = RenderSettings.skybox;
+            if (daySkybox != null && daySkybox.HasProperty(ExposureId))
+            {
+                skybox = new Material(daySkybox) { name = daySkybox.name + " (night)" };
+                daySkyExposure = skybox.GetFloat(ExposureId);
+                daySkyTint = skybox.HasProperty(SkyTintId) ? skybox.GetColor(SkyTintId) : Color.white;
+                dayAtmosphere = skybox.HasProperty(AtmosphereId) ? skybox.GetFloat(AtmosphereId) : 1f;
+                RenderSettings.skybox = skybox;
+            }
 
             var held = new GameObject("Lantern");
             lantern = held.AddComponent<Light>();
@@ -186,6 +211,17 @@ namespace Collection.Story
             {
                 sun.intensity = Mathf.Lerp(dayIntensity, dayIntensity * moonlight, t);
                 sun.color = Color.Lerp(dayColour, moonColour, t);
+            }
+
+            // The sky itself darkens to a deep blue. (The ponds keep the day's, from the probe below, which is
+            // made as night starts to fall.)
+            if (skybox != null)
+            {
+                skybox.SetFloat(ExposureId, Mathf.Lerp(daySkyExposure, nightSkyExposure, t));
+                if (skybox.HasProperty(SkyTintId))
+                    skybox.SetColor(SkyTintId, Color.Lerp(daySkyTint, nightSkyTint, t));
+                if (skybox.HasProperty(AtmosphereId))
+                    skybox.SetFloat(AtmosphereId, Mathf.Lerp(dayAtmosphere, nightAtmosphere, t));
             }
 
             // The day's own ambient light, from the sky, until night starts to fall; then the same light from
@@ -278,6 +314,12 @@ namespace Collection.Story
                 Destroy(sky.gameObject);
             if (overlay != null)
                 Destroy(overlay.gameObject);
+            if (skybox != null)
+            {
+                if (RenderSettings.skybox == skybox)
+                    RenderSettings.skybox = daySkybox;
+                Destroy(skybox);
+            }
         }
     }
 }
