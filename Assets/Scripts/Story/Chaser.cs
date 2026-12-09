@@ -69,6 +69,17 @@ namespace Collection.Story
             transform.rotation = homeTurn;
         }
 
+        // The navigation area villagers never set foot in: the ground in and around the lone house (a
+        // NavMeshModifierVolume there marks it). Only the chasers keep out; anything else walks it.
+        public const string KeepOutArea = "Villagers Keep Out";
+
+        void Start()
+        {
+            int keepOut = UnityEngine.AI.NavMesh.GetAreaFromName(KeepOutArea);
+            if (keepOut >= 0)
+                agent.areaMask &= ~(1 << keepOut);
+        }
+
         void Update()
         {
             float moving = 0f;
@@ -88,7 +99,12 @@ namespace Collection.Story
                     if (Time.time >= nextPath)
                     {
                         nextPath = Time.time + 0.2f;
-                        agent.SetDestination(at);
+                        // Where the character stands may be ground they keep out of (by the lone house): then as
+                        // near as they can get, at its edge.
+                        Vector3 to = at;
+                        if (NavMesh.SamplePosition(at, out NavMeshHit near, 12f, agent.areaMask))
+                            to = near.position;
+                        agent.SetDestination(to);
                     }
                     if (flat.magnitude <= reach && Mathf.Abs(at.y - transform.position.y) < 2f)
                         story.Touched(this);
