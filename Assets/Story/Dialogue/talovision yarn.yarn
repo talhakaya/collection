@@ -416,6 +416,18 @@ title: FieldBossAfter
 Therapist: (placeholder)
 ===
 
+title: OceanBoss
+---
+// On the couch, before the ocean's boss (Nykrig). The ocean level isn't built yet. Placeholder: write the lines.
+Therapist: (placeholder)
+===
+
+title: OceanBossAfter
+---
+// On the couch again after the boss, before the next level (glitch land). Delete this node to skip it.
+Therapist: (placeholder)
+===
+
 title: Villager2A
 ---
 // The villager by house 2, by day: the first time you talk to them. Placeholder.
