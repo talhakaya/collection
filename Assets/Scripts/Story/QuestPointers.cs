@@ -73,7 +73,7 @@ namespace Collection.Story
             // Nor while something else has the screen: black, the arrival in the grassy field.
             CanvasGroup black = Main.inst.camera.screenFade;
             bool quiet = view == null || Main.inst.dialogue.IsTalking() || Collection.Controls.TaloketoInputManager.Blocked
-                || (black != null && black.alpha > 0.01f) || FieldArrival.Arriving;
+                || (black != null && black.alpha > 0.01f) || FieldArrival.Arriving || OceanArrival.Arriving;
 
             if (!quiet && director != null)
             {

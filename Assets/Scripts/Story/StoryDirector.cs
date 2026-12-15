@@ -1,3 +1,4 @@
+using Collection.Controls;
 using System.Collections;
 using System.Collections.Generic;
 using Collection.Saving;
@@ -67,24 +68,29 @@ namespace Collection.Story
         PlayerControl control;
         // The level this scene was started as. The slot may be on to the next before the scene is gone.
         int level;
+        bool ourScene;
 
         void Start()
         {
             startPlace = player.position;
             control = PlayerControl.Of(player);
             level = StoryLevels.Current;
+            // A level's scene opened and played in the editor while the slot is at another level: where the slot
+            // has the character (and the bicycle) is a place in that other level, so it is neither used nor kept.
+            ourScene = gameObject.scene.path == GameContext.StoryLevelScenes[level];
             // Whatever game was being played from the story is over: this is the story.
             StoryGames.Arrive();
             StorySave story = SaveManager.Slot.story;
 
             // The level's opening first, and before the character is moved: it starts from where the character
             // stands in the scene. While it is still to be had, the character stays there.
-            if (desert == null || desert.SetUp(story))
+            if ((desert == null || desert.SetUp(story)) && ourScene)
                 PlacePlayer(story);
 
             if (bicycle == null)
                 bicycle = FindFirstObjectByType<Bicycle>();
-            PlaceBicycle(story);
+            if (ourScene)
+                PlaceBicycle(story);
 
             SetUpArtifacts(story);
         }
@@ -240,7 +246,7 @@ namespace Collection.Story
                 return;
             // Not once the slot has gone on to the next level (StoryLevels.Advance): this scene is still there
             // for a moment, and its place is not one in that level.
-            if (StoryLevels.Current != level)
+            if (StoryLevels.Current != level || !ourScene)
                 return;
 
             StorySave story = SaveManager.Slot.story;
