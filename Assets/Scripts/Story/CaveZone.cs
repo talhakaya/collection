@@ -15,6 +15,8 @@ namespace Collection.Story
         public GameObject onlyInside;
         [Tooltip("Switched off while the character is inside: things the cave view would otherwise draw over or around it, as a house on this one's roof, or the house under this one.")]
         public GameObject[] hiddenInside;
+        [Tooltip("A soft house whose outline the character must also be inside (the box alone would take in the bits outside a house that is not a rectangle).")]
+        public SoftHouse shape;
 
         BoxCollider box;
         bool inside;
@@ -42,6 +44,8 @@ namespace Collection.Story
             Vector3 at = transform.InverseTransformPoint(player.position) - box.center;
             Vector3 half = box.size * 0.5f;
             bool now = Mathf.Abs(at.x) <= half.x && Mathf.Abs(at.y) <= half.y && Mathf.Abs(at.z) <= half.z;
+            if (now && shape != null)
+                now = shape.Contains(shape.transform.InverseTransformPoint(player.position));
             if (now == inside)
                 return;
             inside = now;
