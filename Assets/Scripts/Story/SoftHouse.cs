@@ -57,9 +57,9 @@ namespace Collection.Story
         [Tooltip("Muffin top: how far its lip reaches out past the walls.")]
         public float muffinOverhang = 0.55f;
         [Tooltip("Muffin top: the lip's thickness.")]
-        public float lipThickness = 0.45f;
+        public float lipThickness = 0.9f;
         [Tooltip("Muffin top: how high the dome rises above the lip.")]
-        public float domeHeight = 1.1f;
+        public float domeHeight = 2.2f;
         [Range(4, 32)] public int domeRings = 14;
 
         [Header("Looks")]
@@ -626,10 +626,10 @@ namespace Collection.Story
                 dome.Add(new Vector2(lipOut - reach * v, top + domeHeight * (1f - (1f - v) * (1f - v))));
             }
 
-            Rings(b, centre, half, ceiling, Vector3.down);
+            Rings(b, centre, half, ceiling, Vector3.down, true);
             Rings(b, centre, half, under, Vector3.down);
             Rings(b, centre, half, lip, Vector3.zero);
-            Rings(b, centre, half, dome, Vector3.up);
+            Rings(b, centre, half, dome, Vector3.up, true, true);
             var mesh = b.Mesh();
             mesh.RecalculateNormals();
             return mesh;
@@ -637,15 +637,32 @@ namespace Collection.Story
 
         // Rings of a rounded rectangle, each grown by profile.x and at height profile.y, joined into a surface. `facing`
         // zero means outwards, sideways from the middle.
-        void Rings(Builder b, Vector2 centre, Vector2 half, List<Vector2> profile, Vector3 facing)
+        void Rings(Builder b, Vector2 centre, Vector2 half, List<Vector2> profile, Vector3 facing, bool cap = false, bool rounder = false)
         {
             int perRing = 0, first = b.vertices.Count;
-            foreach (Vector2 step in profile)
+            for (int k = 0; k < profile.Count; k++)
             {
-                List<Vector2> ring = RoundedRect(centre, half + Vector2.one * step.x, Mathf.Max(0.001f, cornerRadius + step.x));
+                Vector2 step = profile[k];
+                Vector2 ringHalf = half + Vector2.one * step.x;
+                float radius = Mathf.Max(0.001f, cornerRadius + step.x);
+                // The dome's rings get rounder as they go up (no creases running in from the corners): from the lip's
+                // corner to as round as the ring can be at the top.
+                if (rounder)
+                    radius = Mathf.Lerp(radius, Mathf.Min(ringHalf.x, ringHalf.y), (float)k / (profile.Count - 1));
+                List<Vector2> ring = RoundedRect(centre, ringHalf, radius);
                 perRing = ring.Count;
                 foreach (Vector2 p in ring)
                     b.Add(At(p, step.y), Vector3.up, p);
+            }
+            // The last ring, when it is the top of the dome or the middle of the ceiling, is a sliver (long and a
+            // hair wide on a house that is not square): closed with a fan from its middle, or it is a slit.
+            if (cap)
+            {
+                Vector2 last = profile[profile.Count - 1];
+                int lastRing = first + (profile.Count - 1) * perRing;
+                int middle = b.Add(At(centre, last.y), Vector3.up, centre);
+                for (int i = 0; i < perRing; i++)
+                    b.Triangle(lastRing + i, lastRing + (i + 1) % perRing, middle, facing);
             }
             for (int r = 0; r + 1 < profile.Count; r++)
             {

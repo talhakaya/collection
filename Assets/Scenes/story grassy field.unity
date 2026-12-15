@@ -3377,8 +3377,8 @@ MonoBehaviour:
   roofThickness: 0.3
   roofHoles: []
   muffinOverhang: 0.55
-  lipThickness: 0.45
-  domeHeight: 1.1
+  lipThickness: 0.9
+  domeHeight: 2.2
   domeRings: 14
   floorMaterial: {fileID: 2100000, guid: 8249b186100bfea4495f38cb8fa54a3a, type: 2}
   wallMaterial: {fileID: 2100000, guid: d84901d623bcd994f8c44c8af5c8aea4, type: 2}
@@ -8318,8 +8318,8 @@ MonoBehaviour:
   roofThickness: 0.3
   roofHoles: []
   muffinOverhang: 0.55
-  lipThickness: 0.45
-  domeHeight: 1.1
+  lipThickness: 0.9
+  domeHeight: 2.2
   domeRings: 14
   floorMaterial: {fileID: 2100000, guid: 8249b186100bfea4495f38cb8fa54a3a, type: 2}
   wallMaterial: {fileID: 2100000, guid: d84901d623bcd994f8c44c8af5c8aea4, type: 2}
@@ -20658,8 +20658,8 @@ MonoBehaviour:
   roofThickness: 0.3
   roofHoles: []
   muffinOverhang: 0.55
-  lipThickness: 0.45
-  domeHeight: 1.1
+  lipThickness: 0.9
+  domeHeight: 2.2
   domeRings: 14
   floorMaterial: {fileID: 2100000, guid: 8249b186100bfea4495f38cb8fa54a3a, type: 2}
   wallMaterial: {fileID: 2100000, guid: d84901d623bcd994f8c44c8af5c8aea4, type: 2}
@@ -27297,8 +27297,8 @@ MonoBehaviour:
   roofThickness: 0.3
   roofHoles: []
   muffinOverhang: 0.55
-  lipThickness: 0.45
-  domeHeight: 1.1
+  lipThickness: 0.9
+  domeHeight: 2.2
   domeRings: 14
   floorMaterial: {fileID: 2100000, guid: 8249b186100bfea4495f38cb8fa54a3a, type: 2}
   wallMaterial: {fileID: 2100000, guid: d84901d623bcd994f8c44c8af5c8aea4, type: 2}
@@ -31037,8 +31037,8 @@ MonoBehaviour:
   roofThickness: 0.3
   roofHoles: []
   muffinOverhang: 0.55
-  lipThickness: 0.45
-  domeHeight: 1.1
+  lipThickness: 0.9
+  domeHeight: 2.2
   domeRings: 14
   floorMaterial: {fileID: 2100000, guid: 8249b186100bfea4495f38cb8fa54a3a, type: 2}
   wallMaterial: {fileID: 2100000, guid: d84901d623bcd994f8c44c8af5c8aea4, type: 2}
@@ -33581,8 +33581,8 @@ MonoBehaviour:
     width: 4.55
     height: 2.1
   muffinOverhang: 0.55
-  lipThickness: 0.45
-  domeHeight: 1.1
+  lipThickness: 0.9
+  domeHeight: 2.2
   domeRings: 14
   floorMaterial: {fileID: 2100000, guid: 8249b186100bfea4495f38cb8fa54a3a, type: 2}
   wallMaterial: {fileID: 2100000, guid: d84901d623bcd994f8c44c8af5c8aea4, type: 2}
@@ -42364,8 +42364,8 @@ MonoBehaviour:
   roofThickness: 0.3
   roofHoles: []
   muffinOverhang: 0.55
-  lipThickness: 0.45
-  domeHeight: 1.1
+  lipThickness: 0.9
+  domeHeight: 2.2
   domeRings: 14
   floorMaterial: {fileID: 2100000, guid: 8249b186100bfea4495f38cb8fa54a3a, type: 2}
   wallMaterial: {fileID: 2100000, guid: d84901d623bcd994f8c44c8af5c8aea4, type: 2}
@@ -51563,8 +51563,8 @@ MonoBehaviour:
   roofThickness: 0.3
   roofHoles: []
   muffinOverhang: 0.55
-  lipThickness: 0.45
-  domeHeight: 1.1
+  lipThickness: 0.9
+  domeHeight: 2.2
   domeRings: 14
   floorMaterial: {fileID: 2100000, guid: 8249b186100bfea4495f38cb8fa54a3a, type: 2}
   wallMaterial: {fileID: 2100000, guid: d84901d623bcd994f8c44c8af5c8aea4, type: 2}
@@ -69819,8 +69819,8 @@ MonoBehaviour:
   roofThickness: 0.3
   roofHoles: []
   muffinOverhang: 0.55
-  lipThickness: 0.45
-  domeHeight: 1.1
+  lipThickness: 0.9
+  domeHeight: 2.2
   domeRings: 14
   floorMaterial: {fileID: 2100000, guid: 8249b186100bfea4495f38cb8fa54a3a, type: 2}
   wallMaterial: {fileID: 2100000, guid: d84901d623bcd994f8c44c8af5c8aea4, type: 2}
