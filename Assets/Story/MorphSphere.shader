@@ -162,8 +162,9 @@ Shader "Collection/Story/Morph Sphere"
 				float band = 0.5 + 0.5 * cos((uv.y * _ScanlineCount + _Time.y * _ScanlineSpeed) * 6.2831853);
 				picture *= 1 - _Scanlines * (1 - band);
 
-				// Static: grains of grey that change 24 times a second.
-				float2 grain = floor(uv * _StaticSize) + floor(_Time.y * 24) * float2(17, 31);
+				// Static: grains of grey that change 24 times a second. The frame count is wrapped, or
+				// after a long time (the editor's clock) sin() in Grain gets numbers too big to vary.
+				float2 grain = floor(uv * _StaticSize) + fmod(floor(_Time.y * 24), 997) * float2(17, 31);
 				picture = lerp(picture, Grain(grain), _Static);
 
 				return picture;

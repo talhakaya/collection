@@ -5,6 +5,8 @@ using UnityEngine;
 namespace Collection.Story
 {
     // The main character's head: the morphing sphere, sat on the head bone, with its shape kept in the save.
+    // The grassy field's villagers have one too, with fromSave unticked, no body and no ScreenFace: their screens
+    // show only static (the TV Noise material).
     //
     // Sitting. The head rests on the neck by its lowest point, and how far that is below the middle depends on the
     // bottom side: a flat cube side is nearer the middle than the bottom of the sphere. So the height above the head
@@ -28,6 +30,9 @@ namespace Collection.Story
 
         [Tooltip("Height of the head's lowest point above the head bone (m).")]
         public float neckGap = 0.02f;
+
+        [Tooltip("Ticked: the head's shape is the saved one (the main character). Unticked: it keeps the shape it is given (the villagers' heads).")]
+        public bool fromSave = true;
 
         [Header("Smaller near the ground")]
         [Tooltip("The character's body, for where the ground under it is. Empty: the head never changes size.")]
@@ -66,7 +71,7 @@ namespace Collection.Story
 
         void Start()
         {
-            if (Application.isPlaying)
+            if (Application.isPlaying && fromSave)
                 Load();
         }
 
