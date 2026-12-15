@@ -18,6 +18,10 @@ namespace Games.LetsNeverDoThatAgain
 	    private bool lookingLeftOld = false;
 	    private float walkingLastTime = 0f;
 	    private bool hitSounded;
+	    // In the collection: see Start and Update. Where the second scene's penguin trips, just before the
+	    // bump in the middle.
+	    private const float tripsAt = -0.45f;
+	    private bool tripped;
 
 	    void Awake()
 	    {
@@ -42,10 +46,30 @@ namespace Games.LetsNeverDoThatAgain
 	        {
 	            GetComponent<Rigidbody2D>().freezeRotation = true;
 	        }
+	        // In the collection: in the second scene (scene1) the penguin is meant to trip on the bump in
+	        // the middle and go over on its side; but it could tip over as soon as the scene began, and
+	        // lying down it cannot get over the bump, so the scene could not be finished. It is kept
+	        // upright until it is at the bump (`tripsAt`), and there tripped: tipped forward past its balance
+	        // and over the bump, so that it lands across it and slides on along the ground on its side.
+	        // (In today's physics the bump, 9 cm high, only stops it: it no longer trips on it by itself.)
+	        if (Scene0.sceneCount == 1)
+	        {
+	            Rigidbody2D body = GetComponent<Rigidbody2D>();
+	            body.freezeRotation = true;
+	            body.rotation = 0f;
+	        }
 		}
 
 		void Update ()
 	    {
+	        if (Scene0.sceneCount == 1 && !tripped && transform.position.x >= tripsAt)
+	        {
+	            tripped = true;
+	            Rigidbody2D body = GetComponent<Rigidbody2D>();
+	            body.freezeRotation = false;
+	            body.position += new Vector2(0.3f, 0.12f);
+	            body.rotation = -55f;
+	        }
 	        bool walking = false;
 	        if (TaloketoInputManager.GetAxisRaw("Horizontal") != 0f)
 	        {
