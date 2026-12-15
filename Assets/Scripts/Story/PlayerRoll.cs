@@ -66,7 +66,8 @@ namespace Collection.Story
         {
             if (!Rolling)
             {
-                if (control.Free && controller.isGrounded && Time.time >= nextAt
+                // (Not in the water: no rolling while swimming.)
+                if (control.Free && controller.isGrounded && Time.time >= nextAt && !Swimming.Now
                     && Main.inst.input.rollPressed)
                     Begin();
                 return;

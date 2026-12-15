@@ -38,6 +38,11 @@ namespace Collection.Story
         public static PlayerMovement Current => current != null ? current
             : current = FindFirstObjectByType<PlayerMovement>(FindObjectsInactive.Include);
 
+        // Set by something that changes how the character gets about for a while (swimming, Swimming): how fast
+        // it goes, as a share of the usual; and whether the walking clips are kept still (it is posed otherwise).
+        [System.NonSerialized] public float speedScale = 1f;
+        [System.NonSerialized] public bool stillClips;
+
         CharacterController controller;
         Vector3 horizontalVelocity;
         float verticalVelocity;
@@ -61,7 +66,7 @@ namespace Collection.Story
             Vector3 direction = CameraRelative(Vector2.ClampMagnitude(input.move, 1f));
 
             // Analog sticks walk or sprint proportionally to how far they're pushed.
-            Vector3 targetVelocity = direction * (input.sprint ? sprintSpeed : walkSpeed);
+            Vector3 targetVelocity = direction * (input.sprint ? sprintSpeed : walkSpeed) * speedScale;
             horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, acceleration * Time.deltaTime);
 
             float yawBefore = transform.eulerAngles.y;
@@ -89,7 +94,7 @@ namespace Collection.Story
         void UpdateAnimator(float turnRate)
         {
             // Actual movement (after collisions), in the body's local space: x = right, z = forward.
-            Vector3 moved = controller.velocity;
+            Vector3 moved = stillClips ? Vector3.zero : controller.velocity;
             moved.y = 0f;
             Vector3 local = transform.InverseTransformDirection(moved);
             float dt = Time.deltaTime;

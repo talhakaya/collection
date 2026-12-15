@@ -51,7 +51,7 @@ namespace Collection.Story
 
             // Standing, in the air, carried off (a teleport, a ride), switched off or on the sea's floor (the desert
             // before it drains): no steps.
-            if (speed < 0.3f || delta.magnitude > 1f || !controller.enabled || !controller.isGrounded
+            if (speed < 0.3f || delta.magnitude > 1f || !controller.enabled || !controller.isGrounded || Swimming.Now
                 || TelevisionEncounter.SeaIn)
             {
                 timer = period * 0.6f;
