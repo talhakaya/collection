@@ -2592,7 +2592,7 @@ MonoBehaviour:
   upAgain: 1.4
   splash: {fileID: 2100000, guid: 7b9d3e2be9208cd44adbfbf5834f233a, type: 2}
   drops: 60
-  everyTime: 1
+  everyTime: 0
 --- !u!4 &662441172
 Transform:
   m_ObjectHideFlags: 0

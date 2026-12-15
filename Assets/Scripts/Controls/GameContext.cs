@@ -17,11 +17,11 @@ namespace Collection.Controls
 		/// (see StoryLevels).
 		public static readonly string[] StoryLevelScenes =
 		{
-			"Assets/Scenes/story.unity",
-			"Assets/Scenes/story grassy field.unity",
-			"Assets/Scenes/story ocean.unity",
-			"Assets/Scenes/story mountain.unity",
-			"Assets/Scenes/story glitch land.unity",
+			"Assets/Scenes/story 0 desert.unity",
+			"Assets/Scenes/story 1 grassy field.unity",
+			"Assets/Scenes/story 2 ocean.unity",
+			"Assets/Scenes/story 3 glitch land.unity",
+			"Assets/Scenes/story 4 mountain.unity",
 		};
 
 		public static readonly string[] StoryLevelNames =
@@ -29,8 +29,8 @@ namespace Collection.Controls
 			"Desert",
 			"Grassy field",
 			"Ocean",
-			"Mountain",
 			"Glitch land",
+			"Mountain",
 		};
 
 		/// Between levels: the couch, on black (TherapySession).

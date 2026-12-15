@@ -10,7 +10,8 @@ namespace Collection.Story
     // goes into the water with a splash, down under it, and comes back up swimming (Swimming takes over once it
     // is let go). The camera is the game's own, following it down: there is no grass here to come in ugly.
     //
-    // Once in a save slot (StoryMemory "ocean arrived"), unless `everyTime` is ticked (for trying it out).
+    // Once in a save slot (StoryMemory "ocean arrived"), unless `everyTime` is ticked. Played straight from the
+    // editor while the slot is at another level, it happens every time and is not written in the slot.
     [DefaultExecutionOrder(20)]
     public class OceanArrival : MonoBehaviour
     {
@@ -33,7 +34,8 @@ namespace Collection.Story
 
         IEnumerator Start()
         {
-            if (!everyTime && StoryMemory.Is(Memory, "yes"))
+            bool slotsLevel = gameObject.scene.path == Collection.Controls.GameContext.StoryLevelScenes[StoryLevels.Current];
+            if (!everyTime && slotsLevel && StoryMemory.Is(Memory, "yes"))
                 yield break;
             PlayerMovement player = PlayerMovement.Current;
             if (player == null)
@@ -93,8 +95,11 @@ namespace Collection.Story
             control.MoveTo(new Vector3(at.x, floor + 0.05f, at.z), body.rotation);
             control.Release(this);
             Arriving = false;
-            StoryMemory.Set(Memory, "yes");
-            SaveManager.MarkDirty();
+            if (slotsLevel)
+            {
+                StoryMemory.Set(Memory, "yes");
+                SaveManager.MarkDirty();
+            }
         }
 
         void Splash(Vector3 at)
