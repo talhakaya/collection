@@ -18,6 +18,15 @@ Shader "Collection/Story/Blocky Pattern"
 		_PatternSize ("Pattern size (metres a repeat)", Float) = 0.5
 		_PatternStrength ("Pattern strength", Range(0, 1)) = 1
 		_Smoothness ("Smoothness", Range(0, 1)) = 0.15
+
+		[Header(Toon (0 the usual lit look, 1 semi cel shaded))]
+		_Toon ("Toon", Range(0, 1)) = 0
+		_ToonThreshold ("Where light turns to shade", Range(-1, 1)) = 0
+		_ToonSoftness ("Softness of that edge", Range(0.001, 0.5)) = 0.06
+		_ToonShadowTint ("Shade tint", Color) = (0.6, 0.62, 0.82, 1)
+		_ToonShadowLevel ("Shade brightness", Range(0, 1)) = 0.6
+		_RimStrength ("Rim light", Range(0, 1)) = 0.3
+		_RimWidth ("Rim width", Range(0.01, 1)) = 0.3
 	}
 
 	SubShader
@@ -33,6 +42,13 @@ Shader "Collection/Story/Blocky Pattern"
 			float _PatternSize;
 			float _PatternStrength;
 			float _Smoothness;
+			float _Toon;
+			float _ToonThreshold;
+			float _ToonSoftness;
+			float4 _ToonShadowTint;
+			float _ToonShadowLevel;
+			float _RimStrength;
+			float _RimWidth;
 		CBUFFER_END
 		ENDHLSL
 
@@ -103,6 +119,40 @@ Shader "Collection/Story/Blocky Pattern"
 				return x * w.x + y * w.y + z * w.z;
 			}
 
+			// Semi cel shading: light and shade split by a soft edge instead of fading into each other, the
+			// shade a cool tint of the colour rather than darker, lamps stepped the same way, and a thin rim of
+			// light round the edges facing away from the camera.
+			half Step(half x)
+			{
+				return smoothstep(_ToonThreshold - _ToonSoftness, _ToonThreshold + _ToonSoftness, x);
+			}
+
+			half3 Toon(InputData inputData, half3 albedo)
+			{
+				half3 n = inputData.normalWS;
+				Light sun = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
+				half lit = Step(dot(n, sun.direction)) * smoothstep(0.3, 0.7, sun.shadowAttenuation);
+				half3 ambient = SampleSH(n);
+				// The lit side about as bright as the usual look's (a part's faces there get the sun at a slant,
+				// not head on); the shade a tinted share of it.
+				half3 light = sun.color * 0.6 + ambient * 0.5;
+				half3 colour = albedo * light * lerp(_ToonShadowTint.rgb * _ToonShadowLevel, 1, lit);
+
+				#if defined(_ADDITIONAL_LIGHTS)
+					uint count = GetAdditionalLightsCount();
+					LIGHT_LOOP_BEGIN(count)
+						Light lamp = GetAdditionalLight(lightIndex, inputData.positionWS, inputData.shadowMask);
+						half reach = lamp.distanceAttenuation * lamp.shadowAttenuation;
+						colour += albedo * lamp.color * reach * lerp(_ToonShadowLevel * 0.5, 1, Step(dot(n, lamp.direction)));
+					LIGHT_LOOP_END
+				#endif
+
+				half edge = 1 - saturate(dot(n, inputData.viewDirectionWS));
+				half rim = smoothstep(1 - _RimWidth, 1 - _RimWidth + 0.08, edge) * _RimStrength;
+				colour += rim * sun.color * saturate(lit + 0.25);
+				return colour;
+			}
+
 			half4 Fragment(Varyings input) : SV_Target
 			{
 				half white = lerp(1, Pattern(input.patternPosition, normalize(input.normalOS)), _PatternStrength);
@@ -129,6 +179,8 @@ Shader "Collection/Story/Blocky Pattern"
 				surface.normalTS = half3(0, 0, 1);
 
 				half4 colour = UniversalFragmentPBR(inputData, surface);
+				if (_Toon > 0)
+					colour.rgb = lerp(colour.rgb, Toon(inputData, albedo), _Toon);
 				colour.rgb = MixFog(colour.rgb, inputData.fogCoord);
 				return half4(colour.rgb, 1);
 			}

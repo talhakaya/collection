@@ -111,12 +111,18 @@ Material:
     - _PatternStrength: 0
     - _QueueOffset: 0
     - _ReceiveShadows: 1
+    - _RimStrength: 0.3
+    - _RimWidth: 0.3
     - _Smoothness: 0.15
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
+    - _Toon: 1
+    - _ToonShadowLevel: 0.6
+    - _ToonSoftness: 0.06
+    - _ToonThreshold: 0
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
@@ -125,6 +131,7 @@ Material:
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _ShadeColor: {r: 0.13749999, g: 0.09349998, b: 0.06599998, a: 0.55}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _ToonShadowTint: {r: 0.6, g: 0.62, b: 0.82, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &2992259117658474369
