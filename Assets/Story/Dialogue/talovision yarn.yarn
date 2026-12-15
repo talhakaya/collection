@@ -191,44 +191,52 @@ Therapist: that's alright, we'll get there.
 Therapist: see you next time.
 ===
 
-title: FieldCube1
+title: FieldGasoline
 ---
-Cube 1: (placeholder: what cube 1 says before its game)
+// The gasoline lying in the grassy field, before its game (Space Artist). Placeholder.
+Gasoline: (placeholder: what the gasoline says before its game)
 ===
 
-title: GotCube1
+title: GotGasoline
 ---
-Cube 1: (placeholder: what cube 1 says when you have it)
+// The gasoline, just won from Space Artist. Placeholder.
+Gasoline: (placeholder: what the gasoline says when you have it)
 ===
 
-title: FieldCube2
+title: FieldFlint
 ---
-Cube 2: (placeholder: what cube 2 says before its game)
+// The flint lying in the grassy field, before its game (Let's Never Do That Again). Placeholder.
+Flint: (placeholder: what the flint says before its game)
 ===
 
-title: GotCube2
+title: GotFlint
 ---
-Cube 2: (placeholder: what cube 2 says when you have it)
+// The flint, just won from Let's Never Do That Again. Placeholder.
+Flint: (placeholder: what the flint says when you have it)
 ===
 
-title: FieldCube3
+title: FieldKindling
 ---
-Cube 3: (placeholder: what cube 3 says before its game)
+// The kindling lying in the grassy field, before its game (Golfinity). Placeholder.
+Kindling: (placeholder: what the kindling says before its game)
 ===
 
-title: GotCube3
+title: GotKindling
 ---
-Cube 3: (placeholder: what cube 3 says when you have it)
+// The kindling, just won from Golfinity. Placeholder.
+Kindling: (placeholder: what the kindling says when you have it)
 ===
 
-title: FieldCube4
+title: FieldCoal
 ---
-Cube 4: (placeholder: what cube 4 says before its game)
+// The coal lying in the grassy field, before its game (BloodSpace). Placeholder.
+Coal: (placeholder: what the coal says before its game)
 ===
 
-title: GotCube4
+title: GotCoal
 ---
-Cube 4: (placeholder: what cube 4 says when you have it)
+// The coal, just won from BloodSpace. Placeholder.
+Coal: (placeholder: what the coal says when you have it)
 ===
 
 title: FieldHelper
@@ -297,7 +305,7 @@ Elder: hey, you there! come here!
 
 title: ElderMission
 ---
-// Talking to the elder on the roof: he gives you the mission (the four cubes). Placeholder: write the lines.
+// Talking to the elder on the roof: he gives you the mission (the four artifacts: gasoline, flint, kindling, coal). Placeholder: write the lines.
 Elder: welcome to our slice of heaven
 Elder: everybody gets along here.
 Elder: hang out all you want.
@@ -313,13 +321,13 @@ Elder: bring them to me, let's deal with them.
 
 title: ElderWaiting
 ---
-// Talking to the elder again while some cubes are still out there. Placeholder.
+// Talking to the elder again while some artifacts are still out there. Placeholder.
 Elder: bring the 4 artifacts to me. let's deal with them.
 ===
 
 title: ElderArtifacts
 ---
-// With every cube, at the elder. The jigsaw is a placeholder for now; night falls at <<cutscene Night>>,
+// With every artifact, at the elder. <<cutscene FieldJigsaw>> crafts them into a fire; night falls at <<cutscene Night>>,
 // and the chase starts as this conversation ends. Placeholder lines: rewrite freely.
 Elder: there they are! thank you so much for bringing the artifacts.
 Elder: I can sense them vibrating with energy, it seems like they want to come together.

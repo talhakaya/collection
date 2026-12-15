@@ -242,7 +242,7 @@ namespace Collection.Story.EditorTools
         // A tube along `path`, each point's cross-section a superellipse (`exponent` 2: an ellipse; higher, a
         // rounder-cornered box) `sizes[i]` across: x along the side (the tangent crossed with `up`), y along
         // `up` as carried along the path. `bumps` (along 0..1, angle round) scales the radius where given.
-        static Mesh Sweep(Vector3[] path, Vector2[] sizes, int sides, float exponent, bool capStart, bool capEnd,
+        internal static Mesh Sweep(Vector3[] path, Vector2[] sizes, int sides, float exponent, bool capStart, bool capEnd,
             Vector3 up, Func<float, float, float> bumps)
         {
             int count = path.Length;
@@ -364,7 +364,7 @@ namespace Collection.Story.EditorTools
         }
 
         // An ellipsoid with these half sizes, about its middle.
-        static Mesh Ellipsoid(Vector3 half, int sides)
+        internal static Mesh Ellipsoid(Vector3 half, int sides)
         {
             int count = sides;
             var path = new Vector3[count];
@@ -405,7 +405,7 @@ namespace Collection.Story.EditorTools
 
         // ----- Assets -----
 
-        static GameObject Part(Transform parent, string name, Mesh mesh, Material material)
+        internal static GameObject Part(Transform parent, string name, Mesh mesh, Material material)
         {
             var part = new GameObject(name);
             part.transform.SetParent(parent, false);
@@ -415,7 +415,7 @@ namespace Collection.Story.EditorTools
         }
 
         // Written over in place, so that what uses it keeps it.
-        static Mesh SaveMesh(Mesh mesh, string name)
+        internal static Mesh SaveMesh(Mesh mesh, string name)
         {
             mesh.name = name;
             string path = $"{MeshFolder}/{name}.asset";
@@ -433,7 +433,7 @@ namespace Collection.Story.EditorTools
         }
 
         // Made the first time only: after that, the material is the user's.
-        static Material Mat(string name, Color colour, float smoothness)
+        internal static Material Mat(string name, Color colour, float smoothness)
         {
             string path = $"{Folder}/{name}.mat";
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -449,7 +449,7 @@ namespace Collection.Story.EditorTools
         }
 
         // The model moved so that its bounds' middle is the root's.
-        static void Centre(Transform root, Transform model)
+        internal static void Centre(Transform root, Transform model)
         {
             var bounds = new Bounds();
             bool any = false;
@@ -469,7 +469,7 @@ namespace Collection.Story.EditorTools
             model.localPosition = -bounds.center;
         }
 
-        static void Save(GameObject root, string name)
+        internal static void Save(GameObject root, string name)
         {
             PrefabUtility.SaveAsPrefabAsset(root, $"{Folder}/{name}.prefab");
             UnityEngine.Object.DestroyImmediate(root);

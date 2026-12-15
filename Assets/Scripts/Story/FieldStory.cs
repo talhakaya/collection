@@ -66,6 +66,15 @@ namespace Collection.Story
         [Tooltip("Where they do not follow: the lone man's place.")]
         public Collider safe;
 
+        [Header("The crafting and the fires")]
+        [Tooltip("The artifacts crafted into a fire (a Campfire, its Fire unlit): there from the crafting on. Its children Gasoline, Kindling and Flint are the other three artifacts laid by the coal, gone as it lights.")]
+        public GameObject campfire;
+        [Tooltip("The village burning: a big fire in every house's doorway (but the lone man's), each a wall nobody gets through. There from nightfall on.")]
+        public GameObject villageFires;
+        [Tooltip("Seconds of the crafting: on the black, then looking at the pieces before the fire takes, then the fire growing.")]
+        public float craftLook = 1f;
+        public float craftBurn = 1.6f;
+
         [Header("The lone man")]
         public QuestTarget loneGuy;
         [Tooltip("What he says before the chase is through.")]
@@ -148,6 +157,11 @@ namespace Collection.Story
                 bigTalk.gameObject.SetActive(mission && allWon);
             if (elder != null)
                 elder.pointed = !night && ((called && !mission) || (mission && allWon));
+
+            if (campfire != null && night)
+                campfire.SetActive(true);
+            if (villageFires != null)
+                villageFires.SetActive(night);
 
             if (dayPeople != null)
                 dayPeople.SetActive(!night);
@@ -249,23 +263,70 @@ namespace Collection.Story
             player.Velocity = Vector3.zero;
         }
 
-        // For the FieldJigsaw cutscene's start, a placeholder until the cubes are modelled and there is a real
-        // jigsaw: through black, and the cubes are gone into what was made of them. (Give the cutscene a
-        // duration of 2.5 seconds or so.)
-        public void JigsawPlaceholder()
+        // For the FieldJigsaw cutscene's start (a cutscene that is untilFinished): the artifacts are crafted into
+        // a fire. Through black, the four of them lie on the elder's roof as in the user's drawing - the coal
+        // heaped, the kindling on it, the gasoline and the flint by it - and then the fire takes on the coal and
+        // the other three are gone into it.
+        public void Craft()
         {
-            StartCoroutine(Jigsaw());
+            StartCoroutine(Crafting());
         }
 
-        IEnumerator Jigsaw()
+        IEnumerator Crafting()
         {
             CanvasGroup black = Main.inst.camera.screenFade;
             yield return Fade(black, 1f, 0.5f);
             foreach (Artifact artifact in director.artifacts)
                 if (artifact != null)
                     artifact.gameObject.SetActive(false);
-            yield return new WaitForSeconds(1f);
+
+            Fire fire = campfire != null ? campfire.GetComponentInChildren<Fire>(true) : null;
+            var pieces = new List<Transform>();
+            if (campfire != null)
+            {
+                campfire.SetActive(true);
+                foreach (Transform child in campfire.transform)
+                    if (child.GetComponent<Fire>() == null && child.name != "Coal")
+                    {
+                        child.gameObject.SetActive(true);
+                        pieces.Add(child);
+                    }
+            }
+            if (fire != null)
+            {
+                fire.strength = 0f;
+                fire.PutOut();
+            }
+            yield return new WaitForSeconds(0.4f);
             yield return Fade(black, 0f, 0.5f);
+            yield return new WaitForSeconds(craftLook);
+
+            // The fire takes, and the gasoline, the kindling and the flint shrink away into it.
+            if (fire != null)
+                fire.Light();
+            var sizes = new List<Vector3>();
+            foreach (Transform piece in pieces)
+                sizes.Add(piece.localScale);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.7f)
+            {
+                for (int i = 0; i < pieces.Count; i++)
+                    pieces[i].localScale = sizes[i] * Mathf.SmoothStep(1f, 0f, t);
+                yield return null;
+            }
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                pieces[i].gameObject.SetActive(false);
+                pieces[i].localScale = sizes[i];
+            }
+            yield return new WaitForSeconds(craftBurn);
+            Cutscene.FinishRunning();
+        }
+
+        // For the Night cutscene's start, as night falls: the village is on fire.
+        public void BurnTheVillage()
+        {
+            if (villageFires != null)
+                villageFires.SetActive(true);
         }
 
         // For the lone man's last conversation, as it starts.
