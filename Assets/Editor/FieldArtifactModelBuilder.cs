@@ -12,7 +12,7 @@ namespace Collection.Story.EditorTools
     // Built with the desert's shapes (ArtifactModelBuilder: tubes swept along a line). Writes the meshes and the
     // prefabs Gasoline, Flint, Kindling, Coal and Campfire under Assets/Story/Artifacts, and the first time only
     // their materials (Blocky Pattern, toon and outlined, the drawing's colours: tune them freely, they are not
-    // written over again). The prefabs are made again each time. Each is about its own middle, sitting on y = 0
+    // written over again; only their render queue is kept at 2460, in front of the artifact glow). The prefabs are made again each time. Each is about its own middle, sitting on y = 0
     // for the ones that lie on the ground (Coal, Campfire).
     public static class FieldArtifactModelBuilder
     {
@@ -293,8 +293,10 @@ namespace Collection.Story.EditorTools
             {
                 material.SetFloat("_Toon", 1f);
                 material.SetFloat("_Outline", 1f);
-                EditorUtility.SetDirty(material);
             }
+            // Drawn after the glow behind the artifacts (Glow Billboard, queue 2450), so that it stays in front of it.
+            material.renderQueue = 2460;
+            EditorUtility.SetDirty(material);
             return material;
         }
     }
