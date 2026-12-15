@@ -27,6 +27,11 @@ Shader "Collection/Story/Blocky Pattern"
 		_ToonShadowLevel ("Shade brightness", Range(0, 1)) = 0.6
 		_RimStrength ("Rim light", Range(0, 1)) = 0.3
 		_RimWidth ("Rim width", Range(0.01, 1)) = 0.3
+
+		[Header(Outline)]
+		[Toggle] _Outline ("Outline", Float) = 0
+		_OutlineWidth ("Outline width (m, close up)", Range(0, 0.05)) = 0.012
+		_OutlineColor ("Outline colour (times the part's colour)", Color) = (0.22, 0.18, 0.26, 1)
 	}
 
 	SubShader
@@ -49,6 +54,9 @@ Shader "Collection/Story/Blocky Pattern"
 			float _ToonShadowLevel;
 			float _RimStrength;
 			float _RimWidth;
+			float _Outline;
+			float _OutlineWidth;
+			float4 _OutlineColor;
 		CBUFFER_END
 		ENDHLSL
 
@@ -183,6 +191,53 @@ Shader "Collection/Story/Blocky Pattern"
 					colour.rgb = lerp(colour.rgb, Toon(inputData, albedo), _Toon);
 				colour.rgb = MixFog(colour.rgb, inputData.fogCoord);
 				return half4(colour.rgb, 1);
+			}
+			ENDHLSL
+		}
+
+		// The outline: the part drawn again a little bigger, inside out, in a dark shade of its colour, so only a
+		// rim of it shows round the edge. The parts are boxes, so each corner is pushed out along all three of its
+		// axes by the same distance in metres (not along the normals, which on a box split apart at the corners).
+		// A bit thicker further off, so far characters keep a line. Unticked, it draws nothing.
+		Pass
+		{
+			Name "Outline"
+			Tags { "LightMode" = "SRPDefaultUnlit" }
+			Cull Front
+			ZWrite On
+
+			HLSLPROGRAM
+			#pragma vertex Vertex
+			#pragma fragment Fragment
+			#pragma multi_compile_fog
+
+			struct Varyings
+			{
+				float4 positionCS : SV_POSITION;
+				float fogFactor : TEXCOORD0;
+			};
+
+			Varyings Vertex(float3 positionOS : POSITION)
+			{
+				Varyings output = (Varyings)0;
+				if (_Outline < 0.5)
+					return output;
+
+				float3 size = float3(length(unity_ObjectToWorld._m00_m10_m20),
+					length(unity_ObjectToWorld._m01_m11_m21),
+					length(unity_ObjectToWorld._m02_m12_m22));
+				float3 centreWS = TransformObjectToWorld(float3(0, 0, 0));
+				float width = _OutlineWidth * max(1, distance(centreWS, GetCameraPositionWS()) / 6);
+				float3 grown = positionOS + sign(positionOS) * width / max(size, 0.0001);
+				output.positionCS = TransformObjectToHClip(grown);
+				output.fogFactor = ComputeFogFactor(output.positionCS.z);
+				return output;
+			}
+
+			half4 Fragment(Varyings input) : SV_Target
+			{
+				half3 colour = _BaseColor.rgb * _OutlineColor.rgb;
+				return half4(MixFog(colour, input.fogFactor), 1);
 			}
 			ENDHLSL
 		}
