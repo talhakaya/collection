@@ -5771,7 +5771,7 @@ MonoBehaviour:
   bottomType: 4
   pantsColor: 8
   shoesColor: 3
-  jacketType: 1
+  jacketType: 3
   jacketColor: 3
   hatType: 0
   hatColor: 15
@@ -11080,7 +11080,7 @@ MonoBehaviour:
   bottomType: 2
   pantsColor: 6
   shoesColor: 14
-  jacketType: 2
+  jacketType: 3
   jacketColor: 15
   hatType: 1
   hatColor: 9
@@ -35336,7 +35336,7 @@ MonoBehaviour:
   bottomType: 2
   pantsColor: 6
   shoesColor: 14
-  jacketType: 2
+  jacketType: 3
   jacketColor: 15
   hatType: 1
   hatColor: 9
@@ -55428,7 +55428,7 @@ MonoBehaviour:
   bottomType: 4
   pantsColor: 8
   shoesColor: 3
-  jacketType: 1
+  jacketType: 3
   jacketColor: 3
   hatType: 0
   hatColor: 15
@@ -58808,7 +58808,7 @@ MonoBehaviour:
   bottomType: 3
   pantsColor: 12
   shoesColor: 13
-  jacketType: 1
+  jacketType: 3
   jacketColor: 8
   hatType: 3
   hatColor: 16
@@ -70407,7 +70407,7 @@ MonoBehaviour:
   bottomType: 3
   pantsColor: 12
   shoesColor: 13
-  jacketType: 1
+  jacketType: 3
   jacketColor: 8
   hatType: 3
   hatColor: 16
