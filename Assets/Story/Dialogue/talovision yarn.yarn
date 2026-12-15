@@ -413,101 +413,160 @@ Therapist: instead we should blame our uncle.
 title: FieldBossAfter
 ---
 // On the couch again after the boss, before the next level. Delete this node to skip it.
-Therapist: (placeholder)
+Therapist: that game was a bit long.
+Therapist: glad we stuck with it though.
+Therapist: doesn't it feel good when we see things through to the end?
+Therapist: also feels like enough time has passed since my strawberry metaphor.
+Therapist: I feel like that didn't really land.
+Therapist: felt a bit self-conscious about that.
+Therapist: so I'll keep my mouth shut.
+Therapist: now.
+Therapist: let's sail.
 ===
 
 title: OceanBoss
 ---
-// On the couch, before the ocean's boss (Nykrig). The ocean level isn't built yet. Placeholder: write the lines.
-Therapist: (placeholder)
+// On the couch, before the ocean's boss (Nykrig). The ocean level isn't built yet.
+Therapist: umm.
+Therapist: I don't know if I should say this.
+Therapist: but.
+Therapist: just how many games have you made with a mum character in them?
+Therapist: isn't it ironic that
+Therapist: you spent so much time making a game about feeling bad about not calling your mum on the phone,
+Therapist: instead of, you know,
+Therapist: calling your mum?
+Therapist: ...
+Therapist: anyway, doesn't seem like something you want to discuss,
+Therapist: which is fine.
+Therapist: instead let's play...
+Therapist: *checks notes*
+Therapist: oh, my notes are missing.
 ===
 
 title: OceanBossAfter
 ---
 // On the couch again after the boss, before the next level (glitch land). Delete this node to skip it.
-Therapist: (placeholder)
+Therapist: so what was that all about?
+Therapist: some kind of, umm,
+Therapist: post-traumatic stress disorder,
+Therapist: anti-war propaganda,
+Therapist: as a metaphor for depression?
+Therapist: no?
+Therapist: sorry, I'm being too clinical.
+Therapist: maybe it's just a fun game that is style over substance.
+Therapist: oh, sorry, that wasn't supposed to be an insult.
+Therapist: gosh, I'm not doing very well today, am I?
+Therapist: no matter what it's about,
+Therapist: the thing that will stay with me is its weird sound design.
+Therapist: why did killing enemies make sounds of trees falling or something?
+Therapist: is that kinda random, or a deliberate creative decision?
+Therapist: ...
+Therapist: oh okay, I am really getting the feeling you are not enjoying talking to me.
+Therapist: but honestly, I am concerned about you.
+Therapist: I wanna help you.
+Therapist: I am on your side.
+Therapist: please remember this when you are experiencing mood swings.
+Therapist: which seems like right now.
+Therapist: this bit of the story seems like the trickiest one.
+Therapist: let's get through this. I have a good feeling about it.
+Therapist: I feel like we'll really get somewhere.
 ===
 
 title: Villager2A
 ---
-// The villager by house 2, by day: the first time you talk to them. Placeholder.
-Villager: (placeholder: house 2, first talk)
+// The villager by house 2, by day: the first time you talk to them.
+Villager: what lovely weather today, huh?
+Villager: you know what I like to do on days like this?
+Villager: just get a notebook and sketch people,
+Villager: without their consent.
 ===
 
 title: Villager2B
 ---
-// The villager by house 2, by day: every time after. Placeholder.
-Villager: (placeholder: house 2, again)
+// The villager by house 2, by day: every time after.
+Villager: sometimes I give them tight revealing clothes.
 ===
 
 title: Villager3A
 ---
-// The villager by house 3, by day: the first time you talk to them. Placeholder.
-Villager: (placeholder: house 3, first talk)
+// The villager by house 3, by day: the first time you talk to them.
+Villager: that's the thing about chameleons, if you can see a chameleon, it's probably not a chameleon.
 ===
 
 title: Villager3B
 ---
-// The villager by house 3, by day: every time after. Placeholder.
-Villager: (placeholder: house 3, again)
+// The villager by house 3, by day: every time after.
+Villager: I bet they are EVERYWHERE.
 ===
 
 title: Villager4A
 ---
-// The villager by house 4, by day: the first time you talk to them. Placeholder.
-Villager: (placeholder: house 4, first talk)
+// The villager by house 4, by day: the first time you talk to them.
+Villager: I am deep into designing my game.
+Villager: poop meter vs fart meter, which one is better?
 ===
 
 title: Villager4B
 ---
-// The villager by house 4, by day: every time after. Placeholder.
-Villager: (placeholder: house 4, again)
+// The villager by house 4, by day: every time after.
+Villager: I am deep into designing my game.
+Villager: should it be possible for kids under 10 to craft a potion?
 ===
 
 title: Villager5A
 ---
-// The villager by house 5, by day: the first time you talk to them. Placeholder.
-Villager: (placeholder: house 5, first talk)
+// The villager by house 5, by day: the first time you talk to them.
+Villager: I am deep into writing a story.
+Villager: woman is expecting a baby. She accidentally drops her pregnancy test in the sink.
+Villager: water flows on the test. Woman finds out the sink is pregnant.
+Villager: husband is in love with the sink, husband and sink run away together.
 ===
 
 title: Villager5B
 ---
-// The villager by house 5, by day: every time after. Placeholder.
-Villager: (placeholder: house 5, again)
+// The villager by house 5, by day: every time after.
+Villager: yes, that will work.
+Villager: I am a fucking genius.
 ===
 
 title: Villager6A
 ---
-// The villager by house 6, by day: the first time you talk to them. Placeholder.
-Villager: (placeholder: house 6, first talk)
+// The villager by house 6, by day: the first time you talk to them.
+Villager: I am deep into composing for my new album.
+Villager: the sax goes BAM BAM BAM but is it enough BAM BAM?
+Villager: drums need a bit more oomph.
+Villager: just a bit more pizzazz and guitar should go ba-dush and then we have a hit.
 ===
 
 title: Villager6B
 ---
-// The villager by house 6, by day: every time after. Placeholder.
-Villager: (placeholder: house 6, again)
+// The villager by house 6, by day: every time after.
+Villager: otherwise I'm spending another 2000 dollars on guitar pedals.
 ===
 
 title: Villager7A
 ---
-// The villager by house 7, by day: the first time you talk to them. Placeholder.
-Villager: (placeholder: house 7, first talk)
+// The villager by house 7, by day: the first time you talk to them.
+Villager: the key to being creative is to always be most excited about the latest project.
+Villager: have the unwavering belief that it's your best one yet.
 ===
 
 title: Villager7B
 ---
-// The villager by house 7, by day: every time after. Placeholder.
-Villager: (placeholder: house 7, again)
+// The villager by house 7, by day: every time after.
+Villager: I'll finally make a name for myself when I release "Little Girl's Adventures With Black Face".
+Villager: title not final.
 ===
 
 title: Villager8A
 ---
-// The villager by house 8, by day: the first time you talk to them. Placeholder.
-Villager: (placeholder: house 8, first talk)
+// The villager by house 8, by day: the first time you talk to them.
+Villager: somewhat muted response to my stand-up last night.
+Villager: I thought the bit about trans people was really gonna put me on the map.
 ===
 
 title: Villager8B
 ---
-// The villager by house 8, by day: every time after. Placeholder.
-Villager: (placeholder: house 8, again)
+// The villager by house 8, by day: every time after.
+Villager: eh, I'm probably just too good a comedian for the current audiences.
 ===
