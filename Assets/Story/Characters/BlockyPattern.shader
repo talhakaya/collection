@@ -15,9 +15,11 @@ Shader "Collection/Story/Blocky Pattern"
 		_BaseColor ("Colour (the pattern's white)", Color) = (1, 1, 1, 1)
 		_ShadeColor ("Second colour (the pattern's black)", Color) = (0.5, 0.5, 0.5, 1)
 		_PatternMap ("Pattern", 2D) = "white" {}
+		_BaseMap ("Picture (on the mesh's own UVs, times the colours)", 2D) = "white" {}
 		_PatternSize ("Pattern size (metres a repeat)", Float) = 0.5
 		_PatternStrength ("Pattern strength", Range(0, 1)) = 1
 		_Smoothness ("Smoothness", Range(0, 1)) = 0.15
+		[Enum(UnityEngine.Rendering.CullMode)] _Cull ("Faces drawn (Off: both sides, for flat squares)", Float) = 2
 
 		[Header(Toon (0 the usual lit look, 1 semi cel shaded))]
 		_Toon ("Toon", Range(0, 1)) = 0
@@ -32,6 +34,7 @@ Shader "Collection/Story/Blocky Pattern"
 		[Toggle] _Outline ("Outline", Float) = 0
 		_OutlineWidth ("Outline width (m, close up)", Range(0, 0.05)) = 0.012
 		_OutlineColor ("Outline colour (times the part's colour)", Color) = (0.22, 0.18, 0.26, 1)
+		[Toggle] _OutlineAlongNormals ("Outline along the surface (round things; unticked: boxes)", Float) = 0
 	}
 
 	SubShader
@@ -44,6 +47,8 @@ Shader "Collection/Story/Blocky Pattern"
 		CBUFFER_START(UnityPerMaterial)
 			float4 _BaseColor;
 			float4 _ShadeColor;
+			float4 _BaseMap_ST;
+			float _OutlineAlongNormals;
 			float _PatternSize;
 			float _PatternStrength;
 			float _Smoothness;
@@ -64,6 +69,7 @@ Shader "Collection/Story/Blocky Pattern"
 		{
 			Name "Forward"
 			Tags { "LightMode" = "UniversalForward" }
+			Cull [_Cull]
 
 			HLSLPROGRAM
 			#pragma vertex Vertex
@@ -79,11 +85,14 @@ Shader "Collection/Story/Blocky Pattern"
 
 			TEXTURE2D(_PatternMap);
 			SAMPLER(sampler_PatternMap);
+			TEXTURE2D(_BaseMap);
+			SAMPLER(sampler_BaseMap);
 
 			struct Attributes
 			{
 				float3 positionOS : POSITION;
 				float3 normalOS : NORMAL;
+				float2 uv : TEXCOORD0;
 			};
 
 			struct Varyings
@@ -94,6 +103,7 @@ Shader "Collection/Story/Blocky Pattern"
 				float3 normalOS : TEXCOORD2;
 				float3 patternPosition : TEXCOORD3;
 				float fogFactor : TEXCOORD4;
+				float2 uv : TEXCOORD5;
 			};
 
 			Varyings Vertex(Attributes input)
@@ -111,6 +121,7 @@ Shader "Collection/Story/Blocky Pattern"
 				output.normalOS = input.normalOS;
 				output.patternPosition = input.positionOS * size;
 				output.fogFactor = ComputeFogFactor(output.positionCS.z);
+				output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
 				return output;
 			}
 
@@ -161,12 +172,19 @@ Shader "Collection/Story/Blocky Pattern"
 				return colour;
 			}
 
-			half4 Fragment(Varyings input) : SV_Target
+			half4 Fragment(Varyings input, bool front : SV_IsFrontFace) : SV_Target
 			{
+				// A face seen from behind (drawn both sides) is lit as its back.
+				if (!front)
+				{
+					input.normalWS = -input.normalWS;
+					input.normalOS = -input.normalOS;
+				}
 				half white = lerp(1, Pattern(input.patternPosition, normalize(input.normalOS)), _PatternStrength);
 				// (Kept from going below black: a material may stretch a pattern's narrow range of greys to the
 				// whole of its two colours, with them outside 0 to 1.)
 				half3 albedo = max(lerp(_ShadeColor.rgb, _BaseColor.rgb, white), 0);
+				albedo *= SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
 
 				InputData inputData = (InputData)0;
 				inputData.positionWS = input.positionWS;
@@ -217,7 +235,7 @@ Shader "Collection/Story/Blocky Pattern"
 				float fogFactor : TEXCOORD0;
 			};
 
-			Varyings Vertex(float3 positionOS : POSITION)
+			Varyings Vertex(float3 positionOS : POSITION, float3 normalOS : NORMAL)
 			{
 				Varyings output = (Varyings)0;
 				if (_Outline < 0.5)
@@ -228,8 +246,17 @@ Shader "Collection/Story/Blocky Pattern"
 					length(unity_ObjectToWorld._m02_m12_m22));
 				float3 centreWS = TransformObjectToWorld(float3(0, 0, 0));
 				float width = _OutlineWidth * max(1, distance(centreWS, GetCameraPositionWS()) / 6);
-				float3 grown = positionOS + sign(positionOS) * width / max(size, 0.0001);
-				output.positionCS = TransformObjectToHClip(grown);
+				if (_OutlineAlongNormals > 0.5)
+				{
+					// Round things (a cylinder, a sphere): out along the surface, the same metres however stretched.
+					float3 positionWS = TransformObjectToWorld(positionOS) + normalize(TransformObjectToWorldNormal(normalOS)) * width;
+					output.positionCS = TransformWorldToHClip(positionWS);
+				}
+				else
+				{
+					float3 grown = positionOS + sign(positionOS) * width / max(size, 0.0001);
+					output.positionCS = TransformObjectToHClip(grown);
+				}
 				output.fogFactor = ComputeFogFactor(output.positionCS.z);
 				return output;
 			}
@@ -289,6 +316,7 @@ Shader "Collection/Story/Blocky Pattern"
 		Pass
 		{
 			Name "DepthOnly"
+			Cull [_Cull]
 			Tags { "LightMode" = "DepthOnly" }
 			ColorMask R
 

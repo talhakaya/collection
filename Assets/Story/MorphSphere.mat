@@ -37,7 +37,11 @@ Material:
     - _Down: 0.536
     - _Front: 0.89
     - _Left: 1
+    - _Outline: 1
+    - _OutlineWidth: 0.012
     - _Right: 0.648
+    - _RimStrength: 0.3
+    - _RimWidth: 0.3
     - _ScanlineCount: 56
     - _ScanlineSpeed: 1.5
     - _Scanlines: 0.45
@@ -45,9 +49,15 @@ Material:
     - _Seam: 0.02
     - _Static: 0.18
     - _StaticSize: 112
+    - _Toon: 0
+    - _ToonShadowLevel: 0.6
+    - _ToonSoftness: 0.06
+    - _ToonThreshold: 0
     - _Up: 0.395
     - _Visible: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _OutlineColor: {r: 0.079999976, g: 0.06999998, b: 0.09999997, a: 1}
+    - _ToonShadowTint: {r: 0.6, g: 0.62, b: 0.82, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

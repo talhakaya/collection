@@ -46,6 +46,20 @@ Shader "Collection/Story/Morph Sphere"
 		// would not sort with the water or show in the water's reflection.) Set by the
 		// component.
 		[HideInInspector] _Visible ("Visible", Range(0, 1)) = 1
+
+		[Header(Toon (0 the usual look, 1 semi cel shaded))]
+		_Toon ("Toon", Range(0, 1)) = 0
+		_ToonThreshold ("Where light turns to shade", Range(-1, 1)) = 0
+		_ToonSoftness ("Softness of that edge", Range(0.001, 0.5)) = 0.06
+		_ToonShadowTint ("Shade tint", Color) = (0.6, 0.62, 0.82, 1)
+		_ToonShadowLevel ("Shade brightness", Range(0, 1)) = 0.6
+		_RimStrength ("Rim light", Range(0, 1)) = 0.3
+		_RimWidth ("Rim width", Range(0.01, 1)) = 0.3
+
+		[Header(Outline)]
+		[Toggle] _Outline ("Outline", Float) = 0
+		_OutlineWidth ("Outline width (m, close up)", Range(0, 0.05)) = 0.012
+		_OutlineColor ("Outline colour", Color) = (0.08, 0.07, 0.1, 1)
 	}
 
 	SubShader
@@ -72,6 +86,16 @@ Shader "Collection/Story/Morph Sphere"
 			float _Static;
 			float _StaticSize;
 			float _Visible;
+			float _Toon;
+			float _ToonThreshold;
+			float _ToonSoftness;
+			float4 _ToonShadowTint;
+			float _ToonShadowLevel;
+			float _RimStrength;
+			float _RimWidth;
+			float _Outline;
+			float _OutlineWidth;
+			float4 _OutlineColor;
 		CBUFFER_END
 
 		// Drops the pixel when the shape is less there (_Visible) than this pixel's place in a
@@ -183,6 +207,7 @@ Shader "Collection/Story/Morph Sphere"
 				float2 uv : TEXCOORD0;
 				float3 normalWS : TEXCOORD1;
 				float2 sideUv : TEXCOORD2;
+				float3 positionWS : TEXCOORD3;
 			};
 
 			Varyings Vertex(Attributes input)
@@ -192,7 +217,8 @@ Shader "Collection/Story/Morph Sphere"
 				MorphWithNormal(normalize(input.positionOS), position, normal);
 
 				Varyings output;
-				output.positionCS = TransformObjectToHClip(position);
+				output.positionWS = TransformObjectToWorld(position);
+				output.positionCS = TransformWorldToHClip(output.positionWS);
 				output.normalWS = TransformObjectToWorldNormal(normal);
 				output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
 				output.sideUv = input.sideUv;
@@ -206,10 +232,54 @@ Shader "Collection/Story/Morph Sphere"
 				half3 normal = normalize(input.normalWS);
 
 				Light light = GetMainLight();
-				half3 lit = light.color * saturate(dot(normal, light.direction)) + SampleSH(normal);
+				half3 ambient = SampleSH(normal);
+				half3 lit = light.color * saturate(dot(normal, light.direction)) + ambient;
+				half3 body = colour.rgb * lit;
+
+				// Toon (see Blocky Pattern): light and a cool tinted shade split by a soft edge, and a rim.
+				if (_Toon > 0)
+				{
+					half band = smoothstep(_ToonThreshold - _ToonSoftness, _ToonThreshold + _ToonSoftness, dot(normal, light.direction));
+					half3 toon = colour.rgb * (light.color * 0.6 + ambient * 0.5) * lerp(_ToonShadowTint.rgb * _ToonShadowLevel, 1, band);
+					half edge = 1 - saturate(dot(normal, GetWorldSpaceNormalizeViewDir(input.positionWS)));
+					toon += smoothstep(1 - _RimWidth, 1 - _RimWidth + 0.08, edge) * _RimStrength * light.color * saturate(band + 0.25);
+					body = lerp(body, toon, _Toon);
+				}
 
 				half3 screen = Screen(input.sideUv);
-				return half4(lerp(screen, colour.rgb * lit, colour.a), 1);
+				return half4(lerp(screen, body, colour.a), 1);
+			}
+			ENDHLSL
+		}
+
+		// The outline: the shape drawn again a little bigger, inside out, in a dark colour. Pushed straight out from
+		// the middle, not along the normals, so a cube's sides don't split apart at its edges. Unticked, nothing.
+		Pass
+		{
+			Name "Outline"
+			Tags { "LightMode" = "SRPDefaultUnlit" }
+			Cull Front
+			ZWrite On
+
+			HLSLPROGRAM
+			#pragma vertex Vertex
+			#pragma fragment Fragment
+
+			float4 Vertex(float3 positionOS : POSITION) : SV_POSITION
+			{
+				if (_Outline < 0.5)
+					return 0;
+				float3 position = Morph(normalize(positionOS));
+				float3 centreWS = TransformObjectToWorld(float3(0, 0, 0));
+				float width = _OutlineWidth * max(1, distance(centreWS, GetCameraPositionWS()) / 6);
+				float3 positionWS = TransformObjectToWorld(position);
+				return TransformWorldToHClip(positionWS + normalize(positionWS - centreWS) * width);
+			}
+
+			half4 Fragment(float4 positionCS : SV_POSITION) : SV_Target
+			{
+				Scatter(positionCS.xy);
+				return half4(_OutlineColor.rgb, 1);
 			}
 			ENDHLSL
 		}
