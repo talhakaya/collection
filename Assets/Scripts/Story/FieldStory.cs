@@ -69,6 +69,8 @@ namespace Collection.Story
         [Header("The crafting and the fires")]
         [Tooltip("The artifacts crafted into a fire (a Campfire, its Fire unlit): there from the crafting on. Its children Gasoline, Kindling and Flint are the other three artifacts laid by the coal, gone as it lights.")]
         public GameObject campfire;
+        [Tooltip("The crafting played as a jigsaw. None: the pieces are laid by the coal and the fire takes, as a cutscene.")]
+        public FieldJigsaw jigsaw;
         [Tooltip("The village burning: a big fire in every house's doorway (but the lone man's), each a wall nobody gets through. There from nightfall on.")]
         public GameObject villageFires;
         [Tooltip("Seconds of the crafting: on the black, then looking at the pieces before the fire takes, then the fire growing.")]
@@ -264,12 +266,38 @@ namespace Collection.Story
         }
 
         // For the FieldJigsaw cutscene's start (a cutscene that is untilFinished): the artifacts are crafted into
-        // a fire. Through black, the four of them lie on the elder's roof as in the user's drawing - the coal
-        // heaped, the kindling on it, the gasoline and the flint by it - and then the fire takes on the coal and
-        // the other three are gone into it.
+        // a fire, by the player as a jigsaw (FieldJigsaw); then, out of the black, it burns on the elder's roof.
+        // Without the jigsaw: through black, the four of them lie on the roof as in the user's drawing - the coal
+        // heaped, the kindling on it, the gasoline and the flint by it - and the fire takes on the coal and the
+        // other three are gone into it.
         public void Craft()
         {
-            StartCoroutine(Crafting());
+            StartCoroutine(jigsaw != null ? CraftingJigsaw() : Crafting());
+        }
+
+        IEnumerator CraftingJigsaw()
+        {
+            foreach (Artifact artifact in director.artifacts)
+                if (artifact != null)
+                    artifact.gameObject.SetActive(false);
+            Transform player = PlayerMovement.Current.transform;
+            yield return jigsaw.Play(player.position, player.gameObject.layer);
+
+            // On black: the fire made is on the roof, burning.
+            if (campfire != null)
+            {
+                campfire.SetActive(true);
+                foreach (Transform child in campfire.transform)
+                    if (child.GetComponent<Fire>() == null && child.name != "Coal")
+                        child.gameObject.SetActive(false);
+                Fire fire = campfire.GetComponentInChildren<Fire>(true);
+                if (fire != null)
+                    fire.strength = 1f;
+            }
+            Main.inst.camera.Cut();
+            yield return new WaitForSeconds(0.3f);
+            yield return Fade(Main.inst.camera.screenFade, 0f, 0.6f);
+            Cutscene.FinishRunning();
         }
 
         IEnumerator Crafting()

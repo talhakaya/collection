@@ -259,10 +259,11 @@ namespace Collection.Story
             Vector3 place = frame.transform.position;
             // Not in a pond, where it was left after a crash or ridden into the shallows: the shore under the water
             // is too steep to ride back up. On the nearest dry land instead.
+            Quaternion facing = Quaternion.Euler(0f, rider.eulerAngles.y, 0f);
             if (Ground.Wet(place))
-                place = Ground.Dry(place, 0.6f, 1.2f, 25f, 1f, transform, rider);
+                place = Ashore(place, 25f, ref facing, rider);
             place.y = GroundUnder(place, rider.position.y - 1f) + 0.02f;
-            Stand(place, Quaternion.Euler(0f, rider.eulerAngles.y, 0f));
+            Stand(place, facing);
 
             riderControl.Take(this);
             if (mount != null)
@@ -470,11 +471,47 @@ namespace Collection.Story
             if (wetFor < 2f)
                 return;
             wetFor = 0f;
-            Vector3 dry = Ground.Dry(frame.position, 0.6f, 1.2f, 60f, 1f, transform, PlayerMovement.Current != null ? PlayerMovement.Current.transform : null);
+            Quaternion facing = Quaternion.Euler(0f, frame.transform.eulerAngles.y, 0f);
+            Vector3 dry = Ashore(frame.position, 60f, ref facing, PlayerMovement.Current != null ? PlayerMovement.Current.transform : null);
             if (Ground.Wet(dry, 1f))
                 return;
             dry.y = GroundUnder(dry, dry.y) + 0.02f;
-            Stand(dry, Quaternion.Euler(0f, frame.transform.eulerAngles.y, 0f));
+            Stand(dry, facing);
+        }
+
+        // Out of the water at `wet`: not just the nearest dry land (the top of a steep bank, where it is hard to get
+        // going again), but on from there away from the water, to where there is dry ground all round it, and facing
+        // away from the water so that it can be ridden straight off. `facing` is left as it was when nothing is found.
+        Vector3 Ashore(Vector3 wet, float within, ref Quaternion facing, Transform rider)
+        {
+            Vector3 dry = Ground.Dry(wet, 0.6f, 1.2f, within, 1f, transform, rider);
+            Vector3 away = Vector3.ProjectOnPlane(dry - wet, Vector3.up);
+            if (Ground.Wet(dry, 1f) || away.sqrMagnitude < 0.0001f)
+                return dry;
+            away.Normalize();
+            facing = Quaternion.LookRotation(away, Vector3.up);
+
+            Vector3 best = dry;
+            for (float further = 0.5f; further <= 8f; further += 0.5f)
+            {
+                Vector3 place = dry + away * further;
+                if (Ground.Wet(place, 1.5f))
+                    continue;
+                place.y = Ground.Land(place);
+                if (!Ground.Room(place, 0.6f, 1.2f, transform, rider))
+                    continue;
+                best = place;
+                // Dry all round, a good way out: room to get going whichever way.
+                bool clear = true;
+                for (int i = 0; i < 8 && clear; i++)
+                {
+                    float angle = i * Mathf.PI / 4f;
+                    clear = !Ground.Wet(place + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 3f, 0.5f);
+                }
+                if (clear && further >= 2f)
+                    return place;
+            }
+            return best;
         }
 
         void FixedUpdate()

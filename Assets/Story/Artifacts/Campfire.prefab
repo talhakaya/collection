@@ -350,8 +350,9 @@ MonoBehaviour:
   rise: 0.12
   lean: 14
   additive: {x: 0.15, y: 0.85}
-  lightColour: {r: 1, g: 0.62, b: 0.3, a: 1}
-  lightIntensity: 3
+  withLight: 1
+  lightColour: {r: 1, g: 0.82, b: 0.62, a: 1}
+  lightIntensity: 1.5
   lightRange: 7
   strength: 1
   growSpeed: 1.2

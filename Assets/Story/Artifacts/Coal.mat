@@ -12,7 +12,8 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _OUTLINE_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -41,15 +42,15 @@ Material:
     - _PatternStrength: 0
     - _RimStrength: 0.3
     - _RimWidth: 0.3
-    - _Smoothness: 0.25
+    - _Smoothness: 0.5
     - _Toon: 1
     - _ToonShadowLevel: 0.6
     - _ToonSoftness: 0.06
     - _ToonThreshold: 0
     m_Colors:
-    - _BaseColor: {r: 0.17254902, g: 0.17254902, b: 0.18039216, a: 1}
+    - _BaseColor: {r: 0.10980392, g: 0.11372549, b: 0.13333334, a: 1}
     - _OutlineColor: {r: 0.21999997, g: 0.17999998, b: 0.25999996, a: 1}
-    - _ShadeColor: {r: 0.103529416, g: 0.103529416, b: 0.1082353, a: 0.6}
+    - _ShadeColor: {r: 0.08235294, g: 0.08529412, b: 0.10000001, a: 0.75}
     - _ToonShadowTint: {r: 0.6, g: 0.62, b: 0.82, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

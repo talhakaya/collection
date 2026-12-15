@@ -36,7 +36,7 @@ namespace Collection.Story.EditorTools
             Material wood = Mat("Kindling Wood", new Color32(192, 170, 130, 255), 0.1f);
             Material woodEnd = Mat("Kindling End", new Color32(232, 180, 100, 255), 0.1f);
             Material twine = Mat("Kindling Twine", new Color32(46, 40, 36, 255), 0.1f);
-            Material coal = Mat("Coal", new Color32(44, 44, 46, 255), 0.25f);
+            Material coal = Mat("Coal", new Color32(28, 29, 34, 255), 0.5f);
 
             B.Save(Gasoline(can, lid), "Gasoline");
             B.Save(Flint(flint, flintSpot), "Flint");
@@ -269,6 +269,8 @@ namespace Collection.Story.EditorTools
             var fire = flames.AddComponent<Fire>();
             fire.drawings = FlameDrawings();
             fire.material = AssetDatabase.LoadAssetAtPath<Material>("Assets/Story/Fire/Flame.mat");
+            // Soft: close over the coal, a strong light washes it out.
+            fire.lightIntensity = 1.5f;
             return root;
         }
 

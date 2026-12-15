@@ -96,8 +96,6 @@ namespace Collection.Story
             Vector3 across = Vector3.Cross(Vector3.up, between);
             Camera main = Camera.main;
             float side = main != null && Vector3.Dot(main.transform.position - middle, across) < 0f ? -1f : 1f;
-            across *= side;
-            Vector3 out_ = Quaternion.AngleAxis(-side * toCharacter, Vector3.up) * across;
 
             float aspect = main != null ? main.aspect : 16f / 9f;
             float tanHigh = Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
@@ -108,25 +106,62 @@ namespace Collection.Story
             float usableHigh = tanHigh * (top - bottom) * 0.5f;
             float usableWide = tanHigh * aspect * 0.92f;
 
+            // The first view that neither the land nor a wall is in the way of: on the game camera's side, round
+            // toward the character's front, then less round, then more, then the same on the other side. None
+            // clear (in a small room, say): the first, brought in to just this side of what is in the way.
             Vector3 from = middle;
             Quaternion facing = Quaternion.identity;
-            for (float down = pitch; down <= 70f; down += 5f)
+            bool found = false;
+            Vector3 firstFrom = middle;
+            Quaternion firstFacing = Quaternion.identity;
+            float[] turns = { toCharacter, toCharacter * 0.4f, toCharacter * 1.6f, 0f };
+            foreach (float onSide in new[] { side, -side })
             {
-                Vector3 back = Quaternion.AngleAxis(down, Vector3.Cross(out_, Vector3.up)) * out_;
-                Quaternion look = Quaternion.LookRotation(-back, Vector3.up);
-                // Far enough for every corner of both to be in the picture, with the margin.
-                float distance = 0f;
-                foreach (Vector3 corner in Corners(both))
+                foreach (float turn in turns)
                 {
-                    Vector3 local = Quaternion.Inverse(look) * (corner - middle);
-                    distance = Mathf.Max(distance,
-                        Mathf.Abs(local.x) / (usableWide * (1f - margin)) - local.z,
-                        Mathf.Abs(local.y) / (usableHigh * (1f - margin)) - local.z);
+                    Vector3 out_ = Quaternion.AngleAxis(-onSide * turn, Vector3.up) * (across * onSide);
+                    for (float down = pitch; down <= 70f; down += 5f)
+                    {
+                        Vector3 back = Quaternion.AngleAxis(down, Vector3.Cross(out_, Vector3.up)) * out_;
+                        Quaternion look = Quaternion.LookRotation(-back, Vector3.up);
+                        // Far enough for every corner of both to be in the picture, with the margin.
+                        float distance = 0f;
+                        foreach (Vector3 corner in Corners(both))
+                        {
+                            Vector3 local = Quaternion.Inverse(look) * (corner - middle);
+                            distance = Mathf.Max(distance,
+                                Mathf.Abs(local.x) / (usableWide * (1f - margin)) - local.z,
+                                Mathf.Abs(local.y) / (usableHigh * (1f - margin)) - local.z);
+                        }
+                        from = middle + back * distance;
+                        facing = look * Quaternion.Euler(shift, 0f, 0f);
+                        if (!Clear(middle, from))
+                            continue;
+                        if (firstFrom == middle)
+                        {
+                            firstFrom = from;
+                            firstFacing = facing;
+                        }
+                        if (Unblocked(middle, from, player, them, out _))
+                        {
+                            found = true;
+                            break;
+                        }
+                        // Higher only gets round the land, not round a wall.
+                        break;
+                    }
+                    if (found)
+                        break;
                 }
-                from = middle + back * distance;
-                facing = look * Quaternion.Euler(shift, 0f, 0f);
-                if (Clear(middle, from))
+                if (found)
                     break;
+            }
+            if (!found && firstFrom != middle)
+            {
+                from = firstFrom;
+                facing = firstFacing;
+                if (!Unblocked(middle, from, player, them, out float reach))
+                    from = middle + (from - middle).normalized * Mathf.Max(0.5f, reach - 0.3f);
             }
 
             if (face != null)
@@ -247,6 +282,26 @@ namespace Collection.Story
                 if (part != null)
                     part.enabled = true;
             hidden.Clear();
+        }
+
+        // Whether nothing solid (a wall, a roof) is between the middle of the two and the camera, but the two
+        // themselves; and if something is, how far from the middle.
+        static bool Unblocked(Vector3 middle, Vector3 camera, Transform player, Transform them, out float reach)
+        {
+            Vector3 way = camera - middle;
+            reach = way.magnitude;
+            Transform theirs = them.GetComponentInParent<CharacterAppearance>() is CharacterAppearance appearance ? appearance.transform : them;
+            bool clear = true;
+            foreach (RaycastHit hit in Physics.SphereCastAll(middle, 0.2f, way.normalized, way.magnitude + 0.2f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                Transform found = hit.collider.transform;
+                if (found.IsChildOf(player) || found.IsChildOf(theirs) || found.IsChildOf(them) || hit.distance <= 0f)
+                    continue;
+                if (hit.distance < reach || clear)
+                    reach = Mathf.Min(reach, hit.distance);
+                clear = false;
+            }
+            return clear;
         }
 
         // Whether the land is out of the way between the two points (sampled along the line).

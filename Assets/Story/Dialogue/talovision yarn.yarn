@@ -217,7 +217,7 @@ Gasoline: time for me to follow yours.
 title: FieldFlint
 ---
 // The flint lying in the grassy field, before its game (Let's Never Do That Again).
-Flint: I am flint.
+Flint: I am the flint.
 Flint: what am I doing here?
 Flint: last thing I know, I was having ice cream.
 Flint: gosh I love ice cream.
@@ -239,7 +239,7 @@ Flint: time for me to follow yours.
 title: FieldKindling
 ---
 // The kindling lying in the grassy field, before its game (Golfinity).
-Kindling: I am kindling.
+Kindling: I am the kindling.
 Kindling: you know what this great outdoors makes me want to do?
 Kindling: play some golf.
 Kindling: would you like to join?
@@ -256,7 +256,7 @@ Kindling: tell me where we're going.
 title: FieldCoal
 ---
 // The coal lying in the grassy field, before its game (BloodSpace).
-Coal: I am coal.
+Coal: I am the coal.
 Coal: once there was blood.
 Coal: and there was space.
 Coal: and they should have never come together.

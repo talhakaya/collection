@@ -98,6 +98,9 @@ namespace Collection.Story
             return at;
         }
 
+        // Whether there is room to stand at `feet` (as Dry has it).
+        public static bool Room(Vector3 feet, float radius, float height, params Transform[] not) => Roomy(feet, radius, height, not);
+
         static bool Roomy(Vector3 feet, float radius, float height, Transform[] not)
         {
             Vector3 bottom = feet + Vector3.up * (radius + 0.15f);

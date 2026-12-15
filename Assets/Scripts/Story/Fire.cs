@@ -35,7 +35,7 @@ namespace Collection.Story
         [Header("Light")]
         [Tooltip("Unticked: no light of its own (for fires that stand by others that have one: lights are few).")]
         public bool withLight = true;
-        public Color lightColour = new Color(1f, 0.62f, 0.3f);
+        public Color lightColour = new Color(1f, 0.82f, 0.62f);
         public float lightIntensity = 3f;
         public float lightRange = 7f;
 
@@ -65,6 +65,7 @@ namespace Collection.Story
                 quad.name = "Flame";
                 Destroy(quad.GetComponent<Collider>());
                 quad.transform.SetParent(transform, false);
+                quad.layer = gameObject.layer;
                 var flame = new Flame { transform = quad.transform, renderer = quad.GetComponent<MeshRenderer>() };
                 flame.renderer.sharedMaterial = material;
                 flame.renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -78,7 +79,7 @@ namespace Collection.Story
                 return;
             var lamp = new GameObject("Fire Light");
             lamp.transform.SetParent(transform, false);
-            lamp.transform.localPosition = Vector3.up * (size.y * 0.6f);
+            lamp.transform.localPosition = Vector3.up * (size.y * 1.2f);
             glow = lamp.AddComponent<Light>();
             glow.type = LightType.Point;
             glow.color = lightColour;
