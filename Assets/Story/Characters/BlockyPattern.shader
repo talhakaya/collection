@@ -34,6 +34,9 @@ Shader "Collection/Story/Blocky Pattern"
 		[Toggle] _Outline ("Outline", Float) = 0
 		_OutlineWidth ("Outline width (m, close up)", Range(0, 0.05)) = 0.012
 		_OutlineColor ("Outline colour (times the part's colour)", Color) = (0.22, 0.18, 0.26, 1)
+		[Header(See through round the character indoors)]
+		[Toggle] _Cutaway ("See-through hole round the character when it is behind this (walls)", Float) = 0
+
 		[Toggle] _OutlineAlongNormals ("Outline along the surface (round things; unticked: boxes)", Float) = 0
 	}
 
@@ -62,7 +65,35 @@ Shader "Collection/Story/Blocky Pattern"
 			float _Outline;
 			float _OutlineWidth;
 			float4 _OutlineColor;
+			float _Cutaway;
 		CBUFFER_END
+
+		// Set by CameraMan for every material at once: where the character is (its middle), how far the hole is
+		// open (0 none, 1 fully: it fades in and out as the character goes in and out of a house), and its size
+		// (a share of the screen's height, from the middle to the edge).
+		float4 _CutawayCentre;
+		float _CutawayStrength;
+		float _CutawayRadius;
+
+		// A material with Cutaway ticked (the houses' walls) leaves out its pixels round the character on the
+		// screen, where it is nearer the camera than the character: a hole to see the character through. As a
+		// scatter of pixels (more of them the nearer the middle), not see-through drawing, so it stays opaque
+		// and sorts and shadows as before.
+		void Cutaway(float3 positionWS, float2 pixel)
+		{
+			if (_Cutaway < 0.5 || _CutawayStrength <= 0)
+				return;
+			float3 eye = GetCameraPositionWS();
+			if (distance(eye, positionWS) > distance(eye, _CutawayCentre.xyz) - 0.5)
+				return;
+			float4 here = TransformWorldToHClip(positionWS);
+			float4 centre = TransformWorldToHClip(_CutawayCentre.xyz);
+			float2 apart = here.xy / here.w - centre.xy / centre.w;
+			apart.x *= _ScreenParams.x / _ScreenParams.y;
+			float gone = _CutawayStrength * (1 - smoothstep(_CutawayRadius * 0.65, _CutawayRadius, length(apart)));
+			float threshold = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
+			clip(threshold * 0.999 + 0.0005 - gone);
+		}
 		ENDHLSL
 
 		Pass
@@ -174,6 +205,7 @@ Shader "Collection/Story/Blocky Pattern"
 
 			half4 Fragment(Varyings input, bool front : SV_IsFrontFace) : SV_Target
 			{
+				Cutaway(input.positionWS, input.positionCS.xy);
 				// A face seen from behind (drawn both sides) is lit as its back.
 				if (!front)
 				{
@@ -233,6 +265,7 @@ Shader "Collection/Story/Blocky Pattern"
 			{
 				float4 positionCS : SV_POSITION;
 				float fogFactor : TEXCOORD0;
+				float3 positionWS : TEXCOORD1;
 			};
 
 			Varyings Vertex(float3 positionOS : POSITION, float3 normalOS : NORMAL)
@@ -257,12 +290,14 @@ Shader "Collection/Story/Blocky Pattern"
 					float3 grown = positionOS + sign(positionOS) * width / max(size, 0.0001);
 					output.positionCS = TransformObjectToHClip(grown);
 				}
+				output.positionWS = TransformObjectToWorld(positionOS);
 				output.fogFactor = ComputeFogFactor(output.positionCS.z);
 				return output;
 			}
 
 			half4 Fragment(Varyings input) : SV_Target
 			{
+				Cutaway(input.positionWS, input.positionCS.xy);
 				half3 colour = _BaseColor.rgb * _OutlineColor.rgb;
 				return half4(MixFog(colour, input.fogFactor), 1);
 			}
@@ -324,13 +359,23 @@ Shader "Collection/Story/Blocky Pattern"
 			#pragma vertex Vertex
 			#pragma fragment Fragment
 
-			float4 Vertex(float3 positionOS : POSITION) : SV_POSITION
+			struct Varyings
 			{
-				return TransformObjectToHClip(positionOS);
+				float4 positionCS : SV_POSITION;
+				float3 positionWS : TEXCOORD0;
+			};
+
+			Varyings Vertex(float3 positionOS : POSITION)
+			{
+				Varyings output;
+				output.positionWS = TransformObjectToWorld(positionOS);
+				output.positionCS = TransformWorldToHClip(output.positionWS);
+				return output;
 			}
 
-			half4 Fragment() : SV_Target
+			half4 Fragment(Varyings input) : SV_Target
 			{
+				Cutaway(input.positionWS, input.positionCS.xy);
 				return 0;
 			}
 			ENDHLSL

@@ -23,11 +23,21 @@ namespace Collection.Story
         public CanvasGroup screenFade;
         public float fadeDuration = 0.2f;
 
+        [Header("Seeing in, indoors")]
+        [Tooltip("Inside a house, the walls (materials with Blocky Pattern's Cutaway ticked) open a see-through hole round the character: its size, a share of the screen's height from its middle to its edge.")]
+        public float cutawayRadius = 0.42f;
+        [Tooltip("Seconds for the hole to open or close.")]
+        public float cutawayFade = 0.35f;
+
         [Header("Character creator studio")]
         [Tooltip("Layers drawn in the character creator: just the player on black.")]
         public LayerMask studioCullingMask;
 
         static readonly int TiltShiftDisabledId = Shader.PropertyToID("_TiltShiftDisabled");
+        static readonly int CutawayCentreId = Shader.PropertyToID("_CutawayCentre");
+        static readonly int CutawayStrengthId = Shader.PropertyToID("_CutawayStrength");
+        static readonly int CutawayRadiusId = Shader.PropertyToID("_CutawayRadius");
+        float cutaway;
 
         int caveZoneCount;
         bool wantInside;
@@ -50,6 +60,18 @@ namespace Collection.Story
             caveCamera.SetActive(false);
             screenFade.alpha = 0f;
             Shader.SetGlobalFloat(TiltShiftDisabledId, 0f);
+            Shader.SetGlobalFloat(CutawayStrengthId, 0f);
+        }
+
+        // The hole in the walls: open while the view is the inside one, round where the character is.
+        void LateUpdate()
+        {
+            cutaway = Mathf.MoveTowards(cutaway, viewInside ? 1f : 0f, Time.unscaledDeltaTime / Mathf.Max(0.01f, cutawayFade));
+            Shader.SetGlobalFloat(CutawayStrengthId, cutaway);
+            Shader.SetGlobalFloat(CutawayRadiusId, cutawayRadius);
+            PlayerMovement player = PlayerMovement.Current;
+            if (player != null)
+                Shader.SetGlobalVector(CutawayCentreId, player.transform.position);
         }
 
         void Start()

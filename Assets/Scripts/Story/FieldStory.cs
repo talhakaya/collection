@@ -173,7 +173,8 @@ namespace Collection.Story
             if (loneGuy != null)
                 loneGuy.pointed = night && survived;
             if (loneGuyTalk != null)
-                loneGuyTalk.gameObject.SetActive(!(night && survived));
+                // (By day only: at night, before the chase is got through, he has nothing to say yet.)
+                loneGuyTalk.gameObject.SetActive(!night);
             if (loneGuyEnd != null)
                 loneGuyEnd.gameObject.SetActive(night && survived);
         }
