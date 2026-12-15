@@ -193,50 +193,82 @@ Therapist: see you next time.
 
 title: FieldGasoline
 ---
-// The gasoline lying in the grassy field, before its game (Space Artist). Placeholder.
-Gasoline: (placeholder: what the gasoline says before its game)
+// The gasoline lying in the grassy field, before its game (Space Artist).
+Gasoline: I am the gasoline.
+Gasoline: I am lost and confused.
+Gasoline: feels like I'm forgetting something.
+Gasoline: you seem like you can help me remember.
+Gasoline: it was something like...
 ===
 
 title: GotGasoline
 ---
-// The gasoline, just won from Space Artist. Placeholder.
-Gasoline: (placeholder: what the gasoline says when you have it)
+// The gasoline, just won from Space Artist.
+Gasoline: I remember now!
+Gasoline: gosh, how sad!
+Gasoline: the year was 2016.
+Gasoline: we lost Bowie.
+Gasoline: that's what this story was about, isn't it?
+Gasoline: gosh how I miss him.
+Gasoline: thank you for listening to my story.
+Gasoline: time for me to follow yours.
 ===
 
 title: FieldFlint
 ---
-// The flint lying in the grassy field, before its game (Let's Never Do That Again). Placeholder.
-Flint: (placeholder: what the flint says before its game)
+// The flint lying in the grassy field, before its game (Let's Never Do That Again).
+Flint: I am flint.
+Flint: what am I doing here?
+Flint: last thing I know, I was having ice cream.
+Flint: gosh I love ice cream.
+Flint: lemon flavour.
+Flint: I don't know why I'm here.
+Flint: nice to get some fresh air I suppose.
+Flint: would you like to listen to a really short story?
 ===
 
 title: GotFlint
 ---
-// The flint, just won from Let's Never Do That Again. Placeholder.
-Flint: (placeholder: what the flint says when you have it)
+// The flint, just won from Let's Never Do That Again.
+Flint: there we are.
+Flint: wasn't too bad, was it?
+Flint: thank you for listening to my story.
+Flint: time for me to follow yours.
 ===
 
 title: FieldKindling
 ---
-// The kindling lying in the grassy field, before its game (Golfinity). Placeholder.
-Kindling: (placeholder: what the kindling says before its game)
+// The kindling lying in the grassy field, before its game (Golfinity).
+Kindling: I am kindling.
+Kindling: you know what this great outdoors makes me want to do?
+Kindling: play some golf.
+Kindling: would you like to join?
+Kindling: after that I promise I'll follow.
 ===
 
 title: GotKindling
 ---
-// The kindling, just won from Golfinity. Placeholder.
-Kindling: (placeholder: what the kindling says when you have it)
+// The kindling, just won from Golfinity.
+Kindling: thanks for playing with me.
+Kindling: tell me where we're going.
 ===
 
 title: FieldCoal
 ---
-// The coal lying in the grassy field, before its game (BloodSpace). Placeholder.
-Coal: (placeholder: what the coal says before its game)
+// The coal lying in the grassy field, before its game (BloodSpace).
+Coal: I am coal.
+Coal: once there was blood.
+Coal: and there was space.
+Coal: and they should have never come together.
+Coal: but they did.
+Coal: this is the story.
 ===
 
 title: GotCoal
 ---
-// The coal, just won from BloodSpace. Placeholder.
-Coal: (placeholder: what the coal says when you have it)
+// The coal, just won from BloodSpace.
+Coal: thank you for listening to my story.
+Coal: time for me to follow yours.
 ===
 
 title: FieldHelper
