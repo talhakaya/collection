@@ -601,10 +601,11 @@ namespace Collection.Story.EditorTools
 
         // ================================================================================================ flying island
 
-        // The shaft's wall: its distance from the middle (m) at a height (local, from the island's top).
+        // The shaft's wall: its distance from the middle (m) at a height (local, from the island's top). Its
+        // ceiling, round the hole, is high enough to walk under from the landing (-3) right out to the wall.
         static readonly Vector2[] ShaftWall =
         {
-            new Vector2(1.9f, 0f), new Vector2(1.9f, -1f), new Vector2(9f, -2f), new Vector2(10f, -6f),
+            new Vector2(1.9f, 0f), new Vector2(1.9f, -0.4f), new Vector2(9.6f, -0.5f), new Vector2(10f, -6f),
             new Vector2(9.6f, -14f), new Vector2(8.5f, -20f), new Vector2(7.6f, -23f),
         };
         const float ShaftFloor = -23f;
@@ -798,7 +799,7 @@ namespace Collection.Story.EditorTools
             Box(platformT, "Rail", new Vector3(0f, 0.5f, -1.15f), new Vector3(2.4f, 0.08f, 0.08f), metal, 0f, false);
             Box(platformT, "Rope", new Vector3(0f, 2f, 0f), new Vector3(0.05f, 4f, 0.05f), metal, 0f, false);
             lift.platform = platformT;
-            lift.bottom = 1f;
+            lift.bottom = 1.08f; // a little over the islet's ground (1), not in it: the two would flicker
             lift.top = SkyHeight;
             lift.trigger = Trigger(platformT, "Ride", new Vector3(0f, 1f, 0f), 1.5f, "Ride up", lift.Ride);
             // From the top of the lift onto the island.
