@@ -1,0 +1,808 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Collection.Story.EditorTools
+{
+    // The ocean's five puzzle islands, prototypes (2026-12-18, the user's ideas): Collection > Story > Build Ocean
+    // Islands, with the ocean scene open. Takes out "Ocean Islands" if it is there and builds it again, so tune
+    // the numbers here, or tune the scene by hand and stop building.
+    //
+    //   Labyrinth (Garbage People): walls of two colours swapped by plates (PlateMaze). Layout from a solver:
+    //     7x7, 4 plates, shortest way in 25 steps with 5 swaps, nowhere to get stuck.
+    //   Laser (Slime Fight): mirrors turned to send a beam into three televisions (LaserGrid). Layout from a
+    //     solver: 6x6, 6 mirrors (one a decoy), 3 rocks, 12 turns at the least.
+    //   Storm (Over-Eating 101): dark and raining; a torch the rain puts out, shelters, four braziers (StormTorch).
+    //   Cats (Love's First Week): five cats to herd into a pen (Cat, CatPen).
+    //   Flying island (Herbie): a lift up, then down a shaft inside it by ledges, a turning arm and drops; too far
+    //     a drop puts you back at a checkpoint (SkyLift, Spinner, FallGuard). Out the bottom into the sea.
+    //
+    // Each island's root is an OceanIsland (pointed to until its artifact is won). The artifacts are the plain
+    // Artifact prefab for now; their ids are the islands' names. Materials go in Assets/Story/Ocean and are made
+    // only the first time (tune them freely).
+    public static class OceanIslandBuilder
+    {
+        const string Folder = "Assets/Story/Ocean";
+        const string RootName = "Ocean Islands";
+        const int CaveLayer = 13;
+        const int CeilingLayer = 10;
+
+        // Where the islands are (x, z), round the start island (about (0, 45); the fall into the sea is at (0, 0)), and how high the flying one floats.
+        static readonly Vector2 MazeAt = new Vector2(-62f, 78f);
+        static readonly Vector2 LaserAt = new Vector2(62f, 78f);
+        static readonly Vector2 StormAt = new Vector2(72f, -42f);
+        static readonly Vector2 CatsAt = new Vector2(-70f, -40f);
+        static readonly Vector2 SkyAt = new Vector2(0f, 106f);
+        const float SkyHeight = 36f;
+
+        static float level;
+        static Material sand, grass, rock, stone, wood, metal, red, blue, plate, mirror, mirrorBack, tvBody, tvOff,
+            tvOn, beam, fence, cushion, catMat, roof, lamp, sky;
+        static Texture2D[] flames;
+        static Material flameMaterial;
+        static StoryDirector director;
+
+        [MenuItem("Collection/Story/Build Ocean Islands")]
+        public static void Build()
+        {
+            Swimming swimming = Object.FindFirstObjectByType<Swimming>();
+            director = Object.FindFirstObjectByType<StoryDirector>();
+            if (swimming == null || director == null)
+            {
+                Debug.LogError("Build Ocean Islands: open the ocean scene first (no Swimming or StoryDirector here).");
+                return;
+            }
+            level = swimming.water != null ? swimming.water.position.y : swimming.transform.position.y;
+
+            Materials();
+            GameObject old = GameObject.Find(RootName);
+            if (old != null)
+                Object.DestroyImmediate(old);
+            director.artifacts.RemoveAll(a => a == null);
+
+            var root = new GameObject(RootName).transform;
+            root.position = new Vector3(0f, level, 0f);
+            Maze(root);
+            Laser(root);
+            Storm(root);
+            Cats(root);
+            Sky(root);
+
+            EditorUtility.SetDirty(director);
+            EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
+            Debug.Log("Ocean islands built.");
+        }
+
+        // ================================================================================================ materials
+
+        static Texture2D Pattern(int n) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Textures/Patterns/Cloth{n}_Seamless.png");
+
+        static Material Mat(string name, Color colour, Color shade, Texture pattern = null, float patternSize = 0.5f, bool outline = true, float toon = 1f)
+        {
+            if (!AssetDatabase.IsValidFolder(Folder))
+                AssetDatabase.CreateFolder("Assets/Story", "Ocean");
+            string path = $"{Folder}/{name}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+                return material;
+            material = new Material(Shader.Find("Collection/Story/Blocky Pattern")) { name = name };
+            material.SetColor("_BaseColor", colour);
+            material.SetColor("_ShadeColor", shade);
+            if (pattern != null)
+            {
+                material.SetTexture("_PatternMap", pattern);
+                material.SetFloat("_PatternSize", patternSize);
+                material.SetFloat("_PatternStrength", 0.6f);
+            }
+            material.SetFloat("_Toon", toon);
+            material.SetFloat("_Outline", outline ? 1f : 0f);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        static Material Unlit(string name, Color colour)
+        {
+            string path = $"{Folder}/{name}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+                return material;
+            material = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name };
+            material.SetColor("_BaseColor", colour);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        static void Materials()
+        {
+            sand = Mat("Island Sand", new Color(0.93f, 0.84f, 0.62f), new Color(0.8f, 0.68f, 0.48f), Pattern(6), 1.5f, false);
+            grass = Mat("Island Grass", new Color(0.55f, 0.75f, 0.4f), new Color(0.38f, 0.58f, 0.3f), Pattern(9), 1.2f, false);
+            rock = Mat("Island Rock", new Color(0.55f, 0.53f, 0.56f), new Color(0.38f, 0.36f, 0.42f), Pattern(9), 1.5f, true);
+            stone = Mat("Maze Stone", new Color(0.78f, 0.74f, 0.68f), new Color(0.6f, 0.56f, 0.5f), Pattern(1), 0.8f);
+            red = Mat("Maze Red", new Color(0.92f, 0.36f, 0.33f), new Color(0.7f, 0.2f, 0.22f), Pattern(1), 0.8f);
+            blue = Mat("Maze Blue", new Color(0.35f, 0.55f, 0.95f), new Color(0.2f, 0.33f, 0.72f), Pattern(1), 0.8f);
+            plate = Mat("Maze Plate", new Color(1f, 0.85f, 0.3f), new Color(0.8f, 0.6f, 0.15f));
+            wood = Mat("Ocean Wood", new Color(0.62f, 0.45f, 0.3f), new Color(0.45f, 0.3f, 0.2f), Pattern(6), 0.6f);
+            metal = Mat("Ocean Metal", new Color(0.6f, 0.62f, 0.66f), new Color(0.4f, 0.42f, 0.48f));
+            mirror = Mat("Laser Mirror", new Color(0.8f, 0.95f, 1f), new Color(0.55f, 0.75f, 0.9f), null, 0.5f, true, 0.6f);
+            mirror.SetFloat("_Smoothness", 0.9f);
+            mirrorBack = Mat("Laser Mirror Back", new Color(0.25f, 0.22f, 0.28f), new Color(0.15f, 0.13f, 0.18f));
+            tvBody = Mat("Laser TV", new Color(0.45f, 0.4f, 0.36f), new Color(0.3f, 0.26f, 0.24f));
+            tvOff = Mat("Laser TV Off", new Color(0.06f, 0.07f, 0.07f), new Color(0.03f, 0.03f, 0.03f), null, 0.5f, false, 0f);
+            tvOn = AssetDatabase.LoadAssetAtPath<Material>("Assets/Story/TV Noise.mat");
+            beam = Unlit("Laser Beam", new Color(0.45f, 1f, 0.35f));
+            fence = Mat("Cat Fence", new Color(0.85f, 0.75f, 0.6f), new Color(0.6f, 0.5f, 0.38f), Pattern(6), 0.5f);
+            cushion = Mat("Cat Cushion", new Color(0.95f, 0.55f, 0.65f), new Color(0.75f, 0.35f, 0.45f), Pattern(4), 0.3f);
+            catMat = Mat("Cat", Color.white, new Color(0.5f, 0.5f, 0.5f));
+            roof = Mat("Storm Roof", new Color(0.55f, 0.4f, 0.32f), new Color(0.38f, 0.26f, 0.2f), Pattern(9), 0.6f);
+            lamp = Unlit("Laser Lamp", new Color(1f, 1f, 0.85f));
+            sky = Mat("Sky Island", new Color(0.62f, 0.78f, 0.5f), new Color(0.42f, 0.56f, 0.34f), Pattern(9), 1.2f, false);
+            flames = new Texture2D[5];
+            for (int i = 0; i < 5; i++)
+                flames[i] = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Story/Fire/Flame {i + 1}.png");
+            flameMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Story/Fire/Flame.mat");
+            AssetDatabase.SaveAssets();
+        }
+
+        // ================================================================================================ pieces
+
+        static Transform Empty(Transform parent, string name, Vector3 at)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = at;
+            return go.transform;
+        }
+
+        static Transform Box(Transform parent, string name, Vector3 at, Vector3 size, Material material, float yaw = 0f, bool solid = true)
+        {
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = name;
+            box.transform.SetParent(parent, false);
+            box.transform.localPosition = at;
+            box.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            box.transform.localScale = size;
+            box.GetComponent<MeshRenderer>().sharedMaterial = material;
+            box.layer = parent.gameObject.layer;
+            if (!solid)
+                Object.DestroyImmediate(box.GetComponent<Collider>());
+            return box.transform;
+        }
+
+        static Transform Cylinder(Transform parent, string name, Vector3 at, float radius, float height, Material material, bool solid = true)
+        {
+            GameObject cylinder = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cylinder.name = name;
+            cylinder.transform.SetParent(parent, false);
+            cylinder.transform.localPosition = at + Vector3.up * (height * 0.5f);
+            cylinder.transform.localScale = new Vector3(radius * 2f, height * 0.5f, radius * 2f);
+            cylinder.GetComponent<MeshRenderer>().sharedMaterial = material;
+            cylinder.layer = parent.gameObject.layer;
+            Object.DestroyImmediate(cylinder.GetComponent<Collider>());
+            if (solid)
+            {
+                // A box-ish collider would catch on corners; a mesh one fits.
+                var collider = cylinder.AddComponent<MeshCollider>();
+                collider.convex = true;
+            }
+            return cylinder.transform;
+        }
+
+        static Transform Rock(Transform parent, string name, Vector3 at, Vector3 size, int seed)
+        {
+            Transform r = Box(parent, name, at + Vector3.up * (size.y * 0.4f), size, rock, seed * 37f % 360f);
+            r.localRotation = Quaternion.Euler(seed * 13f % 20f - 10f, seed * 37f % 360f, seed * 7f % 16f - 8f);
+            return r;
+        }
+
+        // A piece of land: round, the top `top` metres over the water, flat out to `radius`, then a beach down
+        // into the sea.
+        static LatheLand Land(Transform parent, float radius, float top, Material material, int seed, float wobble = 1.2f)
+        {
+            var go = new GameObject("Land", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(parent, false);
+            go.layer = parent.gameObject.layer;
+            go.GetComponent<MeshRenderer>().sharedMaterial = material;
+            var land = go.AddComponent<LatheLand>();
+            land.profile = new[]
+            {
+                new Vector2(0f, top), new Vector2(radius * 0.5f, top), new Vector2(radius, top), new Vector2(radius + 3f, top * 0.35f),
+                new Vector2(radius + 8f, -1.6f), new Vector2(radius + 14f, -9f), new Vector2(radius + 18f, -24f),
+            };
+            land.seed = seed;
+            land.wobble = wobble;
+            land.sides = 64;
+            land.Build();
+            return land;
+        }
+
+        static OceanIsland Island(Transform root, string name, Vector2 at, float radius, float height = 0f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3(at.x, level + height, at.y);
+            var target = go.AddComponent<QuestTarget>();
+            target.colour = new Color(1f, 0.95f, 0.8f, 0.95f);
+            target.height = 3f;
+            var island = go.AddComponent<OceanIsland>();
+            island.radius = radius;
+            return island;
+        }
+
+        static NPCTrigger Trigger(Transform parent, string name, Vector3 at, float radius, string prompt, UnityAction action)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = at;
+            var sphere = go.AddComponent<SphereCollider>();
+            sphere.isTrigger = true;
+            sphere.radius = radius;
+            var trigger = go.AddComponent<NPCTrigger>();
+            trigger.prompt = prompt;
+            trigger.uiPromptParent = go.transform;
+            // A component added from code has its events made only when it is next loaded.
+            if (trigger.onActivate == null) trigger.onActivate = new UnityEvent();
+            if (trigger.onConversationStart == null) trigger.onConversationStart = new UnityEvent();
+            if (trigger.onConversationEnd == null) trigger.onConversationEnd = new UnityEvent();
+            UnityEventTools.AddPersistentListener(trigger.onActivate, action);
+            return trigger;
+        }
+
+        static Artifact MakeArtifact(Transform parent, string id, string title, string game, Vector3 at)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Story/Artifact.prefab");
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.name = "Artifact " + title;
+            go.transform.localPosition = at;
+            var artifact = go.GetComponent<Artifact>();
+            artifact.id = id;
+            artifact.title = title;
+            artifact.game = game;
+            // No conversation yet: touching it asks to play straight away.
+            var trigger = go.GetComponent<NPCTrigger>();
+            if (trigger != null)
+                UnityEventTools.AddPersistentListener(trigger.onActivate, artifact.Play);
+            director.artifacts.RemoveAll(a => a != null && a.id == id);
+            director.artifacts.Add(artifact);
+            return artifact;
+        }
+
+        static Fire MakeFire(Transform parent, string name, Vector3 at, float size, bool withLight = true)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = at;
+            var fire = go.AddComponent<Fire>();
+            fire.drawings = flames;
+            fire.material = flameMaterial;
+            fire.count = Mathf.RoundToInt(Mathf.Lerp(5f, 9f, size));
+            fire.radius = 0.22f * size;
+            fire.size = new Vector2(0.45f, 0.85f) * size;
+            fire.rise = 0.12f * size;
+            fire.withLight = withLight;
+            fire.lightRange = Mathf.Lerp(4f, 8f, size);
+            fire.lightIntensity = Mathf.Lerp(2f, 3.5f, size);
+            return fire;
+        }
+
+        // ================================================================================================ labyrinth
+
+        // From the solver (scratch maze.py, seed 27670). h[y][x]: the edge between cells (x, y) and (x+1, y);
+        // v[y][x]: between (x, y) and (x, y+1). '#' wall, '.' open, 'r' red, 'b' blue. y = 0 is the south row.
+        static readonly string[] MazeH =
+        {
+            "#rrr..", "#.#b.#", "#.b.#b", "rb.#r#", "..r#.#", "#.##.#", ".r.r..",
+        };
+        static readonly string[] MazeV =
+        {
+            "..#.#rr", ".####.#", ".b#bb#.", "###r#b.", "...b.#b", ".####..",
+        };
+        static readonly Vector2Int[] MazePlates = { new Vector2Int(0, 0), new Vector2Int(0, 6), new Vector2Int(4, 6), new Vector2Int(6, 6) };
+        static readonly Vector2Int MazeStart = new Vector2Int(3, 0);
+        static readonly Vector2Int MazeGoal = new Vector2Int(3, 3);
+
+        static void Maze(Transform root)
+        {
+            OceanIsland island = Island(root, "Labyrinth Island (Garbage People)", MazeAt, 26f);
+            Transform t = island.transform;
+            const float top = 1f;
+            Land(t, 17f, top, sand, 11);
+            const int n = 7;
+            const float cell = 2.6f, height = 2.2f, thick = 0.35f;
+            var maze = Empty(t, "Maze", new Vector3(0f, top, 0f)).gameObject.AddComponent<PlateMaze>();
+            Transform m = maze.transform;
+            Vector3 Cell(int x, int y) => new Vector3((x - (n - 1) * 0.5f) * cell, 0f, (y - (n - 1) * 0.5f) * cell);
+
+            void Wall(char kind, Vector3 middle, bool alongZ)
+            {
+                if (kind == '.')
+                    return;
+                Material material = kind == 'r' ? red : kind == 'b' ? blue : stone;
+                Vector3 size = alongZ ? new Vector3(thick, height, cell - 0.1f) : new Vector3(cell - 0.1f, height, thick);
+                Transform wall = Box(m, kind == 'r' ? "Red Wall" : kind == 'b' ? "Blue Wall" : "Wall", middle + Vector3.up * (height * 0.5f), size, material);
+                if (kind == 'r') maze.redWalls.Add(wall);
+                if (kind == 'b') maze.blueWalls.Add(wall);
+            }
+
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n - 1; x++)
+                    Wall(MazeH[y][x], Cell(x, y) + Vector3.right * (cell * 0.5f), true);
+            for (int y = 0; y < n - 1; y++)
+                for (int x = 0; x < n; x++)
+                    Wall(MazeV[y][x], Cell(x, y) + Vector3.forward * (cell * 0.5f), false);
+            // The outside, open only at the way in.
+            for (int i = 0; i < n; i++)
+            {
+                if (i != MazeStart.x)
+                    Wall('#', Cell(i, 0) + Vector3.back * (cell * 0.5f), false);
+                Wall('#', Cell(i, n - 1) + Vector3.forward * (cell * 0.5f), false);
+                Wall('#', Cell(0, i) + Vector3.left * (cell * 0.5f), true);
+                Wall('#', Cell(n - 1, i) + Vector3.right * (cell * 0.5f), true);
+            }
+            // Posts at every corner, so walls meet cleanly.
+            for (int y = 0; y <= n; y++)
+                for (int x = 0; x <= n; x++)
+                    Box(m, "Post", Cell(x, y) - new Vector3(cell, 0f, cell) * 0.5f + Vector3.up * ((height + 0.15f) * 0.5f),
+                        new Vector3(thick + 0.1f, height + 0.15f, thick + 0.1f), stone);
+
+            foreach (Vector2Int p in MazePlates)
+                maze.plates.Add(Box(m, "Plate", Cell(p.x, p.y) + Vector3.up * 0.03f, new Vector3(1.5f, 0.1f, 1.5f), plate, 0f, false));
+            maze.plateSize = 1.7f;
+            maze.sink = height + 0.3f;
+
+            Artifact artifact = MakeArtifact(t, "labyrinth", "Labyrinth", "Garbage People", Cell(MazeGoal.x, MazeGoal.y) + Vector3.up * (top + 1f));
+            maze.artifact = artifact;
+            island.artifact = artifact;
+            island.hideArtifact = false;
+        }
+
+        // ================================================================================================ laser
+
+        // From the solver (scratch laser2.py, seed 18443): the lamp west of row 5 shining east.
+        static readonly (Vector2Int cell, int facing)[] Mirrors =
+        {
+            (new Vector2Int(0, 5), 1), (new Vector2Int(4, 4), 1), (new Vector2Int(1, 0), 2),
+            (new Vector2Int(0, 1), 1), (new Vector2Int(4, 1), 0), (new Vector2Int(4, 0), 1),
+        };
+        static readonly Vector2Int[] LaserRocks = { new Vector2Int(3, 2), new Vector2Int(4, 5), new Vector2Int(5, 3) };
+        static readonly Vector2Int[] Televisions = { new Vector2Int(1, -1), new Vector2Int(6, 4), new Vector2Int(1, 6) };
+
+        static void Laser(Transform root)
+        {
+            OceanIsland island = Island(root, "Laser Island (Slime Fight)", LaserAt, 26f);
+            Transform t = island.transform;
+            const float top = 1f;
+            Land(t, 17f, top, grass, 22);
+            const int n = 6;
+            const float cell = 3f;
+            var grid = Empty(t, "Laser Grid", new Vector3(-n * cell * 0.5f, top, -n * cell * 0.5f)).gameObject.AddComponent<LaserGrid>();
+            grid.size = n;
+            grid.cell = cell;
+            grid.lampCell = new Vector2Int(-1, 5);
+            grid.lampWay = new Vector2Int(1, 0);
+            grid.island = island;
+            Transform g = grid.transform;
+            Vector3 Cell(Vector2Int c) => new Vector3((c.x + 0.5f) * cell, 0f, (c.y + 0.5f) * cell);
+
+            // Paving: a slab under each cell, so the square reads as a board.
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                    Box(g, "Slab", Cell(new Vector2Int(x, y)) + Vector3.up * 0.02f, new Vector3(cell - 0.12f, 0.06f, cell - 0.12f), stone, 0f, false);
+
+            // The lamp.
+            Transform lampAt = Empty(g, "Lamp", Cell(grid.lampCell));
+            Cylinder(lampAt, "Lamp Post", Vector3.zero, 0.3f, 0.9f, metal);
+            Box(lampAt, "Lamp Head", new Vector3(0f, grid.beamHeight, 0f), new Vector3(0.7f, 0.55f, 0.55f), metal);
+            Box(lampAt, "Lamp Glass", new Vector3(0.36f, grid.beamHeight, 0f), new Vector3(0.05f, 0.38f, 0.38f), lamp, 0f, false);
+
+            foreach (var (c, facing) in Mirrors)
+            {
+                Transform at = Empty(g, "Mirror", Cell(c));
+                var mirrorPart = at.gameObject.AddComponent<LaserMirror>();
+                mirrorPart.cell = c;
+                mirrorPart.facing = facing;
+                Cylinder(at, "Mirror Post", Vector3.zero, 0.22f, 0.5f, metal);
+                Transform turning = Empty(at, "Turning", Vector3.zero);
+                mirrorPart.turning = turning;
+                Box(turning, "Mirror Frame", new Vector3(0f, grid.beamHeight, -0.06f), new Vector3(1.7f, 1.5f, 0.1f), mirrorBack);
+                Box(turning, "Mirror Glass", new Vector3(0f, grid.beamHeight, 0.01f), new Vector3(1.55f, 1.35f, 0.04f), mirror, 0f, false);
+                Trigger(at, "Turn", new Vector3(0f, 1f, 0f), 1.7f, "Turn", mirrorPart.Turn);
+                grid.mirrors.Add(mirrorPart);
+            }
+            int seed = 1;
+            foreach (Vector2Int c in LaserRocks)
+            {
+                grid.rocks.Add(c);
+                Rock(g, "Rock", Cell(c), new Vector3(2.2f, 1.8f, 2.1f), seed++);
+            }
+            foreach (Vector2Int c in Televisions)
+            {
+                Transform at = Empty(g, "Television", Cell(c));
+                // Facing into the square.
+                Vector3 inward = c.x < 0 ? Vector3.right : c.x >= n ? Vector3.left : c.y < 0 ? Vector3.forward : Vector3.back;
+                at.localRotation = Quaternion.LookRotation(inward);
+                var tv = at.gameObject.AddComponent<LaserTV>();
+                tv.cell = c;
+                Box(at, "Stand", new Vector3(0f, 0.3f, 0f), new Vector3(1.2f, 0.6f, 0.9f), wood);
+                Box(at, "Television Body", new Vector3(0f, grid.beamHeight, -0.1f), new Vector3(1.5f, 1.15f, 1.1f), tvBody);
+                Transform screen = Box(at, "Screen", new Vector3(0f, grid.beamHeight, 0.46f), new Vector3(1.15f, 0.85f, 0.04f), tvOff, 0f, false);
+                tv.screen = screen.GetComponent<MeshRenderer>();
+                tv.off = tvOff;
+                tv.on = tvOn;
+                var glowGo = Empty(at, "Glow", new Vector3(0f, grid.beamHeight, 1.2f));
+                var light = glowGo.gameObject.AddComponent<Light>();
+                light.type = LightType.Point;
+                light.color = new Color(0.75f, 0.9f, 1f);
+                light.range = 5f;
+                light.intensity = 2f;
+                tv.glow = light;
+                grid.televisions.Add(tv);
+            }
+
+            var beamGo = Empty(g, "Beam", Vector3.zero);
+            var line = beamGo.gameObject.AddComponent<LineRenderer>();
+            line.sharedMaterial = beam;
+            line.useWorldSpace = true;
+            line.numCapVertices = 2;
+            line.numCornerVertices = 2;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            grid.beam = line;
+
+            // The artifact comes up on the south side, by the way up from the beach.
+            island.artifact = MakeArtifact(t, "laser", "Laser", "Slime Fight", new Vector3(0f, top + 1f, -12.5f));
+            island.hideArtifact = true;
+            Cylinder(t, "Artifact Plinth", new Vector3(0f, top, -12.5f), 0.9f, 0.3f, stone);
+        }
+
+        // ================================================================================================ storm
+
+        static void Storm(Transform root)
+        {
+            OceanIsland island = Island(root, "Storm Island (Over-Eating 101)", StormAt, 30f);
+            Transform t = island.transform;
+            const float top = 1f;
+            Land(t, 22f, top, grass, 33);
+
+            var weather = t.gameObject.AddComponent<StormWeather>();
+            weather.inner = 28f;
+            weather.outer = 75f;
+            weather.rainMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Story/Materials/Splash.mat");
+            Light sun = null;
+            foreach (Light l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if (l.type == LightType.Directional) { sun = l; break; }
+            weather.sun = sun;
+
+            void Shelter(string name, Vector2 at, Vector2 size, float yaw)
+            {
+                Transform s = Empty(t, name, new Vector3(at.x, top, at.y));
+                s.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                float h = 2.5f;
+                foreach (var corner in new[] { new Vector2(-1, -1), new Vector2(1, -1), new Vector2(-1, 1), new Vector2(1, 1) })
+                    Box(s, "Post", new Vector3(corner.x * (size.x * 0.5f - 0.15f), h * 0.5f, corner.y * (size.y * 0.5f - 0.15f)), new Vector3(0.22f, h, 0.22f), wood);
+                Box(s, "Roof", new Vector3(0f, h + 0.12f, 0f), new Vector3(size.x + 0.5f, 0.25f, size.y + 0.5f), roof).gameObject.AddComponent<RoofFade>();
+            }
+
+            // Where the torch starts: the campfire under a roof by the beach.
+            Shelter("Campfire Shelter", new Vector2(0f, -15f), new Vector2(4f, 4f), 0f);
+            Fire campfire = MakeFire(t, "Campfire", new Vector3(0f, top + 0.05f, -15f), 1f);
+            Rock(t, "Campfire Stone", new Vector3(0.6f, top - 0.2f, -14.6f), new Vector3(0.4f, 0.3f, 0.4f), 3);
+            Rock(t, "Campfire Stone", new Vector3(-0.6f, top - 0.2f, -15.3f), new Vector3(0.4f, 0.3f, 0.4f), 5);
+
+            Shelter("Shelter West", new Vector2(-7f, -9f), new Vector2(3f, 3f), 12f);
+            Shelter("Shelter East", new Vector2(7f, -8f), new Vector2(3f, 3f), -8f);
+            Shelter("Shelter North West", new Vector2(-10f, 6f), new Vector2(3f, 3f), 20f);
+            Shelter("Shelter North East", new Vector2(11f, 6f), new Vector2(3f, 3f), -15f);
+            Shelter("Shelter North", new Vector2(2f, 8f), new Vector2(3f, 3f), 5f);
+            // The middle: a big rock arch, where the artifact comes up.
+            Rock(t, "Arch Foot", new Vector3(-2.2f, top, 0f), new Vector3(1.2f, 3.2f, 2.6f), 7);
+            Rock(t, "Arch Foot", new Vector3(2.2f, top, 0f), new Vector3(1.2f, 3.2f, 2.6f), 9);
+            Box(t, "Arch Top", new Vector3(0f, top + 3.1f, 0f), new Vector3(5.6f, 0.9f, 3f), rock).gameObject.AddComponent<RoofFade>();
+
+            var torch = Empty(t, "Torch", Vector3.zero).gameObject.AddComponent<StormTorch>();
+            torch.island = island;
+            torch.weather = weather;
+            Transform stand = Empty(t, "Torch Stand", new Vector3(1.2f, top, -14.2f));
+            Box(stand, "Stand Post", new Vector3(0f, 0.45f, 0f), new Vector3(0.18f, 0.9f, 0.18f), wood);
+            Transform holder = Empty(stand, "Holder", new Vector3(0f, 0.95f, 0f));
+            torch.stand = holder;
+            Box(torch.transform, "Stick", new Vector3(0f, 0.25f, 0f), new Vector3(0.06f, 0.55f, 0.06f), wood, 0f, false);
+            Box(torch.transform, "Head", new Vector3(0f, 0.55f, 0f), new Vector3(0.11f, 0.12f, 0.11f), roof, 0f, false);
+            torch.fire = MakeFire(torch.transform, "Torch Fire", new Vector3(0f, 0.6f, 0f), 0.55f);
+            torch.takeTrigger = Trigger(stand, "Take Torch", new Vector3(0f, 1f, 0f), 1.4f, "Take torch", torch.Take);
+            torch.alwaysLit.Add(campfire);
+
+            Vector2[] braziers = { new Vector2(-13f, -3f), new Vector2(13f, -1f), new Vector2(-6f, 13f), new Vector2(9f, 12f) };
+            for (int i = 0; i < braziers.Length; i++)
+            {
+                Transform b = Empty(t, "Brazier " + (i + 1), new Vector3(braziers[i].x, top, braziers[i].y));
+                var brazier = b.gameObject.AddComponent<Brazier>();
+                Cylinder(b, "Column", Vector3.zero, 0.28f, 0.9f, stone);
+                Cylinder(b, "Bowl", new Vector3(0f, 0.9f, 0f), 0.45f, 0.2f, metal);
+                Box(b, "Canopy Post", new Vector3(0f, 1.3f, -0.55f), new Vector3(0.12f, 2.6f, 0.12f), wood);
+                Box(b, "Canopy", new Vector3(0f, 2.55f, 0f), new Vector3(1.7f, 0.15f, 1.7f), roof).gameObject.AddComponent<RoofFade>();
+                brazier.fire = MakeFire(b, "Fire", new Vector3(0f, 1.1f, 0f), 0.7f);
+                torch.braziers.Add(brazier);
+            }
+
+            int seed = 20;
+            foreach (var r in new[] { new Vector2(-16f, 4f), new Vector2(16f, 10f), new Vector2(-3f, -6f), new Vector2(6f, 3f), new Vector2(-14f, 12f), new Vector2(14f, -9f) })
+                Rock(t, "Rock", new Vector3(r.x, top, r.y), new Vector3(1.6f, 1.3f, 1.5f), seed++);
+
+            island.artifact = MakeArtifact(t, "storm", "Storm", "Over-Eating 101", new Vector3(0f, top + 1f, 0f));
+            island.hideArtifact = true;
+        }
+
+        // ================================================================================================ cats
+
+        static void Cats(Transform root)
+        {
+            OceanIsland island = Island(root, "Cat Island (Love's First Week)", CatsAt, 28f);
+            Transform t = island.transform;
+            const float top = 1f;
+            Land(t, 20f, top, grass, 44);
+
+            // The pen: four metres square, a fence cats can't get over, open to the south with wings that
+            // funnel in.
+            Transform pen = Empty(t, "Pen", new Vector3(0f, top, 9f));
+            var catPen = pen.gameObject.AddComponent<CatPen>();
+            catPen.island = island;
+            const float w = 4f, h = 0.9f, opening = 2f;
+            Box(pen, "Fence Back", new Vector3(0f, h * 0.5f, w * 0.5f), new Vector3(w, h, 0.12f), fence);
+            Box(pen, "Fence Left", new Vector3(-w * 0.5f, h * 0.5f, 0f), new Vector3(0.12f, h, w), fence);
+            Box(pen, "Fence Right", new Vector3(w * 0.5f, h * 0.5f, 0f), new Vector3(0.12f, h, w), fence);
+            float side = (w - opening) * 0.5f;
+            Box(pen, "Fence Front", new Vector3(-(opening + side) * 0.5f, h * 0.5f, -w * 0.5f), new Vector3(side, h, 0.12f), fence);
+            Box(pen, "Fence Front", new Vector3((opening + side) * 0.5f, h * 0.5f, -w * 0.5f), new Vector3(side, h, 0.12f), fence);
+            Box(pen, "Wing", new Vector3(-opening * 0.5f - 1.1f, h * 0.5f, -w * 0.5f - 1.2f), new Vector3(0.12f, h, 2.6f), fence, -35f);
+            Box(pen, "Wing", new Vector3(opening * 0.5f + 1.1f, h * 0.5f, -w * 0.5f - 1.2f), new Vector3(0.12f, h, 2.6f), fence, 35f);
+            Box(pen, "Roof", new Vector3(0f, 1.9f, 0.6f), new Vector3(w + 0.4f, 0.15f, w * 0.7f), roof, 0f, false).gameObject.AddComponent<RoofFade>();
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 spot = new Vector3(-1.3f + i * 0.65f, 0.02f, 1.1f - (i % 2) * 0.7f);
+                catPen.spots.Add(spot);
+                Box(pen, "Cushion", spot + Vector3.up * 0.03f, new Vector3(0.5f, 0.06f, 0.5f), cushion, i * 9f, false);
+            }
+            catPen.insideCentre = new Vector3(0f, 0.6f, 0.2f);
+            catPen.insideSize = new Vector3(w - 0.3f, 1.6f, w - 0.8f);
+
+            Color[] coats = { new Color(0.95f, 0.6f, 0.28f), new Color(0.2f, 0.2f, 0.22f), new Color(0.92f, 0.9f, 0.86f), new Color(0.6f, 0.58f, 0.6f), new Color(0.75f, 0.55f, 0.38f) };
+            Color[] shades = { new Color(0.6f, 0.3f, 0.12f), new Color(0.08f, 0.08f, 0.1f), new Color(0.7f, 0.66f, 0.62f), new Color(0.35f, 0.33f, 0.36f), new Color(0.3f, 0.22f, 0.16f) };
+            Vector2[] starts = { new Vector2(-9f, -6f), new Vector2(8f, -8f), new Vector2(-12f, 5f), new Vector2(12f, 3f), new Vector2(2f, -12f) };
+            for (int i = 0; i < 5; i++)
+            {
+                var catGo = new GameObject("Cat " + (i + 1));
+                catGo.transform.SetParent(t, false);
+                catGo.transform.localPosition = new Vector3(starts[i].x, top, starts[i].y);
+                catGo.transform.localRotation = Quaternion.Euler(0f, i * 71f, 0f);
+                var cat = catGo.AddComponent<Cat>();
+                cat.material = catMat;
+                cat.colour = coats[i];
+                cat.shade = shades[i];
+                cat.pattern = Pattern(1 + i * 2);
+                cat.home = t;
+                cat.roam = 19f;
+                cat.scale = 1.4f;
+                catPen.cats.Add(cat);
+            }
+
+            // Things to get round: bushes and rocks.
+            int seed = 50;
+            foreach (var b in new[] { new Vector2(-5f, -2f), new Vector2(6f, 0f), new Vector2(-8f, 12f), new Vector2(9f, 13f), new Vector2(0f, -6f), new Vector2(-14f, -2f), new Vector2(14f, -5f) })
+                Box(t, "Bush", new Vector3(b.x, top + 0.6f, b.y), new Vector3(1.8f, 1.2f, 1.6f), grass, seed++ * 23f);
+            foreach (var r in new[] { new Vector2(-3f, 15f), new Vector2(4f, 16f), new Vector2(-11f, -11f), new Vector2(11f, -12f) })
+                Rock(t, "Rock", new Vector3(r.x, top, r.y), new Vector3(1.8f, 1.5f, 1.6f), seed++);
+
+            island.artifact = MakeArtifact(t, "cats", "Cats", "Love's First Week", new Vector3(0f, top + 2.9f, 9.6f));
+            island.hideArtifact = true;
+        }
+
+        // ================================================================================================ flying island
+
+        // The shaft's wall: its distance from the middle (m) at a height (local, from the island's top).
+        static readonly Vector2[] ShaftWall =
+        {
+            new Vector2(1.9f, 0f), new Vector2(1.9f, -1f), new Vector2(9f, -2f), new Vector2(10f, -6f),
+            new Vector2(9.6f, -14f), new Vector2(8.5f, -20f), new Vector2(7.6f, -23f),
+        };
+        const float ShaftFloor = -23f;
+
+        static float WallAt(float y)
+        {
+            for (int i = 1; i < ShaftWall.Length; i++)
+            {
+                if (y >= ShaftWall[i].y)
+                {
+                    float k = Mathf.InverseLerp(ShaftWall[i - 1].y, ShaftWall[i].y, y);
+                    return Mathf.Lerp(ShaftWall[i - 1].x, ShaftWall[i].x, k);
+                }
+            }
+            return ShaftWall[ShaftWall.Length - 1].x;
+        }
+
+        // A ledge along the shaft's wall, from angle `from` to `to` (degrees, round from +x toward +z), at a
+        // height, sticking out `depth` metres.
+        static Transform Ledge(Transform parent, string name, float from, float to, float y, float depth)
+        {
+            float wall = WallAt(y) + 0.25f;
+            float middle = (from + to) * 0.5f * Mathf.Deg2Rad;
+            float r = wall - depth * 0.5f;
+            float length = 2f * r * Mathf.Sin(Mathf.Abs(to - from) * 0.5f * Mathf.Deg2Rad) + 0.6f;
+            Vector3 at = new Vector3(Mathf.Cos(middle) * r, y - 0.2f, Mathf.Sin(middle) * r);
+            // Long side along the wall: its forward points out from the middle.
+            Transform ledge = Box(parent, name, at, new Vector3(length, 0.4f, depth), rock, 0f);
+            ledge.localRotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(middle), 0f, Mathf.Sin(middle)));
+            return ledge;
+        }
+
+        static Transform Checkpoint(Transform parent, string name, float angle, float y, float r)
+        {
+            float a = angle * Mathf.Deg2Rad;
+            Transform point = Empty(parent, name, new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r));
+            point.localRotation = Quaternion.LookRotation(new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a)));
+            return point;
+        }
+
+        static void Sky(Transform root)
+        {
+            OceanIsland island = Island(root, "Flying Island (Herbie)", SkyAt, 26f, SkyHeight);
+            Transform t = island.transform;
+
+            // The outside: a flat top with the hole in its middle (grass), under it a rocky cone down to a hole
+            // at its tip. Two pieces with the same wobble, so they meet at the rim.
+            LatheLand Shell(string partName, Material material, Vector2[] profile)
+            {
+                var go = new GameObject(partName, typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(t, false);
+                go.GetComponent<MeshRenderer>().sharedMaterial = material;
+                var piece = go.AddComponent<LatheLand>();
+                piece.profile = profile;
+                piece.wobble = 0.6f;
+                piece.seed = 5;
+                piece.sides = 64;
+                piece.Build();
+                return piece;
+            }
+            Shell("Top", sky, new[] { new Vector2(1.9f, 0f), new Vector2(8f, 0f), new Vector2(15f, 0f), new Vector2(15.6f, -1.2f) });
+            Shell("Underside", rock, new[]
+            {
+                new Vector2(15.6f, -1.2f), new Vector2(14f, -5f), new Vector2(11.8f, -14f), new Vector2(9.4f, -20f), new Vector2(6f, -25f), new Vector2(1.6f, -28f),
+            });
+
+            // The inside: on the Cave layer, seen with the cave view (CaveZone), lit by its own lamps.
+            Transform inside = Empty(t, "Inside", Vector3.zero);
+            inside.gameObject.layer = CaveLayer;
+            // Its ceiling round the hole on the CaveCeiling layer, which the cave view leaves out (as the desert
+            // caves' ceilings), so the camera above sees down into the shaft.
+            var ceilingGo = new GameObject("Shaft Ceiling", typeof(MeshFilter), typeof(MeshRenderer));
+            ceilingGo.layer = CeilingLayer;
+            ceilingGo.transform.SetParent(inside, false);
+            ceilingGo.GetComponent<MeshRenderer>().sharedMaterial = rock;
+            var ceiling = ceilingGo.AddComponent<LatheLand>();
+            ceiling.profile = new[] { ShaftWall[0], ShaftWall[1], ShaftWall[2] };
+            ceiling.inward = true;
+            ceiling.wobble = 0f;
+            ceiling.sides = 64;
+            ceiling.Build();
+            var wallGo = new GameObject("Shaft", typeof(MeshFilter), typeof(MeshRenderer));
+            wallGo.layer = CaveLayer;
+            wallGo.transform.SetParent(inside, false);
+            wallGo.GetComponent<MeshRenderer>().sharedMaterial = rock;
+            var wall = wallGo.AddComponent<LatheLand>();
+            var below = new Vector2[ShaftWall.Length - 2];
+            System.Array.Copy(ShaftWall, 2, below, 0, below.Length);
+            wall.profile = below;
+            wall.inward = true;
+            wall.wobble = 0f;
+            wall.sides = 64;
+            wall.Build();
+            var floorGo = new GameObject("Floor", typeof(MeshFilter), typeof(MeshRenderer));
+            floorGo.layer = CaveLayer;
+            floorGo.transform.SetParent(inside, false);
+            floorGo.GetComponent<MeshRenderer>().sharedMaterial = sand;
+            var floor = floorGo.AddComponent<LatheLand>();
+            floor.profile = new[] { new Vector2(1.5f, ShaftFloor), new Vector2(7.8f, ShaftFloor) };
+            floor.wobble = 0f;
+            floor.sides = 64;
+            floor.Build();
+            var tubeGo = new GameObject("Way Out", typeof(MeshFilter), typeof(MeshRenderer));
+            tubeGo.layer = CaveLayer;
+            tubeGo.transform.SetParent(inside, false);
+            tubeGo.GetComponent<MeshRenderer>().sharedMaterial = rock;
+            var tube = tubeGo.AddComponent<LatheLand>();
+            tube.profile = new[] { new Vector2(1.5f, ShaftFloor), new Vector2(1.5f, -28.2f) };
+            tube.inward = true;
+            tube.wobble = 0f;
+            tube.sides = 32;
+            tube.Build();
+
+            // Under the hole: a round landing on a beam from the wall.
+            Cylinder(inside, "Landing", new Vector3(0f, -3.4f, 0f), 2.6f, 0.4f, stone);
+            Box(inside, "Landing Beam", new Vector3(5.8f, -3.2f, 0f), new Vector3(6.6f, 0.4f, 1.4f), stone);
+            Ledge(inside, "Ledge A", 0f, 50f, -3f, 2f);
+            Ledge(inside, "Ledge B", 44f, 110f, -6f, 1.8f);
+            Ledge(inside, "Ledge C", 105f, 165f, -9f, 1.8f);
+            Ledge(inside, "Dead End (from A's start)", -60f, -6f, -6.5f, 1.8f);
+            // The turning arm: step onto it off C's end when it comes past, off it onto E.
+            Transform arm = Empty(inside, "Arm", new Vector3(0f, -12f, 0f));
+            arm.gameObject.AddComponent<Spinner>().rate = 18f;
+            Cylinder(arm, "Hub", new Vector3(0f, -0.5f, 0f), 1f, 0.7f, metal);
+            Box(arm, "Arm Beam", new Vector3(5.25f, -0.15f, 0f), new Vector3(8.5f, 0.3f, 1.4f), wood);
+            Ledge(inside, "Ledge E", 250f, 300f, -14.5f, 1.8f);
+            Ledge(inside, "Dead End (from E's start)", 200f, 250f, -17f, 1.6f);
+            Ledge(inside, "Ledge F", 295f, 350f, -17.5f, 1.8f);
+            Ledge(inside, "Ledge G", 345f, 400f, -20.5f, 1.8f);
+
+            var guard = inside.gameObject.AddComponent<FallGuard>();
+            guard.zoneCentre = new Vector3(0f, -12f, 0f);
+            guard.zoneSize = new Vector3(22f, 24f, 22f);
+            guard.floor = ShaftFloor;
+            guard.checkpoints.Add(Checkpoint(inside, "Checkpoint Landing", 0f, -3.2f, 0f));
+            guard.checkpoints.Add(Checkpoint(inside, "Checkpoint C", 135f, -9f, WallAt(-9f) - 0.9f));
+            guard.checkpoints.Add(Checkpoint(inside, "Checkpoint E", 275f, -14.5f, WallAt(-14.5f) - 0.9f));
+            guard.checkpoints.Add(Checkpoint(inside, "Checkpoint F", 322f, -17.5f, WallAt(-17.5f) - 0.9f));
+
+            // The cave view inside, and its lamps.
+            var zoneGo = Empty(t, "Cave Zone", new Vector3(0f, -12.5f, 0f));
+            var box = zoneGo.gameObject.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(18f, 23f, 18f);
+            var zone = zoneGo.gameObject.AddComponent<CaveZone>();
+            Transform lamps = Empty(inside, "Lamps", Vector3.zero);
+            lamps.gameObject.layer = CaveLayer;
+            zone.onlyInside = lamps.gameObject;
+            foreach (var (angle, y) in new[] { (30f, -4f), (140f, -8f), (270f, -13f), (0f, -19f), (180f, -21f) })
+            {
+                float a = angle * Mathf.Deg2Rad;
+                float r = WallAt(y) - 0.6f;
+                var lampGo = Empty(lamps, "Lamp", new Vector3(Mathf.Cos(a) * r, y + 1.5f, Mathf.Sin(a) * r));
+                lampGo.gameObject.layer = CaveLayer;
+                var light = lampGo.gameObject.AddComponent<Light>();
+                light.type = LightType.Point;
+                light.color = new Color(1f, 0.85f, 0.65f);
+                light.range = 14f;
+                light.intensity = 7f;
+                MakeFire(lampGo, "Flame", Vector3.zero, 0.3f, false).gameObject.layer = CaveLayer;
+            }
+
+            // Daylight down through the hole, so the ledges below can be seen from above.
+            var shaftLight = Empty(lamps, "Light Through The Hole", new Vector3(0f, 1f, 0f));
+            shaftLight.gameObject.layer = CaveLayer;
+            shaftLight.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var down = shaftLight.gameObject.AddComponent<Light>();
+            down.type = LightType.Spot;
+            down.spotAngle = 70f;
+            down.innerSpotAngle = 30f;
+            down.range = 34f;
+            down.intensity = 40f;
+            down.color = new Color(0.85f, 0.92f, 1f);
+            down.shadows = LightShadows.Soft;
+
+            // The artifact waits on the floor, away from the way out.
+            island.artifact = MakeArtifact(t, "flying", "Flying", "Herbie", new Vector3(Mathf.Cos(2.1f) * 4.6f, ShaftFloor + 1f, Mathf.Sin(2.1f) * 4.6f));
+            island.artifact.gameObject.layer = CaveLayer;
+            foreach (Transform part in island.artifact.GetComponentsInChildren<Transform>(true))
+                part.gameObject.layer = CaveLayer;
+            island.hideArtifact = false;
+
+            // The islet and the lift, outside the island's south edge.
+            Transform islet = Empty(t, "Lift Islet", new Vector3(0f, -SkyHeight, -18.5f));
+            Land(islet, 3.5f, 1f, sand, 66, 0.4f);
+            var lift = Empty(islet, "Lift", Vector3.zero).gameObject.AddComponent<SkyLift>();
+            Box(lift.transform, "Mast", new Vector3(0f, (SkyHeight + 3f) * 0.5f, -1.6f), new Vector3(0.4f, SkyHeight + 3f, 0.4f), metal);
+            Box(lift.transform, "Mast Top", new Vector3(0f, SkyHeight + 3f, -0.8f), new Vector3(0.4f, 0.4f, 2f), metal);
+            Transform platformT = Empty(lift.transform, "Platform", new Vector3(0f, 1f, 0f));
+            Box(platformT, "Floor", new Vector3(0f, -0.1f, 0f), new Vector3(2.4f, 0.2f, 2.4f), wood);
+            Box(platformT, "Rail", new Vector3(0f, 0.5f, -1.15f), new Vector3(2.4f, 0.08f, 0.08f), metal, 0f, false);
+            Box(platformT, "Rope", new Vector3(0f, 2f, 0f), new Vector3(0.05f, 4f, 0.05f), metal, 0f, false);
+            lift.platform = platformT;
+            lift.bottom = 1f;
+            lift.top = SkyHeight + 0.2f;
+            lift.trigger = Trigger(platformT, "Ride", new Vector3(0f, 1f, 0f), 1.5f, "Ride up", lift.Ride);
+            // From the top of the lift onto the island.
+            Box(t, "Lift Bridge", new Vector3(0f, -0.1f, -16f), new Vector3(2f, 0.2f, 2.6f), wood);
+        }
+    }
+}
