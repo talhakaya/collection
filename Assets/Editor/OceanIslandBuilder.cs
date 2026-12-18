@@ -42,7 +42,7 @@ namespace Collection.Story.EditorTools
         static Material sand, grass, rock, stone, wood, metal, red, blue, plate, mirror, mirrorBack, tvBody, tvOff,
             tvOn, beam, fence, cushion, catMat, roof, lamp, sky;
         static Texture2D[] flames;
-        static Material flameMaterial;
+        static Material flameMaterial, lampFlame;
         static StoryDirector director;
 
         [MenuItem("Collection/Story/Build Ocean Islands")]
@@ -143,6 +143,14 @@ namespace Collection.Story.EditorTools
             for (int i = 0; i < 5; i++)
                 flames[i] = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Story/Fire/Flame {i + 1}.png");
             flameMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Story/Fire/Flame.mat");
+            // The shaft's lamps: the same flames, tinted orange.
+            lampFlame = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Lamp Flame.mat");
+            if (lampFlame == null)
+            {
+                lampFlame = new Material(flameMaterial);
+                lampFlame.SetColor("_BaseColor", new Color(1f, 0.55f, 0.18f));
+                AssetDatabase.CreateAsset(lampFlame, Folder + "/Lamp Flame.mat");
+            }
             AssetDatabase.SaveAssets();
         }
 
@@ -269,14 +277,14 @@ namespace Collection.Story.EditorTools
             return artifact;
         }
 
-        static Fire MakeFire(Transform parent, string name, Vector3 at, float size, bool withLight = true)
+        static Fire MakeFire(Transform parent, string name, Vector3 at, float size, bool withLight = true, Material material = null)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = at;
             var fire = go.AddComponent<Fire>();
             fire.drawings = flames;
-            fire.material = flameMaterial;
+            fire.material = material != null ? material : flameMaterial;
             fire.count = Mathf.RoundToInt(Mathf.Lerp(5f, 9f, size));
             fire.radius = 0.22f * size;
             fire.size = new Vector2(0.45f, 0.85f) * size;
@@ -721,7 +729,8 @@ namespace Collection.Story.EditorTools
 
             // Under the hole: a round landing on a beam from the wall.
             Cylinder(inside, "Landing", new Vector3(0f, -3.4f, 0f), 2.6f, 0.4f, stone);
-            Box(inside, "Landing Beam", new Vector3(5.8f, -3.2f, 0f), new Vector3(6.6f, 0.4f, 1.4f), stone);
+            // Its top a centimetre under the landing's and the ledge's, which it runs into (level, they flickered).
+            Box(inside, "Landing Beam", new Vector3(5.8f, -3.21f, 0f), new Vector3(6.6f, 0.4f, 1.4f), stone);
             Ledge(inside, "Ledge A", 0f, 50f, -3f, 2f);
             Ledge(inside, "Ledge B", 44f, 110f, -6f, 1.8f);
             Ledge(inside, "Ledge C", 105f, 165f, -9f, 1.8f);
@@ -762,10 +771,10 @@ namespace Collection.Story.EditorTools
                 lampGo.gameObject.layer = CaveLayer;
                 var light = lampGo.gameObject.AddComponent<Light>();
                 light.type = LightType.Point;
-                light.color = new Color(1f, 0.85f, 0.65f);
+                light.color = new Color(1f, 0.55f, 0.2f);
                 light.range = 14f;
-                light.intensity = 7f;
-                MakeFire(lampGo, "Flame", Vector3.zero, 0.3f, false).gameObject.layer = CaveLayer;
+                light.intensity = 9f;
+                MakeFire(lampGo, "Flame", Vector3.zero, 1.6f, false, lampFlame).gameObject.layer = CaveLayer;
             }
 
             // Daylight down through the hole, so the ledges below can be seen from above.
