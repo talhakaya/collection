@@ -799,10 +799,10 @@ namespace Collection.Story.EditorTools
             Box(platformT, "Rope", new Vector3(0f, 2f, 0f), new Vector3(0.05f, 4f, 0.05f), metal, 0f, false);
             lift.platform = platformT;
             lift.bottom = 1f;
-            lift.top = SkyHeight + 0.2f;
+            lift.top = SkyHeight;
             lift.trigger = Trigger(platformT, "Ride", new Vector3(0f, 1f, 0f), 1.5f, "Ride up", lift.Ride);
             // From the top of the lift onto the island.
-            Box(t, "Lift Bridge", new Vector3(0f, -0.1f, -16f), new Vector3(2f, 0.2f, 2.6f), wood);
+            Box(t, "Lift Bridge", new Vector3(0f, -0.1f, -16f), new Vector3(3f, 0.2f, 2.6f), wood);
         }
     }
 }

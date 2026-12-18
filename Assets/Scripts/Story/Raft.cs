@@ -32,11 +32,11 @@ namespace Collection.Story
         public Transform oar;
 
         [Header("Going (m/s, degrees/s)")]
-        public float topSpeed = 3.2f;
+        public float topSpeed = 6.5f;
         public float fastTimes = 1.5f;
-        public float speedUp = 0.9f;
-        public float slowDown = 0.5f;
-        public float turnRate = 40f;
+        public float speedUp = 2f;
+        public float slowDown = 1f;
+        public float turnRate = 55f;
         [Tooltip("Turning at a standstill, as a share of `turnRate`.")]
         public float turnStill = 0.45f;
         [Tooltip("How far under the water the sea bed must be for it to go on (m).")]

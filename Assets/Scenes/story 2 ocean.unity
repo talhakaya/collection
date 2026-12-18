@@ -9002,7 +9002,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0.1, z: -16}
-  m_LocalScale: {x: 2, y: 0.2, z: 2.6}
+  m_LocalScale: {x: 3, y: 0.2, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 314249223}
@@ -16601,11 +16601,11 @@ MonoBehaviour:
   helm: {fileID: 1156075945}
   steerTrigger: {fileID: 1127635617}
   oar: {fileID: 55964908}
-  topSpeed: 3.2
+  topSpeed: 6.5
   fastTimes: 1.5
-  speedUp: 0.9
-  slowDown: 0.5
-  turnRate: 40
+  speedUp: 2
+  slowDown: 1
+  turnRate: 55
   turnStill: 0.45
   draft: 0.5
   climbReach: 0.55
@@ -28480,7 +28480,7 @@ MonoBehaviour:
   platform: {fileID: 2045802201}
   trigger: {fileID: 1369079885}
   bottom: 1
-  top: 36.2
+  top: 36
   rideTime: 7
   rideSound: {fileID: 0}
 --- !u!1 &1252501085

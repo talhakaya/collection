@@ -58,6 +58,12 @@ namespace Collection.Story
                 yield break;
             riding = true;
             control.Take(this);
+            // Standing still on it, whatever it was doing (the walk would otherwise go on playing: nothing
+            // updates the animator while the character is taken).
+            Animator animator = player.GetComponentInChildren<Animator>();
+            if (animator != null)
+                foreach (string still in new[] { "VelX", "VelZ", "Speed", "Turn" })
+                    animator.SetFloat(still, 0f);
             if (trigger != null)
                 trigger.gameObject.SetActive(false);
             if (rideSound != null)
