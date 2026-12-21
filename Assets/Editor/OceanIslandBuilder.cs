@@ -798,7 +798,15 @@ namespace Collection.Story.EditorTools
             var shaftLens = shaftCm.Lens;
             shaftLens.FieldOfView = 40f;
             shaftCm.Lens = shaftLens;
-            shaftCamera.gameObject.AddComponent<ShaftCamera>().axis = t;
+            var shaftLook = shaftCamera.gameObject.AddComponent<ShaftCamera>();
+            shaftLook.axis = t;
+            // What can come between it and the character, below: the landing, its beam, ledges, the arm.
+            var seeThrough = new List<Renderer>();
+            foreach (Renderer part in inside.GetComponentsInChildren<Renderer>(true))
+                if (part.name == "Landing" || part.name == "Landing Beam" || part.name.StartsWith("Ledge")
+                    || part.name.StartsWith("Dead End") || part.name == "Hub" || part.name == "Arm Beam")
+                    seeThrough.Add(part);
+            shaftLook.seeThrough = seeThrough.ToArray();
 
             // Daylight down through the hole, so the ledges below can be seen from above.
             var shaftLight = Empty(lamps, "Light Through The Hole", new Vector3(0f, 1f, 0f));

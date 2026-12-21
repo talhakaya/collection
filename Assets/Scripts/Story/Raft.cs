@@ -11,8 +11,10 @@ namespace Collection.Story
     //   At the oar (`steerTrigger`, prompt "Steer"; its onActivate -> Steer) the character is taken over and
     //   stands at `helm`, and the stick steers as it does the bicycle: the way pushed, as the camera sees it. The
     //   raft is slow to get going, comes round lazily (more lazily still at a standstill), and drifts on when the
-    //   stick is let go. Sprint: `fastTimes` as fast. Roll (Space, pad B) lets go of the oar. It stops at a
-    //   shore: where the sea bed ahead is less than `draft` under the water.
+    //   stick is let go. Sprint: `fastTimes` as fast. Roll (Space, pad B) lets go of the oar. It runs up onto
+    //   a shore: it stops when the sea bed `beached` of its length back from its front is less than `draft`
+    //   under the water (so its front lies on the land, to step off onto, dry), or when the land ahead rises
+    //   over the deck.
     //
     //   Not steered, it stands still, so that the deck can be walked on as any floor is (its collider is still;
     //   only what is seen of the raft bobs, `look`).
@@ -39,8 +41,10 @@ namespace Collection.Story
         public float turnRate = 55f;
         [Tooltip("Turning at a standstill, as a share of `turnRate`.")]
         public float turnStill = 0.45f;
-        [Tooltip("How far under the water the sea bed must be for it to go on (m).")]
-        public float draft = 0.5f;
+        [Tooltip("How far under the water the sea bed must be for it to go on (m), `beached` of its length back from its front.")]
+        public float draft = 0.05f;
+        [Tooltip("How much of its length it runs up onto a shore (0 to 1).")]
+        [Range(0f, 0.6f)] public float beached = 0.3f;
 
         [Header("Getting on")]
         [Tooltip("This close to the deck's edge (m), swimming: climbed on.")]
@@ -176,16 +180,20 @@ namespace Collection.Story
             steererControl.MoveTo(helm.position + Vector3.up * steererControl.Standing, transform.rotation);
         }
 
-        // Whether the raft, moved by `step`, would have a shore under its front.
+        // Whether the raft, moved by `step`, would be aground: `beached` of the way back from its front come to
+        // the water's edge, or its front edge against land well over the deck (a bank, not a beach).
         bool Aground(Vector3 step)
         {
             Vector3 half = deck.size * 0.5f;
+            float deckTop = deck.transform.TransformPoint(deck.center + Vector3.up * half.y).y;
             Vector3 front = deck.center + new Vector3(0f, 0f, half.z + 0.3f);
+            Vector3 keel = deck.center + new Vector3(0f, 0f, half.z - deck.size.z * beached);
             foreach (float side in new[] { -half.x, 0f, half.x })
             {
-                Vector3 at = transform.TransformPoint(front + new Vector3(side, 0f, 0f)) + step;
-                float bed = SeaBed(at);
-                if (bed > Swimming.Level - draft)
+                Vector3 across = new Vector3(side, 0f, 0f);
+                if (SeaBed(transform.TransformPoint(keel + across) + step) > Swimming.Level - draft)
+                    return true;
+                if (SeaBed(transform.TransformPoint(front + across) + step) > deckTop + 0.4f)
                     return true;
             }
             return false;

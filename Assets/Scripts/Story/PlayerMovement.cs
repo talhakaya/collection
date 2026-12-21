@@ -112,7 +112,12 @@ namespace Collection.Story
             if (cam == null)
                 return new Vector3(input.x, 0f, input.y);
 
-            Vector3 forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
+            Vector3 forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+            // A camera looking straight down (or nearly) has no forward along the ground: the top of the screen
+            // is forward then.
+            if (forward.sqrMagnitude < 0.04f)
+                forward = Vector3.ProjectOnPlane(cam.transform.up, Vector3.up);
+            forward.Normalize();
             Vector3 right = Vector3.ProjectOnPlane(cam.transform.right, Vector3.up).normalized;
             return forward * input.y + right * input.x;
         }

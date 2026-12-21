@@ -5,9 +5,9 @@ using UnityEngine;
 namespace Collection.Story
 {
     // Inside the flying island (Herbie's), on the way down its shaft: there is no jumping, only stepping off
-    // ledges. A drop of up to about `safeDrop` metres is fine; falling further than `failDrop` below where the
-    // character left the ground is too far: the screen goes black and it is back at the last checkpoint it
-    // stood at.
+    // ledges. Falling further than `failDrop` below where the character left the ground is too far: it goes
+    // limp (Ragdoll), hits whatever is below, lies there `lieFor` seconds, then the screen goes black and it is
+    // back at the last checkpoint it stood at.
     //
     // Only inside the box `zone` (this object's space), and not below `floor` (local height): the way out at the
     // bottom drops into the sea, which is fine.
@@ -22,6 +22,8 @@ namespace Collection.Story
         [Tooltip("This near a checkpoint (m, across), standing: it is the one to come back to.")]
         public float checkpointReach = 2.5f;
         public AudioClip failSound;
+        [Tooltip("How long the fallen body lies where it landed before the screen goes black (s).")]
+        public float lieFor = 1f;
 
         Transform current;
         float leftGroundAt;
@@ -76,9 +78,35 @@ namespace Collection.Story
         IEnumerator SendBack(PlayerMovement player, PlayerControl control)
         {
             resetting = true;
-            control.Take(this);
             if (failSound != null)
                 AudioSource.PlayClipAtPoint(failSound, player.transform.position);
+
+            // Limp the rest of the way down, then lying there a moment.
+            Ragdoll body = player.GetComponent<Ragdoll>();
+            if (body != null)
+            {
+                body.held = true;
+                body.Fall();
+                // Landed: no longer coming down. (The ragdoll's own landing looks at the terrain, far below
+                // this island, and never comes.)
+                float lastY = player.transform.position.y;
+                float still = 0f;
+                for (float t = 0f; t < 4f; t += Time.deltaTime)
+                {
+                    yield return null;
+                    float y = player.transform.position.y;
+                    still = lastY - y < 0.5f * Time.deltaTime ? still + Time.deltaTime : 0f;
+                    lastY = y;
+                    if (t > 0.3f && still > 0.12f)
+                        break;
+                }
+                PlayerVoice voice = PlayerVoice.Of(body);
+                if (voice != null)
+                    voice.HitBig();
+                yield return new WaitForSeconds(lieFor);
+            }
+            control.Take(this);
+
             CanvasGroup black = Main.inst.camera.screenFade;
             for (float t = 0f; t < 0.35f; t += Time.deltaTime)
             {
@@ -86,10 +114,16 @@ namespace Collection.Story
                 yield return null;
             }
             if (black != null) black.alpha = 1f;
+            if (body != null)
+            {
+                body.held = false;
+                body.StandUpNow();
+            }
             control.MoveTo(current.position + Vector3.up * control.Standing, current.rotation);
             player.Velocity = Vector3.zero;
             leftGroundAt = current.position.y;
-            yield return new WaitForSeconds(0.4f);
+            // Long enough, in the dark, for the body to have righted itself (Ragdoll.getUpTime).
+            yield return new WaitForSeconds(0.8f);
             control.Release(this);
             for (float t = 0f; t < 0.5f; t += Time.deltaTime)
             {

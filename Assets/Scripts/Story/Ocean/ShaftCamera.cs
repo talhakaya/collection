@@ -8,7 +8,8 @@ namespace Collection.Story
     // the arm turning under them. This one hangs well above the character, a little in from them toward the
     // shaft's middle, and looks steeply down past them: the ledges below and the floor are in view.
     //
-    // Switched on with the shaft's lamps (CaveZone.onlyInside) and over the cave camera while on.
+    // Switched on with the shaft's lamps (CaveZone.onlyInside); takes over from the cave camera only once the
+    // character is down off the landing and the first ledge (the way in is seen as any cave is).
     [RequireComponent(typeof(CinemachineCamera))]
     public class ShaftCamera : MonoBehaviour
     {
@@ -22,13 +23,57 @@ namespace Collection.Story
         public float lookBelow = 5f;
         public float lookInward = 1.5f;
         public float smoothing = 4f;
+        [Tooltip("Takes over below this height (local to the axis): under the first ledge's.")]
+        public float below = -4.5f;
+        [Tooltip("What may stand between it and the character (the landing, ledges higher up, the arm): not drawn while it does, its shadow still is.")]
+        public Renderer[] seeThrough;
 
         bool placed;
+        CinemachineCamera view;
+        readonly System.Collections.Generic.HashSet<Renderer> inTheWay = new System.Collections.Generic.HashSet<Renderer>();
+        readonly RaycastHit[] hits = new RaycastHit[16];
 
         void OnEnable()
         {
             placed = false;
-            GetComponent<CinemachineCamera>().Priority = 20;
+            view = GetComponent<CinemachineCamera>();
+            view.Priority = -1;
+        }
+
+        void OnDisable()
+        {
+            Show(null);
+        }
+
+        // Draws again all but those in `now` (null: all), and stops drawing those.
+        void Show(System.Collections.Generic.HashSet<Renderer> now)
+        {
+            if (seeThrough == null)
+                return;
+            foreach (Renderer part in seeThrough)
+            {
+                if (part == null)
+                    continue;
+                bool hide = now != null && now.Contains(part);
+                part.shadowCastingMode = hide ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+        }
+
+        // Those of `seeThrough` across the sight line from the camera to the character.
+        void FindInTheWay(Vector3 from, Vector3 at)
+        {
+            inTheWay.Clear();
+            if (seeThrough == null)
+                return;
+            Vector3 to = at + Vector3.up * 0.9f;
+            Vector3 line = to - from;
+            int count = Physics.SphereCastNonAlloc(from, 0.5f, line.normalized, hits, line.magnitude, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Renderer shown = hits[i].collider.GetComponent<Renderer>();
+                if (shown != null && System.Array.IndexOf(seeThrough, shown) >= 0)
+                    inTheWay.Add(shown);
+            }
         }
 
         void LateUpdate()
@@ -37,6 +82,17 @@ namespace Collection.Story
             if (player == null || axis == null)
                 return;
             Vector3 at = player.transform.position;
+            bool down = axis.InverseTransformPoint(at).y < below;
+            view.Priority = down ? 20 : -1;
+            if (!down)
+            {
+                placed = false;
+                inTheWay.Clear();
+                Show(null);
+                return;
+            }
+            FindInTheWay(Camera.main != null ? Camera.main.transform.position : transform.position, at);
+            Show(inTheWay);
             Vector3 out_ = at - axis.position;
             out_.y = 0f;
             float fromMiddle = out_.magnitude;
