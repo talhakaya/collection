@@ -48,6 +48,20 @@ namespace Collection.Story
                 StartCoroutine(Go());
         }
 
+        const float WalkSpeed = 1.9f;
+
+        // The walk (forward at `speed`, m/s) or, at 0, standing; eased as PlayerMovement eases it.
+        static void Animate(Animator animator, float speed)
+        {
+            if (animator == null)
+                return;
+            float dt = Time.deltaTime;
+            animator.SetFloat("VelX", 0f, 0.1f, dt);
+            animator.SetFloat("VelZ", speed, 0.1f, dt);
+            animator.SetFloat("Speed", speed, 0.1f, dt);
+            animator.SetFloat("Turn", 0f, 0.15f, dt);
+        }
+
         IEnumerator Go()
         {
             PlayerMovement player = PlayerMovement.Current;
@@ -58,29 +72,38 @@ namespace Collection.Story
                 yield break;
             riding = true;
             control.Take(this);
-            // Standing still on it, whatever it was doing (the walk would otherwise go on playing: nothing
-            // updates the animator while the character is taken).
-            Animator animator = player.GetComponentInChildren<Animator>();
-            if (animator != null)
-                foreach (string still in new[] { "VelX", "VelZ", "Speed", "Turn" })
-                    animator.SetFloat(still, 0f);
             if (trigger != null)
                 trigger.gameObject.SetActive(false);
+            Animator animator = player.GetComponentInChildren<Animator>();
+
+            // First it walks to the middle of the platform (walking, as it would itself), then stands still for
+            // the ride: nothing updates the animator while the character is taken, so it is done here.
+            Vector3 onIt = player.transform.position - platform.position;
+            Vector3 middle = new Vector3(0f, onIt.y, 0f);
+            Vector3 across = middle - onIt;
+            float walk = across.magnitude / WalkSpeed;
+            if (walk > 0.1f)
+            {
+                Quaternion facing = Quaternion.LookRotation(across);
+                for (float t = 0f; t < walk; t += Time.deltaTime)
+                {
+                    Quaternion turned = Quaternion.Slerp(player.transform.rotation, facing, Time.deltaTime * 10f);
+                    control.MoveTo(platform.position + Vector3.Lerp(onIt, middle, t / walk), turned);
+                    Animate(animator, WalkSpeed);
+                    yield return null;
+                }
+            }
+            control.MoveTo(platform.position + middle);
+
             if (rideSound != null)
                 AudioSource.PlayClipAtPoint(rideSound, platform.position, 0.7f);
-
-            // The character to the middle of the platform first.
-            Vector3 onIt = player.transform.position - platform.position;
-            onIt.y = player.transform.position.y - platform.position.y;
-            Vector3 middle = new Vector3(0f, onIt.y, 0f);
             float from = atTop ? top : bottom;
             float to = atTop ? bottom : top;
             for (float t = 0f; t < rideTime; t += Time.deltaTime)
             {
-                float k = Mathf.SmoothStep(0f, 1f, t / rideTime);
-                SetHeight(Mathf.Lerp(from, to, k));
-                Vector3 place = platform.position + Vector3.Lerp(new Vector3(onIt.x, onIt.y, onIt.z), middle, Mathf.Clamp01(t / 0.6f));
-                control.MoveTo(place);
+                SetHeight(Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / rideTime)));
+                control.MoveTo(platform.position + middle);
+                Animate(animator, 0f);
                 yield return null;
             }
             SetHeight(to);
