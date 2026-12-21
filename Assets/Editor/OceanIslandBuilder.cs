@@ -675,9 +675,11 @@ namespace Collection.Story.EditorTools
                 return piece;
             }
             Shell("Top", sky, new[] { new Vector2(1.9f, 0f), new Vector2(8f, 0f), new Vector2(15f, 0f), new Vector2(15.6f, -1.2f) });
+            // Kept a metre or more outside the shaft's wall all the way down: where it came inside it, by the floor,
+            // it was solid there and not drawn (the cave view leaves out this layer).
             Shell("Underside", rock, new[]
             {
-                new Vector2(15.6f, -1.2f), new Vector2(14f, -5f), new Vector2(11.8f, -14f), new Vector2(9.4f, -20f), new Vector2(6f, -25f), new Vector2(1.6f, -28f),
+                new Vector2(15.6f, -1.2f), new Vector2(14f, -5f), new Vector2(11.8f, -14f), new Vector2(10.4f, -20f), new Vector2(9.2f, -23.5f), new Vector2(6f, -26.5f), new Vector2(1.6f, -28f),
             });
 
             // The inside: on the Cave layer, seen with the cave view (CaveZone), lit by its own lamps.
