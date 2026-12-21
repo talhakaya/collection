@@ -758,7 +758,7 @@ namespace Collection.Story.EditorTools
             var zoneGo = Empty(t, "Cave Zone", new Vector3(0f, -12.5f, 0f));
             var box = zoneGo.gameObject.AddComponent<BoxCollider>();
             box.isTrigger = true;
-            box.size = new Vector3(18f, 23f, 18f);
+            box.size = new Vector3(21f, 23f, 21f); // wider than the shaft (up to 20 m across), so the ledges by its wall count as inside
             var zone = zoneGo.gameObject.AddComponent<CaveZone>();
             Transform lamps = Empty(inside, "Lamps", Vector3.zero);
             lamps.gameObject.layer = CaveLayer;
