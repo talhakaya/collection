@@ -78,6 +78,7 @@ namespace Collection.Story
             // A level's scene opened and played in the editor while the slot is at another level: where the slot
             // has the character (and the bicycle) is a place in that other level, so it is neither used nor kept.
             ourScene = gameObject.scene.path == GameContext.StoryLevelScenes[level];
+            StoryLevels.PlayingInEditor(gameObject.scene.path, ourScene);
             // Whatever game was being played from the story is over: this is the story.
             StoryGames.Arrive();
             StorySave story = SaveManager.Slot.story;
@@ -86,6 +87,8 @@ namespace Collection.Story
             // stands in the scene. While it is still to be had, the character stays there.
             if ((desert == null || desert.SetUp(story)) && ourScene)
                 PlacePlayer(story);
+            else if (!ourScene && StoryLevels.EditorPlaceKept)
+                control.MoveTo(StoryLevels.EditorPlace, Quaternion.Euler(0f, StoryLevels.EditorFacing, 0f));
 
             if (bicycle == null)
                 bicycle = FindFirstObjectByType<Bicycle>();
@@ -246,8 +249,13 @@ namespace Collection.Story
                 return;
             // Not once the slot has gone on to the next level (StoryLevels.Advance): this scene is still there
             // for a moment, and its place is not one in that level.
-            if (StoryLevels.Current != level || !ourScene)
+            if (StoryLevels.Current != level)
                 return;
+            if (!ourScene)
+            {
+                StoryLevels.KeepEditorPlace(lastPlace, lastFacing);
+                return;
+            }
 
             StorySave story = SaveManager.Slot.story;
             story.placeSaved = true;

@@ -37,6 +37,9 @@ namespace Collection.Story
             bool slotsLevel = gameObject.scene.path == Collection.Controls.GameContext.StoryLevelScenes[StoryLevels.Current];
             if (!everyTime && slotsLevel && StoryMemory.Is(Memory, "yes"))
                 yield break;
+            // Played from the editor and come back from a game: back where it was (StoryDirector), not arriving.
+            if (!slotsLevel && StoryLevels.EditorPlaceKept)
+                yield break;
             PlayerMovement player = PlayerMovement.Current;
             if (player == null)
                 yield break;

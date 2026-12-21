@@ -173,6 +173,7 @@ namespace Collection.MainMenu
 			// The loading screen goes up before the menus come down, so the list of games
 			// behind them is never what is looked at while the story loads.
 			inList = false;
+			Collection.Story.StoryLevels.ForgetEditorLevel();
 			Collection.Story.StoryLevels.Load();
 			Menus.CloseAll();
 		}

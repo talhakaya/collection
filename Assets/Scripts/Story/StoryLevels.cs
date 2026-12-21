@@ -1,6 +1,7 @@
 using Collection.Controls;
 using Collection.Saving;
 using Collection.UI;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Collection.Story
@@ -48,7 +49,58 @@ namespace Collection.Story
         // back from a game, and on going on from either.
         public static void Load()
         {
+#if UNITY_EDITOR
+            // A level opened and played in the editor while the slot is at another one: back to it, not to the
+            // slot's (to try its games without the slot having come that far).
+            if (EditorLevel != null)
+            {
+                LoadingScreen.Load(EditorLevel);
+                return;
+            }
+#endif
             LoadingScreen.Load(OnTheCouch ? GameContext.TherapyScene : CurrentScene);
+        }
+
+        // In the editor: the level scene being played, when it is not the slot's level (StoryDirector says so as
+        // it starts). Forgotten on going on to the next level and on starting the story from the menu.
+        public static string EditorLevel { get; private set; }
+
+        // And where the character was in it on leaving for a game (StoryDirector.SavePlace), to come back to
+        // there and not to the level's start (the slot keeps the place only for its own level).
+        public static bool EditorPlaceKept { get; private set; }
+        public static Vector3 EditorPlace { get; private set; }
+        public static float EditorFacing { get; private set; }
+
+        public static void PlayingInEditor(string scene, bool slotsLevel)
+        {
+#if UNITY_EDITOR
+            string before = EditorLevel;
+            EditorLevel = slotsLevel ? null : scene;
+            if (EditorLevel != before)
+                EditorPlaceKept = false;
+#endif
+        }
+
+        public static void KeepEditorPlace(Vector3 place, float facing)
+        {
+            if (EditorLevel == null)
+                return;
+            EditorPlaceKept = true;
+            EditorPlace = place;
+            EditorFacing = facing;
+        }
+
+        public static void ForgetEditorLevel()
+        {
+            EditorLevel = null;
+            EditorPlaceKept = false;
+        }
+
+        // Each time the game starts in the editor, even where its statics are kept from the last time.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ForgetOnStart()
+        {
+            ForgetEditorLevel();
         }
 
         // On to the next level, for the end of the cutscene between two. The character starts the new level where
@@ -65,6 +117,7 @@ namespace Collection.Story
             StorySave story = SaveManager.Slot.story;
             if (Current >= Count - 1)
                 return false;
+            ForgetEditorLevel();
             story.level = Current + 1;
             story.placeSaved = false;
             story.bikeSaved = false;
