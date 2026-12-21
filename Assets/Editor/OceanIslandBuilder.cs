@@ -740,6 +740,17 @@ namespace Collection.Story.EditorTools
             arm.gameObject.AddComponent<Spinner>().rate = 18f;
             Cylinder(arm, "Hub", new Vector3(0f, -0.5f, 0f), 1f, 0.7f, metal);
             Box(arm, "Arm Beam", new Vector3(5.25f, -0.15f, 0f), new Vector3(8.5f, 0.3f, 1.4f), wood);
+            // A lamp riding its tip, so it is seen coming round in the dark.
+            var armLamp = Empty(arm, "Arm Lamp", new Vector3(9.1f, 0.5f, 0f));
+            var armLight = armLamp.gameObject.AddComponent<Light>();
+            armLight.type = LightType.Point;
+            armLight.color = new Color(1f, 0.55f, 0.2f);
+            armLight.range = 7f;
+            armLight.intensity = 5f;
+            MakeFire(armLamp, "Flame", Vector3.zero, 0.8f, false, lampFlame);
+            // On the Cave layer, as all the shaft's inside: the cave view draws nothing else (it was left out, unseen).
+            foreach (Transform part in arm.GetComponentsInChildren<Transform>(true))
+                part.gameObject.layer = CaveLayer;
             Ledge(inside, "Ledge E", 250f, 300f, -14.5f, 1.8f);
             Ledge(inside, "Dead End (from E's start)", 200f, 250f, -17f, 1.6f);
             Ledge(inside, "Ledge F", 295f, 350f, -17.5f, 1.8f);
@@ -777,6 +788,14 @@ namespace Collection.Story.EditorTools
                 MakeFire(lampGo, "Flame", Vector3.zero, 1.6f, false, lampFlame).gameObject.layer = CaveLayer;
             }
 
+            // Its own camera, looking down the shaft (on with the lamps, over the cave camera).
+            var shaftCamera = Empty(lamps, "Shaft Camera", new Vector3(0f, 10f, 0f));
+            var shaftCm = shaftCamera.gameObject.AddComponent<Unity.Cinemachine.CinemachineCamera>();
+            var shaftLens = shaftCm.Lens;
+            shaftLens.FieldOfView = 40f;
+            shaftCm.Lens = shaftLens;
+            shaftCamera.gameObject.AddComponent<ShaftCamera>().axis = t;
+
             // Daylight down through the hole, so the ledges below can be seen from above.
             var shaftLight = Empty(lamps, "Light Through The Hole", new Vector3(0f, 1f, 0f));
             shaftLight.gameObject.layer = CaveLayer;
@@ -786,7 +805,7 @@ namespace Collection.Story.EditorTools
             down.spotAngle = 70f;
             down.innerSpotAngle = 30f;
             down.range = 34f;
-            down.intensity = 40f;
+            down.intensity = 15f;
             down.color = new Color(0.85f, 0.92f, 1f);
             down.shadows = LightShadows.Soft;
 
