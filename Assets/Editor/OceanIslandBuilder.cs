@@ -277,6 +277,23 @@ namespace Collection.Story.EditorTools
             return artifact;
         }
 
+        // The artifacts' stick (its model), its foot at `foot` (parent's space) and going along `along`.
+        const float TorchLength = 1.2f;
+        static Transform Stick(Transform parent, Vector3 foot, Vector3 along)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Story/Artifacts/Stick.prefab");
+            var stick = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            stick.name = "Torch Stick";
+            // The model is 0.9 m long along its up, about its middle.
+            float scale = TorchLength / 0.9f;
+            stick.transform.localScale = Vector3.one * scale;
+            stick.transform.localRotation = Quaternion.FromToRotation(Vector3.up, along);
+            stick.transform.localPosition = foot + along.normalized * (TorchLength * 0.5f);
+            foreach (Transform part in stick.GetComponentsInChildren<Transform>(true))
+                part.gameObject.layer = parent.gameObject.layer;
+            return stick.transform;
+        }
+
         static Fire MakeFire(Transform parent, string name, Vector3 at, float size, bool withLight = true, Material material = null)
         {
             var go = new GameObject(name);
@@ -745,13 +762,14 @@ namespace Collection.Story.EditorTools
             Cylinder(arm, "Hub", new Vector3(0f, -0.5f, 0f), 1f, 0.7f, metal);
             Box(arm, "Arm Beam", new Vector3(5.25f, -0.15f, 0f), new Vector3(8.5f, 0.3f, 1.4f), wood);
             // A lamp riding its tip, so it is seen coming round in the dark.
-            var armLamp = Empty(arm, "Arm Lamp", new Vector3(9.1f, 0.5f, 0f));
+            Stick(arm, new Vector3(9.1f, 0f, 0f), Vector3.up);
+            var armLamp = Empty(arm, "Arm Lamp", new Vector3(9.1f, TorchLength - 0.22f, 0f));
             var armLight = armLamp.gameObject.AddComponent<Light>();
             armLight.type = LightType.Point;
             armLight.color = new Color(1f, 0.55f, 0.2f);
             armLight.range = 7f;
             armLight.intensity = 5f;
-            MakeFire(armLamp, "Flame", Vector3.zero, 0.8f, false, lampFlame);
+            MakeFire(armLamp, "Flame", Vector3.zero, 1f, false, lampFlame);
             // On the Cave layer, as all the shaft's inside: the cave view draws nothing else (it was left out, unseen).
             foreach (Transform part in arm.GetComponentsInChildren<Transform>(true))
                 part.gameObject.layer = CaveLayer;
@@ -781,16 +799,26 @@ namespace Collection.Story.EditorTools
             foreach (var (angle, y) in new[] { (30f, -4f), (140f, -8f), (270f, -13f), (0f, -19f), (180f, -21f) })
             {
                 float a = angle * Mathf.Deg2Rad;
-                float r = WallAt(y) - 0.6f;
-                var lampGo = Empty(lamps, "Lamp", new Vector3(Mathf.Cos(a) * r, y + 1.5f, Mathf.Sin(a) * r));
-                lampGo.gameObject.layer = CaveLayer;
+                Vector3 outward = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                // A torch: a stick held to the wall by a bracket, leaning out from it, the fire on its end.
+                Vector3 foot = outward * (WallAt(y) - 0.08f) + Vector3.up * (y + 0.6f);
+                Vector3 lean = (Vector3.up * Mathf.Cos(30f * Mathf.Deg2Rad) - outward * Mathf.Sin(30f * Mathf.Deg2Rad)).normalized;
+                var torchGo = Empty(lamps, "Torch", foot);
+                torchGo.localRotation = Quaternion.LookRotation(outward) ;
+                Box(torchGo, "Bracket", new Vector3(0f, 0f, -0.05f), new Vector3(0.22f, 0.3f, 0.12f), metal, 0f, false);
+                Stick(lamps, foot, lean);
+                // The fire a little down from the end, so that it burns on it (its flames rise from where it is).
+                Vector3 tip = foot + lean * (TorchLength - 0.22f);
+                var lampGo = Empty(lamps, "Lamp", tip);
                 var light = lampGo.gameObject.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.color = new Color(1f, 0.55f, 0.2f);
                 light.range = 14f;
                 light.intensity = 9f;
-                MakeFire(lampGo, "Flame", Vector3.zero, 1.6f, false, lampFlame).gameObject.layer = CaveLayer;
+                MakeFire(lampGo, "Flame", Vector3.zero, 1.3f, false, lampFlame);
             }
+            foreach (Transform part in lamps.GetComponentsInChildren<Transform>(true))
+                part.gameObject.layer = CaveLayer;
 
             // Its own camera, looking down the shaft (on with the lamps, over the cave camera).
             var shaftCamera = Empty(lamps, "Shaft Camera", new Vector3(0f, 10f, 0f));
@@ -827,6 +855,13 @@ namespace Collection.Story.EditorTools
             foreach (Transform part in island.artifact.GetComponentsInChildren<Transform>(true))
                 part.gameObject.layer = CaveLayer;
             island.hideArtifact = false;
+
+            // The way out at the bottom, shut until the artifact has been touched.
+            Transform hatchT = Cylinder(inside, "Hatch", new Vector3(0f, ShaftFloor - 0.15f, 0f), 1.75f, 0.2f, metal);
+            var hatch = hatchT.gameObject.AddComponent<ShaftHatch>();
+            hatch.island = island;
+            var artifactTrigger = island.artifact.GetComponent<NPCTrigger>();
+            UnityEventTools.AddPersistentListener(artifactTrigger.onActivate, hatch.Open);
 
             // The islet and the lift, outside the island's south edge.
             Transform islet = Empty(t, "Lift Islet", new Vector3(0f, -SkyHeight, -18.5f));

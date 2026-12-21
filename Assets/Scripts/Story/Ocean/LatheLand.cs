@@ -50,9 +50,11 @@ namespace Collection.Story
         {
             if (wobble <= 0f || distance <= 0.01f)
                 return 0f;
-            float a = angle * bumps;
+            // Whole numbers of waves round the circle, so that it comes back to where it started (it did not, and
+            // the land had a crack where the circle closes).
+            float a = angle * Mathf.Max(1f, Mathf.Round(bumps));
             float s = seed * 1.37f;
-            return wobble * (Mathf.Sin(a + s) * 0.6f + Mathf.Sin(a * 2.3f + s * 2.1f) * 0.3f + Mathf.Sin(a * 4.7f + s * 0.7f) * 0.1f);
+            return wobble * (Mathf.Sin(a + s) * 0.6f + Mathf.Sin(a * 2f + s * 2.1f) * 0.3f + Mathf.Sin(a * 5f + s * 0.7f) * 0.1f);
         }
 
         [ContextMenu("Build")]
@@ -104,6 +106,16 @@ namespace Collection.Story
             mesh.SetUVs(0, uvs);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateNormals();
+            // The first and last point of each ring are one place: one normal for both, or a seam shows.
+            Vector3[] normals = mesh.normals;
+            for (int p = 0; p < profile.Length; p++)
+            {
+                int first = p * ring, last = first + sides;
+                Vector3 both = (normals[first] + normals[last]).normalized;
+                normals[first] = both;
+                normals[last] = both;
+            }
+            mesh.normals = normals;
             mesh.RecalculateBounds();
 
             var filter = GetComponent<MeshFilter>();
