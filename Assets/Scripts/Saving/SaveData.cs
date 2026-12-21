@@ -128,6 +128,13 @@ namespace Collection.Saving
 		public float bikeZ;
 		public float bikeFacing;
 
+		/// Where the level's raft (the ocean's) was left, once it has been steered: on the
+		/// water, and which way it faces. Until then it is where its scene has it.
+		public bool raftSaved;
+		public float raftX;
+		public float raftZ;
+		public float raftFacing;
+
 		/// The level is done but for its final boss, a game of the collection that has to be
 		/// beaten to go on to the next level (LevelBoss).
 		public bool bossDue;

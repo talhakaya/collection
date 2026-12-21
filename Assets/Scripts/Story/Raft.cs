@@ -72,8 +72,27 @@ namespace Collection.Story
         Quaternion lookTurn;
         float oarSwing;
 
+        // Where it is, kept as it goes (StoryDirector saves it as the scene closes, when the raft may be gone).
+        public Vector3 Place { get; private set; }
+        public float Facing { get; private set; }
+
+        // Put where it was left (StoryDirector, from the slot), on the water.
+        public void PutAt(float x, float z, float facing)
+        {
+            transform.SetPositionAndRotation(new Vector3(x, transform.position.y, z), Quaternion.Euler(0f, facing, 0f));
+            Physics.SyncTransforms();
+            Remember();
+        }
+
+        void Remember()
+        {
+            Place = transform.position;
+            Facing = transform.eulerAngles.y;
+        }
+
         void Awake()
         {
+            Remember();
             target = GetComponent<QuestTarget>();
             if (look != null)
             {
@@ -134,6 +153,7 @@ namespace Collection.Story
 
             if (Steered)
             {
+                Remember();
                 if (Time.time > steeringSince + 0.3f && Main.inst.input.rollPressed)
                 {
                     LetGo();

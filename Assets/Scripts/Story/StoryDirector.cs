@@ -33,6 +33,8 @@ namespace Collection.Story
         public List<Artifact> artifacts = new List<Artifact>();
         [Tooltip("Kept in the save where it was left. Empty: the one in the scene, if there is one.")]
         public Bicycle bicycle;
+        // The ocean's, found as the scene starts; its place is kept as the character's is.
+        Raft raft;
         [Tooltip("A character lower than this has fallen out of the world, and is put back on the ground (m).")]
         public float fallenBelow = -30f;
         [Tooltip("What the level's edges look like near the character (LevelBounds.barrier): Digital Barrier.")]
@@ -85,6 +87,13 @@ namespace Collection.Story
 
             // The level's opening first, and before the character is moved: it starts from where the character
             // stands in the scene. While it is still to be had, the character stays there.
+            // The raft before the character, who may have been left standing on it.
+            raft = FindFirstObjectByType<Raft>();
+            if (raft != null && ourScene && story.raftSaved)
+                raft.PutAt(story.raftX, story.raftZ, story.raftFacing);
+            else if (raft != null && !ourScene && StoryLevels.EditorRaftKept)
+                raft.PutAt(StoryLevels.EditorRaft.x, StoryLevels.EditorRaft.z, StoryLevels.EditorRaftFacing);
+
             if ((desert == null || desert.SetUp(story)) && ourScene)
                 PlacePlayer(story);
             else if (!ourScene && StoryLevels.EditorPlaceKept)
@@ -251,10 +260,22 @@ namespace Collection.Story
             // for a moment, and its place is not one in that level.
             if (StoryLevels.Current != level)
                 return;
+            bool raftHere = !ReferenceEquals(raft, null);
             if (!ourScene)
             {
                 StoryLevels.KeepEditorPlace(lastPlace, lastFacing);
+                if (raftHere)
+                    StoryLevels.KeepEditorRaft(raft.Place, raft.Facing);
                 return;
+            }
+            if (raftHere)
+            {
+                // (The raft may be destroyed already, with the scene; what it knew of its place is still there.)
+                StorySave kept = SaveManager.Slot.story;
+                kept.raftSaved = true;
+                kept.raftX = raft.Place.x;
+                kept.raftZ = raft.Place.z;
+                kept.raftFacing = raft.Facing;
             }
 
             StorySave story = SaveManager.Slot.story;

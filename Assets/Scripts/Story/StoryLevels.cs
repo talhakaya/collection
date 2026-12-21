@@ -77,7 +77,10 @@ namespace Collection.Story
             string before = EditorLevel;
             EditorLevel = slotsLevel ? null : scene;
             if (EditorLevel != before)
+            {
                 EditorPlaceKept = false;
+                EditorRaftKept = false;
+            }
 #endif
         }
 
@@ -90,10 +93,25 @@ namespace Collection.Story
             EditorFacing = facing;
         }
 
+        // The same for the level's raft (the slot's place for it is only for the slot's level).
+        public static bool EditorRaftKept { get; private set; }
+        public static Vector3 EditorRaft { get; private set; }
+        public static float EditorRaftFacing { get; private set; }
+
+        public static void KeepEditorRaft(Vector3 place, float facing)
+        {
+            if (EditorLevel == null)
+                return;
+            EditorRaftKept = true;
+            EditorRaft = place;
+            EditorRaftFacing = facing;
+        }
+
         public static void ForgetEditorLevel()
         {
             EditorLevel = null;
             EditorPlaceKept = false;
+            EditorRaftKept = false;
         }
 
         // Each time the game starts in the editor, even where its statics are kept from the last time.
@@ -121,6 +139,7 @@ namespace Collection.Story
             story.level = Current + 1;
             story.placeSaved = false;
             story.bikeSaved = false;
+            story.raftSaved = false;
             story.bossDue = false;
             // The session that comes after the boss, if the level has one, before this level is come to.
             story.therapy = story.therapyAfter ?? "";
