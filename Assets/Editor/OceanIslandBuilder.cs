@@ -211,6 +211,24 @@ namespace Collection.Story.EditorTools
             return cylinder.transform;
         }
 
+        // One of the lumpy rock models (RockBuilder), `size` its rough extent, solid.
+        static Transform RockModel(Transform parent, string name, Vector3 at, Vector3 size, int seed)
+        {
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(parent, false);
+            go.layer = parent.gameObject.layer;
+            go.transform.localPosition = at;
+            go.transform.localRotation = Quaternion.Euler(0f, seed * 67f % 360f, 0f);
+            go.transform.localScale = size;
+            Mesh mesh = RockBuilder.Load(seed);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            go.GetComponent<MeshRenderer>().sharedMaterial = RockBuilder.Material();
+            var collider = go.AddComponent<MeshCollider>();
+            collider.sharedMesh = mesh;
+            collider.convex = true;
+            return go.transform;
+        }
+
         static Transform Rock(Transform parent, string name, Vector3 at, Vector3 size, int seed)
         {
             Transform r = Box(parent, name, at + Vector3.up * (size.y * 0.4f), size, rock, seed * 37f % 360f);
@@ -399,13 +417,23 @@ namespace Collection.Story.EditorTools
         // ================================================================================================ laser
 
         // From the solver (scratch laser2.py, seed 18443): the lamp west of row 5 shining east.
+        // Five televisions, two each side and one at the far end (none at the near end, where the plinth is),
+        // the lamp at (-1, 5) shining right. Found by a search over boards (every television reachable, every
+        // mirror on the way to one, all mirrors reachable on foot through the rocks): at best 17 turns.
         static readonly (Vector2Int cell, int facing)[] Mirrors =
         {
-            (new Vector2Int(0, 5), 1), (new Vector2Int(4, 4), 1), (new Vector2Int(1, 0), 2),
-            (new Vector2Int(0, 1), 1), (new Vector2Int(4, 1), 0), (new Vector2Int(4, 0), 1),
+            (new Vector2Int(3, 5), 0), (new Vector2Int(3, 2), 2), (new Vector2Int(4, 2), 2),
+            (new Vector2Int(1, 2), 3), (new Vector2Int(4, 3), 2), (new Vector2Int(1, 3), 0),
         };
-        static readonly Vector2Int[] LaserRocks = { new Vector2Int(3, 2), new Vector2Int(4, 5), new Vector2Int(5, 3) };
-        static readonly Vector2Int[] Televisions = { new Vector2Int(1, -1), new Vector2Int(6, 4), new Vector2Int(1, 6) };
+        static readonly Vector2Int[] LaserRocks =
+        {
+            new Vector2Int(0, 0), new Vector2Int(1, 1), new Vector2Int(1, 4), new Vector2Int(2, 1),
+            new Vector2Int(2, 4), new Vector2Int(4, 1), new Vector2Int(4, 5), new Vector2Int(5, 0),
+        };
+        static readonly Vector2Int[] Televisions =
+        {
+            new Vector2Int(6, 3), new Vector2Int(-1, 3), new Vector2Int(3, 6), new Vector2Int(6, 2), new Vector2Int(-1, 2),
+        };
 
         static void Laser(Transform root)
         {
@@ -453,7 +481,7 @@ namespace Collection.Story.EditorTools
             foreach (Vector2Int c in LaserRocks)
             {
                 grid.rocks.Add(c);
-                Rock(g, "Rock", Cell(c), new Vector3(2.2f, 1.8f, 2.1f), seed++);
+                RockModel(g, "Rock", Cell(c), new Vector3(2.4f, 2.1f, 2.3f), seed++);
             }
             foreach (Vector2Int c in Televisions)
             {
@@ -509,12 +537,13 @@ namespace Collection.Story.EditorTools
             showCamera.gameObject.SetActive(false);
             show.lightOff = signalOff;
             show.lightOn = signalOn;
-            show.lights = new Renderer[3];
-            show.lightGlows = new Light[3];
-            for (int i = 0; i < 3; i++)
+            int count = grid.televisions.Count;
+            show.lights = new Renderer[count];
+            show.lightGlows = new Light[count];
+            for (int i = 0; i < count; i++)
             {
                 // Left to right as the show sees them, from the board's side.
-                Vector3 at = new Vector3((1 - i) * 1.5f, top, -14.3f);
+                Vector3 at = new Vector3(((count - 1) * 0.5f - i) * 1.25f, top, -14.3f);
                 Cylinder(t, "Signal Post", at, 0.12f, 0.85f, metal);
                 Transform cube = Box(t, "Signal Light", at + Vector3.up * 1.1f, new Vector3(0.5f, 0.5f, 0.5f), signalOff);
                 show.lights[i] = cube.GetComponent<Renderer>();
@@ -527,7 +556,7 @@ namespace Collection.Story.EditorTools
                 glow.enabled = false;
                 show.lightGlows[i] = glow;
             }
-            show.lightsView = Empty(t, "Lights View", new Vector3(2.2f, top + 3.4f, -7.6f));
+            show.lightsView = Empty(t, "Lights View", new Vector3(2.4f, top + 3.8f, -6.6f));
             show.lightsLookAt = Empty(t, "Lights Look At", new Vector3(0f, top + 1f, -13.4f));
         }
 
