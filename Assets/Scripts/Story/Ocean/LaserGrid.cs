@@ -26,6 +26,7 @@ namespace Collection.Story
         public List<LaserTV> televisions = new List<LaserTV>();
         public LineRenderer beam;
         public OceanIsland island;
+        public LaserShow show;
 
         readonly List<Vector3> points = new List<Vector3>();
 
@@ -84,7 +85,10 @@ namespace Collection.Story
             if (reached != null && !reached.On)
             {
                 reached.SwitchOn(true);
-                if (island != null && televisions.TrueForAll(tv => tv == null || tv.On))
+                // Shown (LaserShow), which solves the island after the last; or straight away.
+                if (show != null)
+                    show.SwitchedOn(reached);
+                else if (island != null && televisions.TrueForAll(tv => tv == null || tv.On))
                     island.Solve();
             }
 

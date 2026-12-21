@@ -22,6 +22,8 @@ namespace Collection.Story
         [Tooltip("How far under its place the artifact starts when it comes up (m), and how long it takes (s).")]
         public float revealDepth = 1.5f;
         public float revealTime = 1.6f;
+        [Tooltip("It grows where it is instead of coming up out of the ground.")]
+        public bool revealGrowing;
         public AudioClip solvedSound;
 
         QuestTarget target;
@@ -59,8 +61,13 @@ namespace Collection.Story
 
         void Update()
         {
-            target.pointed = !Won && !PlayerOn;
+            target.pointed = ArrowsOn && !Won && !PlayerOn;
         }
+
+        // The islands are pointed to only from a while after the raft was first got onto (Raft), so that the
+        // sea is first had to oneself; kept in the slot from then on.
+        public const string ArrowsMemory = "ocean islands pointed";
+        public static bool ArrowsOn => StoryMemory.Is(ArrowsMemory, "yes");
 
         // For the island's puzzle, once it is done.
         public void Solve()
@@ -77,6 +84,22 @@ namespace Collection.Story
         IEnumerator Reveal()
         {
             Transform thing = artifact.transform;
+            if (revealGrowing)
+            {
+                Vector3 size = thing.localScale;
+                thing.localScale = size * 0.01f;
+                artifact.gameObject.SetActive(true);
+                for (float t = 0f; t < revealTime; t += Time.deltaTime)
+                {
+                    // Up a little past its size, and back.
+                    float k = t / revealTime;
+                    float grown = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k / 0.75f)) + 0.15f * Mathf.Sin(Mathf.Clamp01((k - 0.5f) / 0.5f) * Mathf.PI);
+                    thing.localScale = size * Mathf.Max(0.01f, grown);
+                    yield return null;
+                }
+                thing.localScale = size;
+                yield break;
+            }
             Vector3 place = thing.position;
             thing.position = place + Vector3.down * revealDepth;
             artifact.gameObject.SetActive(true);

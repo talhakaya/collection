@@ -42,7 +42,7 @@ namespace Collection.Story.EditorTools
         static Material sand, grass, rock, stone, wood, metal, red, blue, plate, mirror, mirrorBack, tvBody, tvOff,
             tvOn, beam, fence, cushion, catMat, roof, lamp, sky;
         static Texture2D[] flames;
-        static Material flameMaterial, lampFlame;
+        static Material flameMaterial, lampFlame, signalOff, signalOn;
         static StoryDirector director;
 
         [MenuItem("Collection/Story/Build Ocean Islands")]
@@ -131,13 +131,26 @@ namespace Collection.Story.EditorTools
             mirrorBack = Mat("Laser Mirror Back", new Color(0.25f, 0.22f, 0.28f), new Color(0.15f, 0.13f, 0.18f));
             tvBody = Mat("Laser TV", new Color(0.45f, 0.4f, 0.36f), new Color(0.3f, 0.26f, 0.24f));
             tvOff = Mat("Laser TV Off", new Color(0.06f, 0.07f, 0.07f), new Color(0.03f, 0.03f, 0.03f), null, 0.5f, false, 0f);
-            tvOn = AssetDatabase.LoadAssetAtPath<Material>("Assets/Story/TV Noise.mat");
+            // The television head's static, on the whole screen: its box (the base map) left out, the body
+            // see-through everywhere so the screen shows everywhere.
+            tvOn = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Laser TV Static.mat");
+            if (tvOn == null)
+            {
+                tvOn = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Story/TV Noise.mat"));
+                tvOn.SetTexture("_BaseMap", null);
+                tvOn.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0f));
+                tvOn.SetFloat("_Outline", 0f);
+                tvOn.SetFloat("_RimStrength", 0f);
+                AssetDatabase.CreateAsset(tvOn, Folder + "/Laser TV Static.mat");
+            }
             beam = Unlit("Laser Beam", new Color(0.45f, 1f, 0.35f));
             fence = Mat("Cat Fence", new Color(0.85f, 0.75f, 0.6f), new Color(0.6f, 0.5f, 0.38f), Pattern(6), 0.5f);
             cushion = Mat("Cat Cushion", new Color(0.95f, 0.55f, 0.65f), new Color(0.75f, 0.35f, 0.45f), Pattern(4), 0.3f);
             catMat = Mat("Cat", Color.white, new Color(0.5f, 0.5f, 0.5f));
             roof = Mat("Storm Roof", new Color(0.55f, 0.4f, 0.32f), new Color(0.38f, 0.26f, 0.2f), Pattern(9), 0.6f);
             lamp = Unlit("Laser Lamp", new Color(1f, 1f, 0.85f));
+            signalOff = Unlit("Signal Red", new Color(0.75f, 0.12f, 0.1f));
+            signalOn = Unlit("Signal Green", new Color(0.3f, 1f, 0.35f));
             sky = Mat("Sky Island", new Color(0.62f, 0.78f, 0.5f), new Color(0.42f, 0.56f, 0.34f), Pattern(9), 1.2f, false);
             flames = new Texture2D[5];
             for (int i = 0; i < 5; i++)
@@ -480,6 +493,42 @@ namespace Collection.Story.EditorTools
             island.artifact = MakeArtifact(t, "laser", "Laser", "Slime Fight", new Vector3(0f, top + 1f, -12.5f));
             island.hideArtifact = true;
             Cylinder(t, "Artifact Plinth", new Vector3(0f, top, -12.5f), 0.9f, 0.3f, stone);
+            island.revealGrowing = true;
+
+            // The moments as each television comes on (LaserShow): its camera, and three signal lights behind
+            // the plinth that go from red to green, one per television.
+            var show = t.gameObject.AddComponent<LaserShow>();
+            show.grid = grid;
+            show.island = island;
+            grid.show = show;
+            var showCamera = Empty(t, "Show Camera", new Vector3(0f, 6f, -20f));
+            show.view = showCamera.gameObject.AddComponent<Unity.Cinemachine.CinemachineCamera>();
+            var showLens = show.view.Lens;
+            showLens.FieldOfView = 40f;
+            show.view.Lens = showLens;
+            showCamera.gameObject.SetActive(false);
+            show.lightOff = signalOff;
+            show.lightOn = signalOn;
+            show.lights = new Renderer[3];
+            show.lightGlows = new Light[3];
+            for (int i = 0; i < 3; i++)
+            {
+                // Left to right as the show sees them, from the board's side.
+                Vector3 at = new Vector3((1 - i) * 1.5f, top, -14.3f);
+                Cylinder(t, "Signal Post", at, 0.12f, 0.85f, metal);
+                Transform cube = Box(t, "Signal Light", at + Vector3.up * 1.1f, new Vector3(0.5f, 0.5f, 0.5f), signalOff);
+                show.lights[i] = cube.GetComponent<Renderer>();
+                var glowGo = Empty(cube, "Glow", Vector3.zero);
+                var glow = glowGo.gameObject.AddComponent<Light>();
+                glow.type = LightType.Point;
+                glow.color = new Color(0.4f, 1f, 0.45f);
+                glow.range = 3.5f;
+                glow.intensity = 2.5f;
+                glow.enabled = false;
+                show.lightGlows[i] = glow;
+            }
+            show.lightsView = Empty(t, "Lights View", new Vector3(2.2f, top + 3.4f, -7.6f));
+            show.lightsLookAt = Empty(t, "Lights Look At", new Vector3(0f, top + 1f, -13.4f));
         }
 
         // ================================================================================================ storm

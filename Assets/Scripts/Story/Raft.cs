@@ -46,6 +46,9 @@ namespace Collection.Story
         [Tooltip("How much of its length it runs up onto a shore (0 to 1).")]
         [Range(0f, 0.6f)] public float beached = 0.3f;
 
+        [Tooltip("How long after first getting onto the raft the islands start to be pointed to (s; OceanIsland).")]
+        public float islandsPointedAfter = 30f;
+
         [Header("Getting on")]
         [Tooltip("This close to the deck's edge (m), swimming: climbed on.")]
         public float climbReach = 0.55f;
@@ -145,9 +148,36 @@ namespace Collection.Story
                 steerTrigger.gameObject.SetActive(true);
         }
 
+        const string BoardedMemory = "raft boarded";
+        float boardedAt = -1f;
+
+        void Start()
+        {
+            // Got onto before (this slot), the islands not yet pointed to: the wait goes on from now.
+            if (StoryMemory.Is(BoardedMemory, "yes") && !OceanIsland.ArrowsOn)
+                boardedAt = Time.time;
+        }
+
+        // The first time on board starts the wait; once it is over the islands are pointed to, for good.
+        void CountToArrows(PlayerMovement player)
+        {
+            if (OceanIsland.ArrowsOn)
+                return;
+            if (boardedAt < 0f)
+            {
+                if (player == null || !(Steered || (!Swimming.Now && OnDeck(player.transform.position, 0f))))
+                    return;
+                boardedAt = Time.time;
+                StoryMemory.Set(BoardedMemory, "yes");
+            }
+            if (Time.time - boardedAt >= islandsPointedAfter)
+                StoryMemory.Set(OceanIsland.ArrowsMemory, "yes");
+        }
+
         void Update()
         {
             PlayerMovement player = PlayerMovement.Current;
+            CountToArrows(player);
             if (target != null)
                 target.pointed = player != null && !Steered && !climbing && !OnDeck(player.transform.position, 0.3f);
 
