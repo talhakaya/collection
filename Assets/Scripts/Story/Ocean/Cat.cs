@@ -12,6 +12,11 @@ namespace Collection.Story
     // running) sends it off the other way at `fleeSpeed`, quicker than walking and slower than running. It looks
     // for the way that is most away and still open: nothing solid in front, dry land under it (cats keep out of
     // the sea), so cornered it slips out sideways. Once in the pen (Catch) it goes to its spot there and stays.
+    //
+    // Caught up (its NPCTrigger, `grab` -> PickUp) it is held over the character's head, both arms up, until
+    // put down in the pen (CatPen.PutIn). Off the island, it goes back to where it started.
+    //
+    // A hiding cat (`hiding`) stays sitting in its hiding place, there to be found, until it is picked up.
     public class Cat : MonoBehaviour
     {
         public Material material;
@@ -31,7 +36,17 @@ namespace Collection.Story
         public float roam = 22f;
         public float turnRate = 540f;
 
+        [Header("Held")]
+        [Tooltip("Stays put where it is, to be found.")]
+        public bool hiding;
+        public NPCTrigger grab;
+        [Tooltip("How far up over the hands it is held (m), and how far the arms are opened (0 straight up).")]
+        public float overHands = 0.02f;
+        public float armsOut = 0.28f;
+        public AudioClip pickUpSound;
+
         public bool Caught { get; private set; }
+        public bool Carried { get; private set; }
         // The pen (set by it): a cat only goes in running from the character, never wandering.
         [System.NonSerialized] public CatPen pen;
 
@@ -45,9 +60,18 @@ namespace Collection.Story
         float stride;
         Vector3 spot;
         bool scared;
+        Vector3 startAt;
+        Quaternion startTurn;
+        Animator holder;
+        float headTop;
+        float raised;
+        Vector3 dropFrom;
+        float dropping = 1f;
 
         void Awake()
         {
+            startAt = transform.position;
+            startTurn = transform.rotation;
             Build();
             PickWander();
         }
@@ -122,6 +146,57 @@ namespace Collection.Story
         {
             Caught = true;
             spot = place;
+            if (grab != null)
+                grab.gameObject.SetActive(false);
+        }
+
+        // For its trigger: caught up over the character's head.
+        public void PickUp()
+        {
+            PlayerMovement player = PlayerMovement.Current;
+            if (player == null || Caught || Carried || (pen != null && pen.Carried != null))
+                return;
+            Animator animator = player.GetComponentInChildren<Animator>();
+            holder = animator != null && animator.isHuman ? animator : null;
+            // It lies on top of the head (the television is bigger than the arms reach over).
+            headTop = 1.2f;
+            foreach (Renderer r in player.GetComponentsInChildren<Renderer>())
+                if (r.enabled && !(r is ParticleSystemRenderer))
+                    headTop = Mathf.Max(headTop, r.bounds.max.y - player.transform.position.y);
+            Carried = true;
+            hiding = false;
+            raised = 0f;
+            velocity = Vector3.zero;
+            sitting = 0f;
+            if (pen != null)
+                pen.Carried = this;
+            if (grab != null)
+                grab.gameObject.SetActive(false);
+            if (pickUpSound != null)
+                AudioSource.PlayClipAtPoint(pickUpSound, transform.position, 0.7f);
+        }
+
+        // For the pen: let down from over the head onto `place`, and there for good.
+        public void PutDown(Vector3 place)
+        {
+            Carried = false;
+            if (pen != null && pen.Carried == this)
+                pen.Carried = null;
+            dropFrom = transform.position;
+            dropping = 0f;
+            Catch(place);
+        }
+
+        // Dropped off the island: back where it started.
+        void GoHome()
+        {
+            Carried = false;
+            if (pen != null && pen.Carried == this)
+                pen.Carried = null;
+            transform.SetPositionAndRotation(startAt, startTurn);
+            velocity = Vector3.zero;
+            if (grab != null)
+                grab.gameObject.SetActive(true);
         }
 
         // Straight there (the pen already full on loading).
@@ -156,6 +231,30 @@ namespace Collection.Story
             scared = false;
 
             PlayerMovement player = PlayerMovement.Current;
+            if (Carried)
+            {
+                if (pen != null && pen.island != null && !pen.island.PlayerOn || player == null || Swimming.Now)
+                    GoHome();
+                Animate(dt);
+                return;
+            }
+            if (dropping < 1f)
+            {
+                // Let down in an arc onto its spot.
+                dropping = Mathf.MoveTowards(dropping, 1f, dt / 0.45f);
+                float e = Mathf.SmoothStep(0f, 1f, dropping);
+                transform.position = Vector3.Lerp(dropFrom, spot, e) + Vector3.up * Mathf.Sin(e * Mathf.PI) * 0.4f;
+                sitting = Mathf.MoveTowards(sitting, 1f, dt * 2.5f);
+                Animate(dt);
+                return;
+            }
+            if (hiding && !Caught)
+            {
+                sitUntil = Time.time + 1f;
+                velocity = Vector3.zero;
+                Animate(dt);
+                return;
+            }
             if (Caught)
             {
                 Vector3 off = spot - at;
@@ -241,6 +340,12 @@ namespace Collection.Story
                 next = at;
                 velocity = Vector3.zero;
             }
+            // Never into something solid (it once ended up inside a bush, for good).
+            if (next != at && Inside(next) && !Inside(at))
+            {
+                next = at;
+                velocity = Vector3.zero;
+            }
             transform.position = next;
             if (velocity.sqrMagnitude > 0.01f)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(velocity.normalized), turnRate * dt);
@@ -269,6 +374,68 @@ namespace Collection.Story
                 return false;
             }
             return Ground(at + dir * ahead, out _) && Ground(at + dir * (ahead * 0.5f), out _);
+        }
+
+        // Whether its body there would be in something solid.
+        bool Inside(Vector3 at)
+        {
+            float r = 0.13f * scale;
+            foreach (Collider c in Physics.OverlapSphere(at + Vector3.up * (0.2f * scale), r, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (c.transform.IsChildOf(transform) || c == Swimming.Floor || c.GetComponent<LatheLand>() != null)
+                    continue;
+                if (c.GetComponentInParent<Cat>() != null)
+                    continue;
+                if (PlayerMovement.Current != null && c.transform.IsChildOf(PlayerMovement.Current.transform))
+                    continue;
+                return true;
+            }
+            return false;
+        }
+
+        // Held: both arms raised, it lying across over the head between the hands. After the animator has
+        // posed the character, so the arms are bent up over whatever it is doing.
+        void LateUpdate()
+        {
+            if (!Carried)
+                return;
+            PlayerMovement player = PlayerMovement.Current;
+            if (player == null)
+                return;
+            raised = Mathf.MoveTowards(raised, 1f, Time.deltaTime / 0.25f);
+            Transform root = player.transform;
+            Vector3 handsAt;
+            if (holder != null)
+            {
+                Raise(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, -root.right);
+                Raise(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, root.right);
+                handsAt = (holder.GetBoneTransform(HumanBodyBones.LeftHand).position + holder.GetBoneTransform(HumanBodyBones.RightHand).position) * 0.5f;
+            }
+            else
+                handsAt = root.position + Vector3.up * 2f;
+            Vector3 held = new Vector3(handsAt.x, root.position.y + headTop + overHands - 0.17f * scale, handsAt.z);
+            transform.position = Vector3.Lerp(transform.position, held, raised);
+            transform.rotation = Quaternion.LookRotation(root.right, Vector3.up);
+        }
+
+        void Raise(HumanBodyBones upper, HumanBodyBones lower, HumanBodyBones hand, Vector3 side)
+        {
+            Transform u = holder.GetBoneTransform(upper), l = holder.GetBoneTransform(lower), h = holder.GetBoneTransform(hand);
+            if (u == null || l == null || h == null)
+                return;
+            Vector3 up = Vector3.up, forward = holder.transform.forward;
+            Point(u, l.position, (up + side * armsOut + forward * 0.08f).normalized);
+            Point(l, h.position, (up - side * 0.12f + forward * 0.05f).normalized);
+        }
+
+        // Turns a bone so that the way to its child points `dir` (by `raised`, eased in).
+        void Point(Transform bone, Vector3 child, Vector3 dir)
+        {
+            Vector3 now = child - bone.position;
+            if (now.sqrMagnitude < 1e-6f)
+                return;
+            Quaternion turn = Quaternion.FromToRotation(now.normalized, dir);
+            bone.rotation = Quaternion.Slerp(Quaternion.identity, turn, raised) * bone.rotation;
         }
 
         // The dry ground under a place, if there is some there.
@@ -308,6 +475,9 @@ namespace Collection.Story
                 // Sitting: the back legs fold forward under it, the front ones straight.
                 if (i >= 2)
                     a = Mathf.Lerp(a, -70f, sitting);
+                // Held up: the legs hang and paddle a little.
+                if (Carried)
+                    a = Mathf.Sin(Time.time * 7f + offset + i) * 14f;
                 legs[i].localRotation = Quaternion.Euler(a, 0f, 0f);
             }
 
@@ -318,7 +488,7 @@ namespace Collection.Story
                 Mathf.Sin(Time.time * 0.4f + transform.position.z) * 20f * (1f - Mathf.Clamp01(speed)), 0f);
 
             float t = Time.time * (scared ? 5f : 2f) + transform.position.x;
-            float up = scared ? 50f : Mathf.Lerp(20f, -10f, sitting);
+            float up = Carried ? -60f : scared ? 50f : Mathf.Lerp(20f, -10f, sitting);
             tail1.localRotation = Quaternion.Euler(-up, Mathf.Sin(t) * 25f, 0f);
             tail2.localRotation = Quaternion.Euler(-10f, Mathf.Sin(t - 0.8f) * 25f, 0f);
             tail3.localRotation = Quaternion.Euler(-10f, Mathf.Sin(t - 1.6f) * 30f, 0f);

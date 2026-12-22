@@ -40,7 +40,7 @@ namespace Collection.Story.EditorTools
 
         static float level;
         static Material sand, grass, rock, stone, wood, metal, red, blue, plate, mirror, mirrorBack, tvBody, tvOff,
-            tvOn, beam, fence, cushion, catMat, roof, lamp, sky;
+            tvOn, beam, fence, catMat, roof, lamp, sky;
         static Texture2D[] flames;
         static Material flameMaterial, lampFlame, signalOff, signalOn;
         static StoryDirector director;
@@ -145,7 +145,6 @@ namespace Collection.Story.EditorTools
             }
             beam = Unlit("Laser Beam", new Color(0.45f, 1f, 0.35f));
             fence = Mat("Cat Fence", new Color(0.85f, 0.75f, 0.6f), new Color(0.6f, 0.5f, 0.38f), Pattern(6), 0.5f);
-            cushion = Mat("Cat Cushion", new Color(0.95f, 0.55f, 0.65f), new Color(0.75f, 0.35f, 0.45f), Pattern(4), 0.3f);
             catMat = Mat("Cat", Color.white, new Color(0.5f, 0.5f, 0.5f));
             roof = Mat("Storm Roof", new Color(0.55f, 0.4f, 0.32f), new Color(0.38f, 0.26f, 0.2f), Pattern(9), 0.6f);
             lamp = Unlit("Laser Lamp", new Color(1f, 1f, 0.85f));
@@ -212,13 +211,13 @@ namespace Collection.Story.EditorTools
         }
 
         // One of the lumpy rock models (RockBuilder), `size` its rough extent, solid.
-        static Transform RockModel(Transform parent, string name, Vector3 at, Vector3 size, int seed)
+        static Transform RockModel(Transform parent, string name, Vector3 at, Vector3 size, int seed, float yaw = float.NaN)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
             go.layer = parent.gameObject.layer;
             go.transform.localPosition = at;
-            go.transform.localRotation = Quaternion.Euler(0f, seed * 67f % 360f, 0f);
+            go.transform.localRotation = Quaternion.Euler(0f, float.IsNaN(yaw) ? seed * 67f % 360f : yaw, 0f);
             go.transform.localScale = size;
             Mesh mesh = RockBuilder.Load(seed);
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
@@ -642,14 +641,16 @@ namespace Collection.Story.EditorTools
 
         static void Cats(Transform root)
         {
-            OceanIsland island = Island(root, "Cat Island (Love's First Week)", CatsAt, 28f);
+            // 15% smaller than first built (the user's ask): the layout below is the old one, shrunk by `k`.
+            const float k = 0.85f;
+            OceanIsland island = Island(root, "Cat Island (Love's First Week)", CatsAt, 28f * k);
             Transform t = island.transform;
             const float top = 1f;
-            Land(t, 20f, top, grass, 44);
+            Land(t, 20f * k, top, grass, 44);
 
             // The pen: four metres square, a fence cats can't get over, open to the south with wings that
             // funnel in.
-            Transform pen = Empty(t, "Pen", new Vector3(0f, top, 9f));
+            Transform pen = Empty(t, "Pen", new Vector3(0f, top, 9f * k));
             var catPen = pen.gameObject.AddComponent<CatPen>();
             catPen.island = island;
             const float w = 4f, h = 0.9f, opening = 2f;
@@ -662,44 +663,76 @@ namespace Collection.Story.EditorTools
             Box(pen, "Wing", new Vector3(-opening * 0.5f - 1.1f, h * 0.5f, -w * 0.5f - 1.2f), new Vector3(0.12f, h, 2.6f), fence, -35f);
             Box(pen, "Wing", new Vector3(opening * 0.5f + 1.1f, h * 0.5f, -w * 0.5f - 1.2f), new Vector3(0.12f, h, 2.6f), fence, 35f);
             Box(pen, "Roof", new Vector3(0f, 1.9f, 0.6f), new Vector3(w + 0.4f, 0.15f, w * 0.7f), roof, 0f, false).gameObject.AddComponent<RoofFade>();
+            // A pad for each cat, red until one sits on it, green then.
+            catPen.padOff = signalOff;
+            catPen.padOn = signalOn;
             for (int i = 0; i < 5; i++)
             {
-                Vector3 spot = new Vector3(-1.3f + i * 0.65f, 0.02f, 1.1f - (i % 2) * 0.7f);
+                Vector3 spot = new Vector3(-1.3f + i * 0.65f, 0.02f, -0.35f - (i % 2) * 0.7f);
                 catPen.spots.Add(spot);
-                Box(pen, "Cushion", spot + Vector3.up * 0.03f, new Vector3(0.5f, 0.06f, 0.5f), cushion, i * 9f, false);
+                Transform pad = Box(pen, "Pad", spot + Vector3.up * 0.015f, new Vector3(0.5f, 0.03f, 0.5f), signalOff, 0f, false);
+                catPen.pads.Add(pad.GetComponent<MeshRenderer>());
             }
             catPen.insideCentre = new Vector3(0f, 0.6f, 0.2f);
             catPen.insideSize = new Vector3(w - 0.3f, 1.6f, w - 0.8f);
+            // Put a carried cat down: anywhere in the pen or at its mouth.
+            catPen.putTrigger = Trigger(pen, "Put Down", new Vector3(0f, 0.8f, -0.6f), 2.6f, "Put down", catPen.PutIn);
+            catPen.putTrigger.gameObject.SetActive(false);
 
+            // Three cats out and about, and two hiding (the user found one hidden by chance, stuck in a bush,
+            // and liked looking for it): each under a slab of rock, a little cave the camera can't see into,
+            // open to the beach, the cat's tail just out of it.
+            Transform caveWest = SlabCave(t, new Vector3(-12f, top, 5.5f), 180f, 70);
+            Transform caveEast = SlabCave(t, new Vector3(9.5f, top, -9.5f), 0f, 80);
+            Vector3 ringAt = t.InverseTransformPoint(caveWest.TransformPoint(new Vector3(0.75f, 0f, 0f)));
+            Vector3 slabAt = t.InverseTransformPoint(caveEast.TransformPoint(new Vector3(0.75f, 0f, 0f)));
             Color[] coats = { new Color(0.95f, 0.6f, 0.28f), new Color(0.2f, 0.2f, 0.22f), new Color(0.92f, 0.9f, 0.86f), new Color(0.6f, 0.58f, 0.6f), new Color(0.75f, 0.55f, 0.38f) };
             Color[] shades = { new Color(0.6f, 0.3f, 0.12f), new Color(0.08f, 0.08f, 0.1f), new Color(0.7f, 0.66f, 0.62f), new Color(0.35f, 0.33f, 0.36f), new Color(0.3f, 0.22f, 0.16f) };
-            Vector2[] starts = { new Vector2(-9f, -6f), new Vector2(8f, -8f), new Vector2(-12f, 5f), new Vector2(12f, 3f), new Vector2(2f, -12f) };
+            Vector3[] starts = { new Vector3(-9f, top, -6f), new Vector3(8f, top, -8f), ringAt, new Vector3(12f, top, 3f), slabAt };
             for (int i = 0; i < 5; i++)
             {
-                var catGo = new GameObject("Cat " + (i + 1));
+                bool hiding = i == 2 || i == 4;
+                Vector3 at = hiding ? starts[i] : new Vector3(starts[i].x * k, top, starts[i].z * k);
+                var catGo = new GameObject("Cat " + (i + 1) + (hiding ? " (Hiding)" : ""));
                 catGo.transform.SetParent(t, false);
-                catGo.transform.localPosition = new Vector3(starts[i].x, top, starts[i].y);
-                catGo.transform.localRotation = Quaternion.Euler(0f, i * 71f, 0f);
+                catGo.transform.localPosition = at;
+                // A hiding cat faces into its cave.
+                catGo.transform.localRotation = Quaternion.Euler(0f, hiding ? (i == 2 ? 90f : 270f) : i * 71f, 0f);
                 var cat = catGo.AddComponent<Cat>();
                 cat.material = catMat;
                 cat.colour = coats[i];
                 cat.shade = shades[i];
                 cat.pattern = Pattern(1 + i * 2);
                 cat.home = t;
-                cat.roam = 19f;
+                cat.roam = 19f * k;
                 cat.scale = 1.4f;
+                cat.hiding = hiding;
+                cat.grab = Trigger(catGo.transform, "Pick Up", new Vector3(0f, 0.4f, 0f), hiding ? 1.9f : 1.3f, "Pick up", cat.PickUp);
                 catPen.cats.Add(cat);
             }
 
-            // Things to get round: bushes and rocks.
+            // Things to get round, all the rock models.
             int seed = 50;
             foreach (var b in new[] { new Vector2(-5f, -2f), new Vector2(6f, 0f), new Vector2(-8f, 12f), new Vector2(9f, 13f), new Vector2(0f, -6f), new Vector2(-14f, -2f), new Vector2(14f, -5f) })
-                Box(t, "Bush", new Vector3(b.x, top + 0.6f, b.y), new Vector3(1.8f, 1.2f, 1.6f), grass, seed++ * 23f);
-            foreach (var r in new[] { new Vector2(-3f, 15f), new Vector2(4f, 16f), new Vector2(-11f, -11f), new Vector2(11f, -12f) })
-                Rock(t, "Rock", new Vector3(r.x, top, r.y), new Vector3(1.8f, 1.5f, 1.6f), seed++);
+                RockModel(t, "Rock", new Vector3(b.x * k, top - 0.05f, b.y * k), new Vector3(1.8f, 1.3f, 1.6f), seed++);
+            foreach (var r in new[] { new Vector2(-3f, 15f), new Vector2(4f, 16f), new Vector2(-11f, -11f) })
+                RockModel(t, "Rock", new Vector3(r.x * k, top - 0.05f, r.y * k), new Vector3(1.9f, 1.6f, 1.7f), seed++);
 
-            island.artifact = MakeArtifact(t, "cats", "Cats", "Love's First Week", new Vector3(0f, top + 2.9f, 9.6f));
+            island.artifact = MakeArtifact(t, "cats", "Cats", "Love's First Week", new Vector3(0f, top + 2.9f, 9.6f * k));
             island.hideArtifact = true;
+        }
+
+        // A slab of rock on three others, a low cave under it open towards +x (turned by `yaw`), for a cat to
+        // hide in. Its middle is the returned object's.
+        static Transform SlabCave(Transform parent, Vector3 at, float yaw, int seed)
+        {
+            Transform cave = Empty(parent, "Slab Cave", at);
+            cave.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            RockModel(cave, "Slab Foot", new Vector3(0f, -0.05f, 1.05f), new Vector3(1.6f, 1.1f, 1f), seed, 0f);
+            RockModel(cave, "Slab Foot", new Vector3(0f, -0.05f, -1.05f), new Vector3(1.6f, 1.1f, 1f), seed + 1, 0f);
+            RockModel(cave, "Slab Foot", new Vector3(-1.1f, -0.05f, 0f), new Vector3(0.9f, 1.1f, 1.4f), seed + 2, 0f);
+            RockModel(cave, "Slab", new Vector3(-0.2f, 0.95f, 0f), new Vector3(2.8f, 0.55f, 3.2f), seed + 3, 0f);
+            return cave;
         }
 
         // ================================================================================================ flying island
