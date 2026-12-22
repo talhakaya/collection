@@ -9,8 +9,9 @@ namespace Collection.Story
     //   not on it (further than `radius` from this object). Free order: all five are pointed to at once.
     //
     //   `hideArtifact`: the artifact is not there until the puzzle is solved (Solve, called by the island's
-    //   puzzle), then comes up out of `revealFrom` with a little light. Once won it follows the character as any
-    //   artifact does, so solving is never asked for again.
+    //   puzzle), then comes up out of the ground (or grows, `revealGrowing`). Solving is kept in the slot, so the
+    //   puzzle stays done and the artifact out after its game is left unwon; once won it follows the character
+    //   as any artifact does.
     [RequireComponent(typeof(QuestTarget))]
     public class OceanIsland : MonoBehaviour
     {
@@ -30,6 +31,10 @@ namespace Collection.Story
 
         public bool Solved { get; private set; }
         public bool Won => artifact != null && artifact.Won;
+        // Solved before, in this slot, or its artifact won: the puzzle is shown done and the artifact out (for
+        // the puzzles as they start, so that leaving the game unwon does not set the puzzle again).
+        public bool SolvedBefore => Won || (artifact != null && StoryMemory.Is(SolvedMemory, "yes"));
+        string SolvedMemory => artifact.id + " island solved";
         public bool PlayerOn
         {
             get
@@ -54,7 +59,7 @@ namespace Collection.Story
             StoryDirector director = FindFirstObjectByType<StoryDirector>();
             if (director != null)
                 director.pointToArtifacts = false;
-            Solved = Won;
+            Solved = SolvedBefore;
             if (hideArtifact && !Solved && artifact != null)
                 artifact.gameObject.SetActive(false);
         }
@@ -75,6 +80,8 @@ namespace Collection.Story
             if (Solved)
                 return;
             Solved = true;
+            if (artifact != null)
+                StoryMemory.Set(SolvedMemory, "yes");
             if (solvedSound != null)
                 AudioSource.PlayClipAtPoint(solvedSound, artifact != null ? artifact.transform.position : transform.position);
             if (hideArtifact && artifact != null && !artifact.Won)

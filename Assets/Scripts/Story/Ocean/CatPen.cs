@@ -34,7 +34,7 @@ namespace Collection.Story
 
         void Start()
         {
-            if (island != null && island.Won)
+            if (island != null && island.SolvedBefore)
                 foreach (Cat cat in cats)
                     cat.SitAt(transform.TransformPoint(spots[caught++ % spots.Count]));
         }

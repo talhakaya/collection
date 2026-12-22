@@ -87,7 +87,10 @@ namespace Games.SlimeFight
 					{
 						if (slideCounter >= cutscene2_0.Count)
 						{
-							Collection.Controls.GlobalInputManager.ReturnToMainMenu(); // In the collection: was Application.Quit()
+							// In the collection: was Application.Quit(). The game's end, which in the story
+							// mode is what wins its artifact.
+							if (!Collection.Story.StoryGames.Finish())
+								Collection.Controls.GlobalInputManager.ReturnToMainMenu();
 						}
 						else
 						{

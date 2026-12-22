@@ -46,7 +46,7 @@ namespace Collection.Story
         {
             life = lifeInRain;
             PutBack();
-            if (island != null && island.Won)
+            if (island != null && island.SolvedBefore)
                 foreach (Brazier brazier in braziers)
                     brazier.Light(false);
         }

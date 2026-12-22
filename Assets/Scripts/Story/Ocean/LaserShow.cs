@@ -41,7 +41,7 @@ namespace Collection.Story
         {
             if (view != null)
                 view.gameObject.SetActive(false);
-            lit = island != null && island.Won ? lights.Length : 0;
+            lit = island != null && island.SolvedBefore ? lights.Length : 0;
             for (int i = 0; i < lights.Length; i++)
                 SetLight(i, i < lit);
         }

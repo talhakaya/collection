@@ -32,7 +32,7 @@ namespace Collection.Story
 
         void Start()
         {
-            if (island != null && island.Won)
+            if (island != null && island.SolvedBefore)
                 foreach (LaserTV tv in televisions)
                     tv.SwitchOn(false);
         }
