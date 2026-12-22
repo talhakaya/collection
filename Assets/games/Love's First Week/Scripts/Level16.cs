@@ -320,6 +320,8 @@ namespace Games.LovesFirstWeek
 
 		public override void nextLevel()
 		{
+			// In the collection: played from the story, the game is done here, at THE END.
+			if (Collection.Story.StoryGames.Finish()) return;
 			base.nextLevel();
 			FlxG.switchState(new Menu());
 		}

@@ -1041,7 +1041,8 @@ namespace Games.PenisCloner
 			canvasObject.transform.SetParent(transform, false);
 			Canvas canvas = canvasObject.GetComponent<Canvas>();
 			canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-			canvas.sortingOrder = 0;
+			// Under the collection's own screens (pause, artifact gathered): at 0 it covered them.
+			canvas.sortingOrder = -100;
 
 			// The page behind the picture: the game's background colour, edge to edge.
 			var backdropObject = new GameObject("Backdrop", typeof(RectTransform), typeof(Image));

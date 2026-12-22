@@ -256,6 +256,8 @@ namespace Games.GarbagePeople
 			var canvasObject = new UnityEngine.GameObject("Screen", typeof(Canvas));
 			canvasObject.transform.SetParent(transform, false);
 			canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+			// Under the collection's own screens (pause, artifact gathered): at 0 it covered them.
+			canvasObject.GetComponent<Canvas>().sortingOrder = -100;
 			var imageObject = new UnityEngine.GameObject("Picture", typeof(RectTransform), typeof(RawImage));
 			imageObject.transform.SetParent(canvasObject.transform, false);
 			screen = imageObject.GetComponent<RawImage>();
@@ -278,7 +280,8 @@ namespace Games.GarbagePeople
 
 			// In the collection: the game steps itself on real time, so the pause screen's
 			// stopping of Unity's time does not stop it. This does.
-			if (Collection.UI.PauseMenu.Paused)
+			// Nor the story's artifact screen's (StoryGames), which stops the game under it.
+			if (Collection.UI.PauseMenu.Paused || Time.timeScale == 0f)
 			{
 				return;
 			}

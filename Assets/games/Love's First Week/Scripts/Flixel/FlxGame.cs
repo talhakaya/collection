@@ -172,7 +172,8 @@ namespace Games.LovesFirstWeek
 			canvasObject.transform.SetParent(transform, false);
 			Canvas canvas = canvasObject.GetComponent<Canvas>();
 			canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-			canvas.sortingOrder = 0;
+			// Under the collection's own screens (pause, artifact gathered): at 0 it covered them.
+			canvas.sortingOrder = -100;
 
 			var imageObject = new GameObject("Picture", typeof(RectTransform), typeof(RawImage));
 			imageObject.transform.SetParent(canvasObject.transform, false);

@@ -156,7 +156,9 @@ namespace Games.Herbie
 									}
 									else
 									{
-										if (TaloketoInputManager.GetButtonDown("Select"))
+										// In the collection: THE END (either ending) wins the artifact in the story mode; otherwise
+										// Select starts the game again, as it did.
+										if (!Collection.Story.StoryGames.Finish() && TaloketoInputManager.GetButtonDown("Select"))
 										{
 											SceneManager.LoadScene(SceneManager.GetActiveScene().path);
 										}

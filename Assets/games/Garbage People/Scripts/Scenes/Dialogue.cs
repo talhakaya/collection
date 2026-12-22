@@ -103,6 +103,11 @@ namespace Games.GarbagePeople
 
 		private void dialogueEnd()
 		{
+			// In the collection: the game is long, so in the story mode its artifact is won after the first
+			// level, its store and this dialogue, just before the second level (the city). The city starts
+			// under the artifact screen, for continuing.
+			if (dialogueNextScene == "city")
+				Collection.Story.StoryGames.Finish();
 			scene.start(dialogueNextScene);
 		}
 	}

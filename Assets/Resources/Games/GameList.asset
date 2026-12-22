@@ -198,7 +198,7 @@ MonoBehaviour:
     soundClips: []
     year: 0
     artifactMinutes: 0
-    continueAfterArtifact: 0
+    continueAfterArtifact: 1
     entryScene: {fileID: 102900000, guid: 9fd338929497c8a47ba50a9610f50c18, type: 3}
     entryScenePath: Assets/games/Garbage People/main.unity
   - gameName: Herbie

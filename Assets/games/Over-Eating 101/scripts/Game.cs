@@ -128,6 +128,11 @@ namespace Games.OverEating101
 			main.SetActive (false);
 			menu.SetActive (true);
 
+			// In the collection: after the last rule's round the lesson is over ("You'll die alone."), which in
+			// the story mode wins its artifact, once that has been read.
+			if (ruleNo >= rules.Length - 1)
+				Collection.Story.StoryGames.Finish(3f);
+
 		}
 
 		GameObject food(float x, float y)
