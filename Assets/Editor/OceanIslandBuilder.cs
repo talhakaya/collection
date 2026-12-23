@@ -31,11 +31,15 @@ namespace Collection.Story.EditorTools
         const int CeilingLayer = 10;
 
         // Where the islands are (x, z), round the start island (about (0, 45); the fall into the sea is at (0, 0)), and how high the flying one floats.
+        // A star pointing down (the user's ask): the labyrinth and laser islands its top points, the storm and cat
+        // islands out to the sides, the flying island its bottom point (the sea floor ends at z -95). The flying
+        // island is turned round, so its lift faces the middle.
         static readonly Vector2 MazeAt = new Vector2(-62f, 78f);
         static readonly Vector2 LaserAt = new Vector2(62f, 78f);
-        static readonly Vector2 StormAt = new Vector2(72f, -42f);
-        static readonly Vector2 CatsAt = new Vector2(-70f, -40f);
-        static readonly Vector2 SkyAt = new Vector2(0f, 106f);
+        static readonly Vector2 StormAt = new Vector2(88f, -24f);
+        static readonly Vector2 CatsAt = new Vector2(-88f, -24f);
+        static readonly Vector2 SkyAt = new Vector2(0f, -75f);
+        const float SkyYaw = 180f;
         const float SkyHeight = 36f;
 
         static float level;
@@ -256,11 +260,12 @@ namespace Collection.Story.EditorTools
             return land;
         }
 
-        static OceanIsland Island(Transform root, string name, Vector2 at, float radius, float height = 0f)
+        static OceanIsland Island(Transform root, string name, Vector2 at, float radius, float height = 0f, float yaw = 0f)
         {
             var go = new GameObject(name);
             go.transform.SetParent(root, false);
             go.transform.position = new Vector3(at.x, level + height, at.y);
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             var target = go.AddComponent<QuestTarget>();
             target.colour = new Color(1f, 0.95f, 0.8f, 0.95f);
             target.height = 3f;
@@ -788,7 +793,7 @@ namespace Collection.Story.EditorTools
 
         static void Sky(Transform root)
         {
-            OceanIsland island = Island(root, "Flying Island (Herbie)", SkyAt, 26f, SkyHeight);
+            OceanIsland island = Island(root, "Flying Island (Herbie)", SkyAt, 26f, SkyHeight, SkyYaw);
             Transform t = island.transform;
 
             // The outside: a flat top with the hole in its middle (grass), under it a rocky cone down to a hole
