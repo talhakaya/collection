@@ -11,6 +11,9 @@ namespace Collection.Story
     // Under anything (a roof, a rock: something over it within `coverHeight`) it burns up again. Into the sea:
     // out at once. Off the island it goes back to its stand.
     //
+    // A bar over it (`meter`) shows how long it has left: emptying in the rain, filling under cover; shown only
+    // while it is carried burning. (The user found it hard to tell how long they could stay out in the rain.)
+    //
     // Every brazier lit: the island is solved.
     public class StormTorch : MonoBehaviour
     {
@@ -23,7 +26,7 @@ namespace Collection.Story
         public List<Brazier> braziers = new List<Brazier>();
         [Tooltip("Fires that are always lit, to light it from (the campfire).")]
         public List<Fire> alwaysLit = new List<Fire>();
-        public float lifeInRain = 3.5f;
+        public float lifeInRain = 5f;
         public float runningTimes = 2f;
         public float coverHeight = 12f;
         [Tooltip("This near a fire (m): catches from it, or lights it.")]
@@ -31,6 +34,12 @@ namespace Collection.Story
         [Tooltip("Held in the hand: where, from the hand bone, and how it leans from upright (degrees, the character's way).")]
         public Vector3 inHand = new Vector3(0f, 0.05f, 0.03f);
         public Vector3 inHandTurn = new Vector3(12f, 0f, 0f);
+        [Header("Meter")]
+        public Transform meter;
+        [Tooltip("The bar's fill, a unit wide in the meter's space, shortened from the right as it burns down.")]
+        public Transform meterFill;
+        [Tooltip("How high over the character's middle it is (m): over the head.")]
+        public float meterAbove = 1.75f;
         public AudioClip catchSound;
         public AudioClip outSound;
 
@@ -44,6 +53,9 @@ namespace Collection.Story
 
         void Start()
         {
+            // Its own, not under the torch: in the hand it would take the hand bone's scale.
+            if (meter != null)
+                meter.SetParent(null, true);
             life = lifeInRain;
             PutBack();
             if (island != null && island.SolvedBefore)
@@ -171,12 +183,34 @@ namespace Collection.Story
         // Held upright in the fist whatever the hand is doing (the walk swings it).
         void LateUpdate()
         {
-            if (!carried || hand == null)
+            if (carried && hand != null)
+            {
+                transform.position = hand.position + hand.rotation * inHand;
+                Vector3 facing = hand.root.forward;
+                facing.y = 0f;
+                transform.rotation = Quaternion.LookRotation(facing.sqrMagnitude > 0.001f ? facing : Vector3.forward) * Quaternion.Euler(inHandTurn);
+            }
+            ShowMeter();
+        }
+
+        void ShowMeter()
+        {
+            if (meter == null)
                 return;
-            transform.position = hand.position + hand.rotation * inHand;
-            Vector3 facing = hand.root.forward;
-            facing.y = 0f;
-            transform.rotation = Quaternion.LookRotation(facing.sqrMagnitude > 0.001f ? facing : Vector3.forward) * Quaternion.Euler(inHandTurn);
+            bool shown = carried && lit;
+            if (meter.gameObject.activeSelf != shown)
+                meter.gameObject.SetActive(shown);
+            if (!shown)
+                return;
+            Camera view = Camera.main;
+            // Over the head, facing the camera.
+            PlayerMovement player = PlayerMovement.Current;
+            meter.position = (player != null ? player.transform.position : transform.position) + Vector3.up * meterAbove;
+            if (view != null)
+                meter.rotation = view.transform.rotation;
+            float left = Mathf.Clamp01(life / lifeInRain);
+            meterFill.localScale = new Vector3(left, 1f, 0.001f);
+            meterFill.localPosition = new Vector3((left - 1f) * 0.5f, 0f, -0.01f);
         }
 
         bool Near(Vector3 fireAt, Vector3 at)

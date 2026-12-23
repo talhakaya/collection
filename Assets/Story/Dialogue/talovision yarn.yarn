@@ -464,6 +464,53 @@ Therapist: now.
 Therapist: let's sail.
 ===
 
+title: LabyrinthArrive
+---
+// The labyrinth island's artifact (Garbage People), unseen, as the character first sets foot there. Placeholder lines.
+???: hello?
+???: is someone there?
+???: I'm stuck in the middle of these walls.
+???: they move when you step on the plates.
+???: find your way to me.
+===
+
+title: LaserArrive
+---
+// The laser island's artifact (Slime Fight), unseen, as the character first sets foot there. Placeholder lines.
+???: psst.
+???: down here. well, I will be.
+???: turn the mirrors and get the light to the televisions.
+???: every screen that comes on brings me closer.
+===
+
+title: StormArrive
+---
+// The storm island's artifact (Over-Eating 101), unseen, as the character first sets foot there. Placeholder lines.
+???: it's so dark.
+???: light every brazier and I'll show myself.
+???: there's a torch by the campfire.
+???: the rain puts it out, so stay under the roofs when you can.
+???: under a roof it burns back up.
+===
+
+title: CatsArrive
+---
+// The cat island's artifact (Love's First Week), unseen, as the character first sets foot there. Placeholder lines.
+???: meow.
+???: sorry. habit.
+???: the cats are all over the island.
+???: pick them up and put them in the pen.
+???: some of them are good at hiding.
+===
+
+title: FlyingArrive
+---
+// The flying island's artifact (Herbie), unseen, as the character first steps on the lift's islet. Placeholder lines.
+???: up here!
+???: take the lift up, then find your way down inside.
+???: mind your step, it's a long way down.
+===
+
 title: OceanBoss
 ---
 // On the couch, before the ocean's boss (Nykrig). The ocean level isn't built yet.

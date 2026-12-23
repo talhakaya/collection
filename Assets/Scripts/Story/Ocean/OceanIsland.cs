@@ -85,10 +85,17 @@ namespace Collection.Story
             if (solvedSound != null)
                 AudioSource.PlayClipAtPoint(solvedSound, artifact != null ? artifact.transform.position : transform.position);
             if (hideArtifact && artifact != null && !artifact.Won)
-                StartCoroutine(Reveal());
+            {
+                // Watched, if the island has its moments (IslandMoments); otherwise just coming out.
+                if (TryGetComponent(out IslandMoments moments) && moments.showReveal && moments.view != null)
+                    moments.ShowReveal();
+                else
+                    StartCoroutine(Reveal());
+            }
         }
 
-        IEnumerator Reveal()
+        // The artifact coming out (for IslandMoments to watch).
+        public IEnumerator Reveal()
         {
             Transform thing = artifact.transform;
             if (revealGrowing)

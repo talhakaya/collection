@@ -32,13 +32,14 @@ namespace Collection.Story.EditorTools
 
         // Where the islands are (x, z), round the start island (about (0, 45); the fall into the sea is at (0, 0)), and how high the flying one floats.
         // A star pointing down (the user's ask): the labyrinth and laser islands its top points, the storm and cat
-        // islands out to the sides, the flying island its bottom point (the sea floor ends at z -95). The flying
+        // islands out to the sides, the flying island its bottom point. All about 10 m of sea or more inside the
+        // barrier round the level (14 m in from the sea floor's edges: x ±106, z -81..131). The flying
         // island is turned round, so its lift faces the middle.
         static readonly Vector2 MazeAt = new Vector2(-62f, 78f);
         static readonly Vector2 LaserAt = new Vector2(62f, 78f);
-        static readonly Vector2 StormAt = new Vector2(88f, -24f);
-        static readonly Vector2 CatsAt = new Vector2(-88f, -24f);
-        static readonly Vector2 SkyAt = new Vector2(0f, -75f);
+        static readonly Vector2 StormAt = new Vector2(68f, -18f);
+        static readonly Vector2 CatsAt = new Vector2(-68f, -18f);
+        static readonly Vector2 SkyAt = new Vector2(0f, -58f);
         const float SkyYaw = 180f;
         const float SkyHeight = 36f;
 
@@ -46,7 +47,7 @@ namespace Collection.Story.EditorTools
         static Material sand, grass, rock, stone, wood, metal, red, blue, plate, mirror, mirrorBack, tvBody, tvOff,
             tvOn, beam, fence, catMat, roof, lamp, sky;
         static Texture2D[] flames;
-        static Material flameMaterial, lampFlame, signalOff, signalOn;
+        static Material flameMaterial, lampFlame, signalOff, signalOn, meterBack, meterFill;
         static StoryDirector director;
 
         [MenuItem("Collection/Story/Build Ocean Islands")]
@@ -155,6 +156,8 @@ namespace Collection.Story.EditorTools
             lamp = Unlit("Laser Lamp", new Color(1f, 1f, 0.85f));
             signalOff = Unlit("Signal Red", new Color(0.75f, 0.12f, 0.1f));
             signalOn = Unlit("Signal Green", new Color(0.3f, 1f, 0.35f));
+            meterBack = Unlit("Torch Meter Back", new Color(0.08f, 0.07f, 0.06f));
+            meterFill = Unlit("Torch Meter Fill", new Color(1f, 0.62f, 0.15f));
             sky = Mat("Sky Island", new Color(0.62f, 0.78f, 0.5f), new Color(0.42f, 0.56f, 0.34f), Pattern(9), 1.2f, false);
             flames = new Texture2D[5];
             for (int i = 0; i < 5; i++)
@@ -231,6 +234,14 @@ namespace Collection.Story.EditorTools
             collider.sharedMesh = mesh;
             collider.convex = true;
             return go.transform;
+        }
+
+        // A rock model made `size` metres across, high and deep, whatever its mesh's own size (the meshes are
+        // about 1.2 m across and only half a metre high: scaled as RockModel does, a tall size came out squat).
+        static Transform RockFit(Transform parent, string name, Vector3 at, Vector3 size, int seed, float yaw = float.NaN)
+        {
+            Vector3 mesh = RockBuilder.Load(seed).bounds.size;
+            return RockModel(parent, name, at, new Vector3(size.x / mesh.x, size.y / mesh.y, size.z / mesh.z), seed, yaw);
         }
 
         static Transform Rock(Transform parent, string name, Vector3 at, Vector3 size, int seed)
@@ -502,6 +513,7 @@ namespace Collection.Story.EditorTools
             maze.artifact = artifact;
             island.artifact = artifact;
             island.hideArtifact = false;
+            Moments(island, "LabyrinthArrive", artifact.transform, 17f);
         }
 
         // ================================================================================================ laser
@@ -612,6 +624,8 @@ namespace Collection.Story.EditorTools
             island.hideArtifact = true;
             Cylinder(t, "Artifact Plinth", new Vector3(0f, top, -12.5f), 0.9f, 0.3f, stone);
             island.revealGrowing = true;
+            // Its reveal is LaserShow's, after the last light.
+            Moments(island, "LaserArrive", island.artifact.transform, 17f).showReveal = false;
 
             // The moments as each television comes on (LaserShow): its camera, and three signal lights behind
             // the plinth that go from red to green, one per television.
@@ -689,10 +703,26 @@ namespace Collection.Story.EditorTools
             Shelter("Shelter North West", new Vector2(-10f, 6f), new Vector2(3f, 3f), 20f);
             Shelter("Shelter North East", new Vector2(11f, 6f), new Vector2(3f, 3f), -15f);
             Shelter("Shelter North", new Vector2(2f, 8f), new Vector2(3f, 3f), 5f);
-            // The middle: a big rock arch, where the artifact comes up.
-            Rock(t, "Arch Foot", new Vector3(-2.2f, top, 0f), new Vector3(1.2f, 3.2f, 2.6f), 7);
-            Rock(t, "Arch Foot", new Vector3(2.2f, top, 0f), new Vector3(1.2f, 3.2f, 2.6f), 9);
-            Box(t, "Arch Top", new Vector3(0f, top + 3.1f, 0f), new Vector3(5.6f, 0.9f, 3f), rock).gameObject.AddComponent<RoofFade>();
+            // The middle: a ring of standing stones, some with stones laid across their tops (as Stonehenge; the
+            // user's ask), where the artifact comes up. Wide gaps, so it is seen from any side.
+            const int uprights = 7;
+            const float ringRadius = 4.2f;
+            var uprightAt = new Vector3[uprights];
+            for (int i = 0; i < uprights; i++)
+            {
+                float a = (i + 0.5f) * Mathf.PI * 2f / uprights;
+                uprightAt[i] = new Vector3(Mathf.Sin(a) * ringRadius, top - 0.1f, Mathf.Cos(a) * ringRadius);
+                float yaw = a * Mathf.Rad2Deg;
+                RockFit(t, "Standing Stone", uprightAt[i], new Vector3(1.4f, 4f + (i % 3) * 0.3f, 1f), 90 + i, yaw);
+            }
+            // Lintels across three pairs.
+            foreach (int i in new[] { 0, 2, 4 })
+            {
+                Vector3 a = uprightAt[i], b = uprightAt[(i + 1) % uprights];
+                Vector3 mid = (a + b) * 0.5f;
+                float yaw = Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg - 90f;
+                RockFit(t, "Lintel", new Vector3(mid.x, top + 3.75f, mid.z), new Vector3((a - b).magnitude + 1.2f, 0.75f, 1.1f), 100 + i, yaw);
+            }
 
             var torch = Empty(t, "Torch", Vector3.zero).gameObject.AddComponent<StormTorch>();
             torch.island = island;
@@ -705,6 +735,15 @@ namespace Collection.Story.EditorTools
             Box(torch.transform, "Head", new Vector3(0f, 0.55f, 0f), new Vector3(0.11f, 0.12f, 0.11f), roof, 0f, false);
             torch.fire = MakeFire(torch.transform, "Torch Fire", new Vector3(0f, 0.6f, 0f), 0.55f);
             torch.takeTrigger = Trigger(stand, "Take Torch", new Vector3(0f, 1f, 0f), 1.4f, "Take torch", torch.Take);
+            // How long it has left in the rain: a bar over it, emptying in the rain and filling under cover.
+            Transform meter = Empty(torch.transform, "Meter", Vector3.zero);
+            meter.localScale = new Vector3(1.1f, 0.15f, 1f);
+            Transform back = Box(meter, "Back", Vector3.zero, new Vector3(1.08f, 1.5f, 0.001f), meterBack, 0f, false);
+            Transform fill = Box(meter, "Fill", new Vector3(0f, 0f, -0.01f), new Vector3(1f, 1f, 0.001f), meterFill, 0f, false);
+            foreach (Transform bar in new[] { back, fill })
+                bar.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            torch.meter = meter;
+            torch.meterFill = fill;
             torch.alwaysLit.Add(campfire);
 
             Vector2[] braziers = { new Vector2(-13f, -3f), new Vector2(13f, -1f), new Vector2(-6f, 13f), new Vector2(9f, 12f) };
@@ -721,11 +760,16 @@ namespace Collection.Story.EditorTools
             }
 
             int seed = 20;
-            foreach (var r in new[] { new Vector2(-16f, 4f), new Vector2(16f, 10f), new Vector2(-3f, -6f), new Vector2(6f, 3f), new Vector2(-14f, 12f), new Vector2(14f, -9f) })
-                Rock(t, "Rock", new Vector3(r.x, top, r.y), new Vector3(1.6f, 1.3f, 1.5f), seed++);
+            // Lone standing stones about the island (rocks to hide behind from nothing, but they look the part).
+            foreach (var r in new[] { new Vector2(-16f, 4f), new Vector2(16f, 10f), new Vector2(-3f, -7f), new Vector2(7f, 3.5f), new Vector2(-14f, 12f), new Vector2(14f, -9f) })
+                RockFit(t, "Standing Stone", new Vector3(r.x, top - 0.1f, r.y), new Vector3(1.2f, 2.6f + (seed % 3) * 0.5f, 0.9f), seed++);
 
             island.artifact = MakeArtifact(t, "storm", "Storm", "Over-Eating 101", new Vector3(0f, top + 1f, 0f));
             island.hideArtifact = true;
+            IslandMoments stormMoments = Moments(island, "StormArrive", island.artifact.transform, 22f);
+            // From high enough to see over the standing stones into the ring.
+            stormMoments.viewDistance = 9f;
+            stormMoments.viewHeight = 7.5f;
         }
 
         // ================================================================================================ cats
@@ -813,6 +857,32 @@ namespace Collection.Story.EditorTools
             // pen's roof, out of reach).
             island.artifact = MakeArtifact(t, "cats", "Cats", "Love's First Week", new Vector3(0f, top + 1f, 9f * k - 4.7f));
             island.hideArtifact = true;
+            Moments(island, "CatsArrive", island.artifact.transform, 20f * k);
+        }
+
+        // The island's moments (IslandMoments): arriving, the artifact unseen speaks (Yarn node `node`, as "???"),
+        // looked at from `spot`; and the artifact's coming out, watched.
+        static IslandMoments Moments(OceanIsland island, string node, Transform spot, float arriveRadius)
+        {
+            var moments = island.gameObject.AddComponent<IslandMoments>();
+            moments.spot = spot;
+            moments.arriveRadius = arriveRadius;
+            var camera = Empty(island.transform, "Moments Camera", new Vector3(0f, 6f, -20f));
+            moments.view = camera.gameObject.AddComponent<Unity.Cinemachine.CinemachineCamera>();
+            var lens = moments.view.Lens;
+            lens.FieldOfView = 40f;
+            moments.view.Lens = lens;
+            camera.gameObject.SetActive(false);
+            var voice = new GameObject("Voice").AddComponent<NPCTrigger>();
+            voice.transform.SetParent(island.transform, false);
+            voice.conversation = node;
+            voice.prompt = "";
+            voice.uiPromptParent = voice.transform;
+            if (voice.onActivate == null) voice.onActivate = new UnityEvent();
+            if (voice.onConversationStart == null) voice.onConversationStart = new UnityEvent();
+            if (voice.onConversationEnd == null) voice.onConversationEnd = new UnityEvent();
+            moments.voice = voice;
+            return moments;
         }
 
         // A slab of rock on three others, a low cave under it open towards +x (turned by `yaw`), for a cat to
@@ -1059,6 +1129,8 @@ namespace Collection.Story.EditorTools
             foreach (Transform part in island.artifact.GetComponentsInChildren<Transform>(true))
                 part.gameObject.layer = CaveLayer;
             island.hideArtifact = false;
+            // Arriving is on the lift's islet, at sea level: the voice from up on the island, by the hole.
+            Moments(island, "FlyingArrive", Empty(t, "Voice Spot", new Vector3(0f, 0.5f, 0f)), 21f);
 
             // The way out at the bottom, shut until the artifact has been touched.
             Transform hatchT = Cylinder(inside, "Hatch", new Vector3(0f, ShaftFloor - 0.15f, 0f), 1.75f, 0.2f, metal);
