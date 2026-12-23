@@ -74,6 +74,7 @@ namespace Collection.Story.EditorTools
             Storm(root);
             Cats(root);
             Sky(root);
+            PaintSeaFloor(root);
 
             EditorUtility.SetDirty(director);
             EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
@@ -237,6 +238,73 @@ namespace Collection.Story.EditorTools
             Transform r = Box(parent, name, at + Vector3.up * (size.y * 0.4f), size, rock, seed * 37f % 360f);
             r.localRotation = Quaternion.Euler(seed * 13f % 20f - 10f, seed * 37f % 360f, seed * 7f % 16f - 8f);
             return r;
+        }
+
+        // The sea floor (the terrain) painted to show how far land is: sand out to `SandOut` metres past each
+        // island's shore (with a soft edge), grass further out, which reads as deep sea through the water (the
+        // user's ask). Under the flying island too, round its footprint, as well as round the lift's islet.
+        const float SandOut = 15f, SandSoft = 5f;
+        const string SandLayer = "Island Sand", DeepLayer = "GrassFieldLayer";
+
+        static void PaintSeaFloor(Transform root)
+        {
+            Terrain terrain = Terrain.activeTerrain;
+            if (terrain == null)
+                return;
+            TerrainData data = terrain.terrainData;
+            int sandAt = System.Array.FindIndex(data.terrainLayers, l => l != null && l.name == SandLayer);
+            int deepAt = System.Array.FindIndex(data.terrainLayers, l => l != null && l.name == DeepLayer);
+            if (sandAt < 0 || deepAt < 0)
+            {
+                Debug.LogWarning("Build Ocean Islands: the sea floor's layers were not found; not painted.");
+                return;
+            }
+
+            // Each shore as a circle: where a piece of land's profile comes down through the water's level.
+            var shores = new List<Vector3>();
+            foreach (LatheLand land in root.GetComponentsInChildren<LatheLand>())
+            {
+                if (land.gameObject.name != "Land" || land.profile == null)
+                    continue;
+                float top = land.transform.position.y - level;
+                float shore = 0f;
+                for (int i = 1; i < land.profile.Length; i++)
+                {
+                    Vector2 a = land.profile[i - 1], b = land.profile[i];
+                    if (a.y + top >= 0f && b.y + top < 0f)
+                    {
+                        shore = Mathf.Lerp(a.x, b.x, (a.y + top) / (a.y - b.y));
+                        break;
+                    }
+                }
+                if (shore > 0f)
+                    shores.Add(new Vector3(land.transform.position.x, land.transform.position.z, shore));
+            }
+            shores.Add(new Vector3(SkyAt.x, SkyAt.y, 15.6f));
+
+            int size = data.alphamapResolution;
+            int layers = data.alphamapLayers;
+            var maps = new float[size, size, layers];
+            Vector3 origin = terrain.transform.position;
+            for (int z = 0; z < size; z++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float wx = origin.x + (x + 0.5f) / size * data.size.x;
+                    float wz = origin.z + (z + 0.5f) / size * data.size.z;
+                    float sand = 0f;
+                    foreach (Vector3 c in shores)
+                    {
+                        float past = new Vector2(wx - c.x, wz - c.y).magnitude - c.z;
+                        sand = Mathf.Max(sand, 1f - Mathf.SmoothStep(0f, 1f, (past - (SandOut - SandSoft)) / SandSoft));
+                    }
+                    maps[z, x, sandAt] = sand;
+                    maps[z, x, deepAt] = 1f - sand;
+                }
+            }
+            Undo.RegisterCompleteObjectUndo(data, "Paint sea floor");
+            data.SetAlphamaps(0, 0, maps);
+            EditorUtility.SetDirty(data);
         }
 
         // A piece of land: round, the top `top` metres over the water, flat out to `radius`, then a beach down
