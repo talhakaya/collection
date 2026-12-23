@@ -308,24 +308,42 @@ namespace Collection.Story.EditorTools
         }
 
         // A piece of land: round, the top `top` metres over the water, flat out to `radius`, then a beach down
-        // into the sea.
+        // into the sea. Grass islands (`material` not sand) get a sandy beach: the last `BeachWidth` metres of the
+        // top and the slope down are a second piece in sand, with the same wobble so the two meet (the user's ask).
+        const float BeachWidth = 3f;
         static LatheLand Land(Transform parent, float radius, float top, Material material, int seed, float wobble = 1.2f)
         {
-            var go = new GameObject("Land", typeof(MeshFilter), typeof(MeshRenderer));
-            go.transform.SetParent(parent, false);
-            go.layer = parent.gameObject.layer;
-            go.GetComponent<MeshRenderer>().sharedMaterial = material;
-            var land = go.AddComponent<LatheLand>();
-            land.profile = new[]
+            LatheLand Piece(string pieceName, Material pieceMaterial, Vector2[] profile)
             {
-                new Vector2(0f, top), new Vector2(radius * 0.5f, top), new Vector2(radius, top), new Vector2(radius + 3f, top * 0.35f),
+                var go = new GameObject(pieceName, typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(parent, false);
+                go.layer = parent.gameObject.layer;
+                go.GetComponent<MeshRenderer>().sharedMaterial = pieceMaterial;
+                var piece = go.AddComponent<LatheLand>();
+                piece.profile = profile;
+                piece.seed = seed;
+                piece.wobble = wobble;
+                piece.sides = 64;
+                piece.Build();
+                return piece;
+            }
+            var slope = new[]
+            {
+                new Vector2(radius, top), new Vector2(radius + 3f, top * 0.35f),
                 new Vector2(radius + 8f, -1.6f), new Vector2(radius + 14f, -9f), new Vector2(radius + 18f, -24f),
             };
-            land.seed = seed;
-            land.wobble = wobble;
-            land.sides = 64;
-            land.Build();
-            return land;
+            if (material == sand)
+            {
+                var whole = new List<Vector2> { new Vector2(0f, top), new Vector2(radius * 0.5f, top) };
+                whole.AddRange(slope);
+                return Piece("Land", material, whole.ToArray());
+            }
+            float edge = radius - BeachWidth;
+            Piece("Grass", material, new[] { new Vector2(0f, top), new Vector2(edge * 0.5f, top), new Vector2(edge, top) });
+            // Named Land: the sea floor's painting looks for the shore in it.
+            var beach = new List<Vector2> { new Vector2(edge, top) };
+            beach.AddRange(slope);
+            return Piece("Land", sand, beach.ToArray());
         }
 
         static OceanIsland Island(Transform root, string name, Vector2 at, float radius, float height = 0f, float yaw = 0f)
