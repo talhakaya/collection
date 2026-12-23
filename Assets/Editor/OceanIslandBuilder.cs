@@ -718,7 +718,9 @@ namespace Collection.Story.EditorTools
             foreach (var r in new[] { new Vector2(-3f, 15f), new Vector2(4f, 16f), new Vector2(-11f, -11f) })
                 RockModel(t, "Rock", new Vector3(r.x * k, top - 0.05f, r.y * k), new Vector3(1.9f, 1.6f, 1.7f), seed++);
 
-            island.artifact = MakeArtifact(t, "cats", "Cats", "Love's First Week", new Vector3(0f, top + 2.9f, 9.6f * k));
+            // On the ground in front of the pen's mouth, coming up out of it once every cat is in (it was over the
+            // pen's roof, out of reach).
+            island.artifact = MakeArtifact(t, "cats", "Cats", "Love's First Week", new Vector3(0f, top + 1f, 9f * k - 4.7f));
             island.hideArtifact = true;
         }
 
