@@ -509,6 +509,16 @@ namespace Collection.Story.EditorTools
             maze.plateSize = 1.7f;
             maze.sink = height + 0.3f;
 
+            // Inside the walls the camera looks steeply down, so the plates are seen (the user's ask).
+            Transform mazeCamera = Empty(t, "Maze Camera", new Vector3(0f, top + 14f, -4f));
+            var mazeCm = mazeCamera.gameObject.AddComponent<Unity.Cinemachine.CinemachineCamera>();
+            var mazeLens = mazeCm.Lens;
+            mazeLens.FieldOfView = 45f;
+            mazeCm.Lens = mazeLens;
+            var mazeLook = mazeCamera.gameObject.AddComponent<MazeCamera>();
+            mazeLook.area = m;
+            mazeLook.halfSize = n * cell * 0.5f + 0.4f;
+
             Artifact artifact = MakeArtifact(t, "labyrinth", "Labyrinth", "Garbage People", Cell(MazeGoal.x, MazeGoal.y) + Vector3.up * (top + 1f));
             maze.artifact = artifact;
             island.artifact = artifact;
