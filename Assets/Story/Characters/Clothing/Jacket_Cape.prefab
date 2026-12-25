@@ -312,6 +312,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7030274494308554669}
   - component: {fileID: 2841551803646416454}
+  - component: {fileID: 2161938120195626213}
   m_Layer: 0
   m_Name: Cape
   m_TagString: Untagged
@@ -370,6 +371,40 @@ MonoBehaviour:
   maxStretch: 2
   stretchAtSpeed: 5.7
   stretchResponse: 3
+--- !u!114 &2161938120195626213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2873946502406274634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 137c06dd87726bc468ec5a5f50c4077a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  columns: 7
+  rows: 12
+  topWidth: 0.44
+  bottomWidth: 0.34
+  length: 0.95
+  collarCurve: 0.04
+  thickness: 0.015
+  gravity: 9.81
+  airDrag: 1.6
+  carried: 0.15
+  bendStiffness: 0.5
+  shapeKeep: 0.7
+  iterations: 8
+  stepRate: 100
+  breeze: 0.6
+  teleport: 1.5
+  torsoRadius: 0.2
+  legRadius: 0.12
+  armRadius: 0.09
+  clearance: 0.025
+  sway: {fileID: 2841551803646416454}
+  oldPieces: {fileID: 6235562288389022695}
 --- !u!1 &3098790560220251858
 GameObject:
   m_ObjectHideFlags: 0
