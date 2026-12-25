@@ -144,7 +144,7 @@ namespace Collection.Story
                 StartDialogue(trigger);
         }
 
-        // The nearest of the triggers the player is standing in.
+        // The nearest of the triggers the player is standing in, and can reach (Reaches).
         NPCTrigger GetMostSuitableNPCTrigger()
         {
             NPCTrigger mostSuitable = null;
@@ -160,6 +160,10 @@ namespace Collection.Story
                 // One that starts by itself on walking in has no prompt.
                 if (trigger.playOnTrigger)
                     continue;
+                // Told of entering but not of leaving (the character moved straight somewhere else, which sends
+                // no exit), or reaching it only through a wall: not to be talked to from there.
+                if (!Reaches(trigger))
+                    continue;
                 float distance = (trigger.transform.position - player.position).sqrMagnitude;
                 if (distance < nearest)
                 {
@@ -168,6 +172,61 @@ namespace Collection.Story
                 }
             }
             return mostSuitable;
+        }
+
+        readonly RaycastHit[] sightHits = new RaycastHit[16];
+        CharacterController body;
+
+        // Whether the character really stands in the trigger, and nothing solid (a wall) is between them.
+        bool Reaches(NPCTrigger trigger)
+        {
+            if (!trigger.TryGetComponent(out Collider zone))
+                return true;
+            if (body == null)
+                body = player.GetComponent<CharacterController>();
+            Vector3 middle = player.position + Vector3.up * 1f;
+            float radius = 0.5f;
+            Vector3 low = middle, high = middle;
+            if (body != null)
+            {
+                radius = body.radius * Mathf.Max(player.lossyScale.x, player.lossyScale.z);
+                middle = player.TransformPoint(body.center);
+                float reach = Mathf.Max(0f, body.height * 0.5f * player.lossyScale.y - radius);
+                low = middle - Vector3.up * reach;
+                high = middle + Vector3.up * reach;
+            }
+            bool inside = false;
+            foreach (Vector3 point in new[] { low, middle, high })
+                if ((zone.ClosestPoint(point) - point).sqrMagnitude <= (radius + 0.15f) * (radius + 0.15f))
+                    inside = true;
+            if (!inside)
+                return false;
+
+            // Seen from the character's chest: what is solid on the way to it, other than it, what it is part
+            // of, the character itself, and what is right at it (what it sits on).
+            Vector3 from = middle + Vector3.up * 0.3f;
+            Vector3 to = zone.bounds.center;
+            to.y = Mathf.Max(to.y, from.y - 1.2f);
+            Vector3 line = to - from;
+            float length = line.magnitude;
+            if (length < 0.3f)
+                return true;
+            int count = Physics.RaycastNonAlloc(from, line / length, sightHits, length, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Transform hit = sightHits[i].collider.transform;
+                if (hit.IsChildOf(player) || hit.IsChildOf(trigger.transform) || trigger.transform.IsChildOf(hit))
+                    continue;
+                if (sightHits[i].distance > length - 0.5f)
+                    continue;
+                // A body the trigger's middle is inside (a big television's) is what is talked to, not a wall.
+                Bounds solid = sightHits[i].collider.bounds;
+                solid.Expand(0.6f);
+                if (solid.Contains(to))
+                    continue;
+                return false;
+            }
+            return true;
         }
 
         public void StartDialogue(NPCTrigger npcTrigger)
