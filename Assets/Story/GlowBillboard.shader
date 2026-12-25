@@ -49,6 +49,8 @@ Shader "Collection/Story/Glow Billboard"
 			CBUFFER_END
 			// Set by TalkCamera: 1 hides every glow (at a conversation's close view).
 			float _GlowHidden;
+			// Set by StormWeather: 1 in the full storm, where the glow, unlit, would be a pale disc in the dark.
+			float _GlowDim;
 			TEXTURE2D(_BaseMap);
 			SAMPLER(sampler_BaseMap);
 
@@ -88,7 +90,7 @@ Shader "Collection/Story/Glow Billboard"
 			half4 frag(Varyings input) : SV_Target
 			{
 				half4 colour = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
-				colour.a *= 1.0 - _GlowHidden;
+				colour.a *= (1.0 - _GlowHidden) * (1.0 - _GlowDim);
 				return colour;
 			}
 			ENDHLSL

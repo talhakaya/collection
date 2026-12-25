@@ -77,9 +77,12 @@ namespace Collection.Story
             nextFlash = Time.time + Random.Range(lightningEvery.x, lightningEvery.y);
         }
 
+        static readonly int GlowDim = Shader.PropertyToID("_GlowDim");
+
         void OnDestroy()
         {
             Apply(0f, 0f);
+            Shader.SetGlobalFloat(GlowDim, 0f);
             if (skyWas != null)
                 RenderSettings.skybox = skyWas;
             if (skyCopy != null)
@@ -105,7 +108,10 @@ namespace Collection.Story
             main.startColor = new Color(0.8f, 0.85f, 0.95f, 0.85f);
             var shape = rain.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(40f, 1f, 40f);
+            // Flat, 40 m across and 30 m along the camera's way of looking: the box is turned to emit downward,
+            // which turns its y into the world's z (as 40 x 1 x 40 it stood on edge, a sheet of rain in one band
+            // across the picture).
+            shape.scale = new Vector3(40f, 30f, 1f);
             var blown = rain.velocityOverLifetime;
             blown.enabled = true;
             blown.space = ParticleSystemSimulationSpace.World;
@@ -180,6 +186,8 @@ namespace Collection.Story
             float shown = flash > 0.75f ? (Mathf.Sin(Time.time * 60f) > 0f ? 1f : 0.3f) : flash * flash;
 
             Apply(Amount, shown * Amount);
+            // The artifacts' glow, unlit, would stand out pale in the dark: faded with the storm.
+            Shader.SetGlobalFloat(GlowDim, Amount);
 
             if (rain != null)
             {
@@ -187,8 +195,14 @@ namespace Collection.Story
                 // ended before they came down past what it looks at. Upwind, as they slant.
                 PlayerMovement focus = PlayerMovement.Current;
                 Vector3 over = focus != null ? focus.transform.position : from;
+                // Centred beyond the character, where the camera sees more ground, and its near edge short of the
+                // camera: drops falling by the lens were huge blurred streaks.
+                Vector3 forward = view != null ? Vector3.ProjectOnPlane(view.transform.forward, Vector3.up) : Vector3.forward;
+                if (forward.sqrMagnitude < 0.01f)
+                    forward = Vector3.forward;
+                forward.Normalize();
                 Vector3 upwind = new Vector3(wind.x, 0f, wind.y) * 0.5f;
-                rain.transform.position = over + Vector3.up * 14f - upwind;
+                rain.transform.SetPositionAndRotation(over + forward * 8f + Vector3.up * 14f - upwind, Quaternion.LookRotation(forward));
                 var emission = rain.emission;
                 emission.rateOverTime = rainPerSecond * Amount;
             }
