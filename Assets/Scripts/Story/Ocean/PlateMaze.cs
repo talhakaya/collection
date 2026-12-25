@@ -21,7 +21,11 @@ namespace Collection.Story
     // there the character is too far from every wall for it to be held down (below), which would let it be
     // walked back through.
     //
-    // A wall that is to come up while the character stands in its way waits until it has moved off.
+    // A wall that is to come up while the character stands in its way waits until it has moved off. That is
+    // decided once, as it starts: from then on it is solid to its full height at once (its collider stands
+    // where the wall will), however far up it is seen to be, so it cannot be sprinted through as it rises.
+    // (It used to look again every frame and go back down for the character, which let a sprint off a plate
+    // reach the doorway before the wall was tall, and the wall then sank for them.)
     public class PlateMaze : MonoBehaviour
     {
         public List<Transform> walls = new List<Transform>();
@@ -61,6 +65,9 @@ namespace Collection.Story
         readonly Dictionary<Transform, Vector3> standing = new Dictionary<Transform, Vector3>();
         readonly Dictionary<Transform, Vector3> plateUp = new Dictionary<Transform, Vector3>();
         readonly Dictionary<Transform, Renderer> look = new Dictionary<Transform, Renderer>();
+        readonly Dictionary<Transform, BoxCollider> solidOf = new Dictionary<Transform, BoxCollider>();
+        // Rising, and solid to full height while they do.
+        readonly HashSet<Transform> committed = new HashSet<Transform>();
 
         string Kinds => layout == 0 ? kindsA : kindsB;
         string PlateFlags => layout == 0 ? platesA : platesB;
@@ -71,6 +78,7 @@ namespace Collection.Story
             {
                 standing[wall] = wall.localPosition;
                 look[wall] = wall.GetComponent<Renderer>();
+                solidOf[wall] = wall.GetComponent<BoxCollider>();
             }
             foreach (Transform plate in plates)
                 plateUp[plate] = plate.localPosition;
@@ -124,7 +132,11 @@ namespace Collection.Story
         // `up` 1 standing, 0 sunk.
         void Place(Transform wall, float up)
         {
-            wall.localPosition = standing[wall] + Vector3.down * (sink * (1f - up));
+            float down = sink * (1f - up);
+            wall.localPosition = standing[wall] + Vector3.down * down;
+            // Committed to rising: the collider where the wall will stand, not where it is seen.
+            if (solidOf.TryGetValue(wall, out BoxCollider solid) && solid != null)
+                solid.center = committed.Contains(wall) ? Vector3.up * (down / Mathf.Max(0.01f, wall.localScale.y)) : Vector3.zero;
         }
 
         float UpNow(Transform wall) => 1f - (standing[wall].y - wall.localPosition.y) / sink;
@@ -206,8 +218,17 @@ namespace Collection.Story
         void Move(Transform wall, float want, float step, Vector3 feet, float radius)
         {
             float now = UpNow(wall);
-            if (want > now && now < 0.999f && InTheWay(wall, feet, radius))
-                want = 0f;
+            if (want > now && !committed.Contains(wall))
+            {
+                // Held where it is while the character stands where it comes up; once clear, it rises.
+                if (InTheWay(wall, feet, radius))
+                    return;
+                committed.Add(wall);
+            }
+            else if (want < now || now >= 0.999f)
+            {
+                committed.Remove(wall);
+            }
             float next = Mathf.MoveTowards(now, want, step);
             if (!Mathf.Approximately(next, now))
                 Place(wall, next);
