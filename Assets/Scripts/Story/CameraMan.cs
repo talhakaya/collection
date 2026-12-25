@@ -56,6 +56,9 @@ namespace Collection.Story
             outdoorClearFlags = mainCamera.clearFlags;
             outdoorBackground = mainCamera.backgroundColor;
             brain = mainCamera.GetComponent<CinemachineBrain>();
+            // Nothing drawn between the character and the camera.
+            if (mainCamera.GetComponent<SightLine>() == null)
+                mainCamera.gameObject.AddComponent<SightLine>();
             normalBlend = brain.DefaultBlend;
             caveCamera.SetActive(false);
             screenFade.alpha = 0f;
