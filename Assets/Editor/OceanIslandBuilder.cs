@@ -446,17 +446,17 @@ namespace Collection.Story.EditorTools
 
         // ================================================================================================ labyrinth
 
-        // From the solver (scratch maze.py, seed 27670). h[y][x]: the edge between cells (x, y) and (x+1, y);
-        // v[y][x]: between (x, y) and (x, y+1). '#' wall, '.' open, 'r' red, 'b' blue. y = 0 is the south row.
-        static readonly string[] MazeH =
-        {
-            "#rrr..", "#.#b.#", "#.b.#b", "rb.#r#", "..r#.#", "#.##.#", ".r.r..",
-        };
-        static readonly string[] MazeV =
-        {
-            "..#.#rr", ".####.#", ".b#bb#.", "###r#b.", "...b.#b", ".####..",
-        };
-        static readonly Vector2Int[] MazePlates = { new Vector2Int(0, 0), new Vector2Int(0, 6), new Vector2Int(4, 6), new Vector2Int(6, 6) };
+        // From the solver (scratch maze2.py: annealed for long ways that cross most of the cells, with no
+        // place, in either colour, from which the goal cannot be reached). h[y][x]: the edge between cells
+        // (x, y) and (x+1, y); v[y][x]: between (x, y) and (x, y+1). '#' wall, '.' open, 'r' red, 'b' blue.
+        // y = 0 is the south row. The way in (A, seed 6): 74 steps, through 48 of the 49 cells, 8 swaps; the
+        // way out once the artifact is won (B, seed 104): 72 steps, 48 cells, 7 swaps.
+        static readonly string[] MazeHA = { ".#..br", "#r#..#", "#..#..", "#b.#.r", "r#..r.", "#.#.#r", "...b.#" };
+        static readonly string[] MazeVA = { "..r#r..", ".bb.##r", ".r##.#b", ".b####r", "..#.#bb", "b###..." };
+        static readonly Vector2Int[] MazePlatesA = { new Vector2Int(0, 6), new Vector2Int(2, 5), new Vector2Int(4, 2), new Vector2Int(6, 0), new Vector2Int(6, 6) };
+        static readonly string[] MazeHB = { "#.r#..", ".#br#b", ".#..#b", "#....#", ".#br.#", "..#..#", "b.#b.." };
+        static readonly string[] MazeVB = { "..b#b.r", "##.#...", "..###r.", "r##r#b.", "r#.bb#.", ".#rrr#." };
+        static readonly Vector2Int[] MazePlatesB = { new Vector2Int(0, 0), new Vector2Int(0, 4), new Vector2Int(1, 6), new Vector2Int(3, 6), new Vector2Int(4, 1) };
         static readonly Vector2Int MazeStart = new Vector2Int(3, 0);
         static readonly Vector2Int MazeGoal = new Vector2Int(3, 3);
 
@@ -470,44 +470,68 @@ namespace Collection.Story.EditorTools
             const float cell = 2.6f, height = 2.2f, thick = 0.35f;
             var maze = Empty(t, "Maze", new Vector3(0f, top, 0f)).gameObject.AddComponent<PlateMaze>();
             Transform m = maze.transform;
+            maze.stone = stone;
+            maze.red = red;
+            maze.blue = blue;
+            var kindsA = new System.Text.StringBuilder();
+            var kindsB = new System.Text.StringBuilder();
             Vector3 Cell(int x, int y) => new Vector3((x - (n - 1) * 0.5f) * cell, 0f, (y - (n - 1) * 0.5f) * cell);
 
-            void Wall(char kind, Vector3 middle, bool alongZ)
+            // One wall for each place either layout has one; what it is in each is kept by the maze.
+            void Wall(char a, char b, Vector3 middle, bool alongZ)
             {
-                if (kind == '.')
+                if (a == '.' && b == '.')
                     return;
-                Material material = kind == 'r' ? red : kind == 'b' ? blue : stone;
+                char shown = a == '.' ? b : a;
+                Material material = shown == 'r' ? red : shown == 'b' ? blue : stone;
                 Vector3 size = alongZ ? new Vector3(thick, height, cell - 0.1f) : new Vector3(cell - 0.1f, height, thick);
-                Transform wall = Box(m, kind == 'r' ? "Red Wall" : kind == 'b' ? "Blue Wall" : "Wall", middle + Vector3.up * (height * 0.5f), size, material);
-                if (kind == 'r') maze.redWalls.Add(wall);
-                if (kind == 'b') maze.blueWalls.Add(wall);
+                Transform wall = Box(m, a == '#' && b == '#' ? "Wall" : "Moving Wall", middle + Vector3.up * (height * 0.5f), size, material);
+                maze.walls.Add(wall);
+                kindsA.Append(a);
+                kindsB.Append(b);
             }
 
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n - 1; x++)
-                    Wall(MazeH[y][x], Cell(x, y) + Vector3.right * (cell * 0.5f), true);
+                    Wall(MazeHA[y][x], MazeHB[y][x], Cell(x, y) + Vector3.right * (cell * 0.5f), true);
             for (int y = 0; y < n - 1; y++)
                 for (int x = 0; x < n; x++)
-                    Wall(MazeV[y][x], Cell(x, y) + Vector3.forward * (cell * 0.5f), false);
+                    Wall(MazeVA[y][x], MazeVB[y][x], Cell(x, y) + Vector3.forward * (cell * 0.5f), false);
             // The outside, open only at the way in.
             for (int i = 0; i < n; i++)
             {
                 if (i != MazeStart.x)
-                    Wall('#', Cell(i, 0) + Vector3.back * (cell * 0.5f), false);
-                Wall('#', Cell(i, n - 1) + Vector3.forward * (cell * 0.5f), false);
-                Wall('#', Cell(0, i) + Vector3.left * (cell * 0.5f), true);
-                Wall('#', Cell(n - 1, i) + Vector3.right * (cell * 0.5f), true);
+                    Wall('#', '#', Cell(i, 0) + Vector3.back * (cell * 0.5f), false);
+                Wall('#', '#', Cell(i, n - 1) + Vector3.forward * (cell * 0.5f), false);
+                Wall('#', '#', Cell(0, i) + Vector3.left * (cell * 0.5f), true);
+                Wall('#', '#', Cell(n - 1, i) + Vector3.right * (cell * 0.5f), true);
             }
+            maze.kindsA = kindsA.ToString();
+            maze.kindsB = kindsB.ToString();
             // Posts at every corner, so walls meet cleanly.
             for (int y = 0; y <= n; y++)
                 for (int x = 0; x <= n; x++)
                     Box(m, "Post", Cell(x, y) - new Vector3(cell, 0f, cell) * 0.5f + Vector3.up * ((height + 0.15f) * 0.5f),
                         new Vector3(thick + 0.1f, height + 0.15f, thick + 0.1f), stone);
 
-            foreach (Vector2Int p in MazePlates)
-                maze.plates.Add(Box(m, "Plate", Cell(p.x, p.y) + Vector3.up * 0.03f, new Vector3(1.5f, 0.1f, 1.5f), plate, 0f, false));
-            maze.plateSize = 1.7f;
+            // Plates: the middle has to be stepped on (PlateMaze), the plate a little wider.
+            var platesA = new System.Text.StringBuilder();
+            var platesB = new System.Text.StringBuilder();
+            var plateCells = new List<Vector2Int>(MazePlatesA);
+            foreach (Vector2Int p in MazePlatesB)
+                if (!plateCells.Contains(p))
+                    plateCells.Add(p);
+            foreach (Vector2Int p in plateCells)
+            {
+                maze.plates.Add(Box(m, "Plate", Cell(p.x, p.y) + Vector3.up * 0.03f, new Vector3(1.25f, 0.1f, 1.25f), plate, 0f, false));
+                platesA.Append(System.Array.IndexOf(MazePlatesA, p) >= 0 ? '1' : '0');
+                platesB.Append(System.Array.IndexOf(MazePlatesB, p) >= 0 ? '1' : '0');
+            }
+            maze.platesA = platesA.ToString();
+            maze.platesB = platesB.ToString();
+            maze.plateSize = 1f;
             maze.sink = height + 0.3f;
+            maze.halfSize = n * cell * 0.5f + 0.4f;
 
             // Inside the walls the camera looks steeply down, so the plates are seen (the user's ask).
             Transform mazeCamera = Empty(t, "Maze Camera", new Vector3(0f, top + 14f, -4f));
@@ -524,6 +548,17 @@ namespace Collection.Story.EditorTools
             island.artifact = artifact;
             island.hideArtifact = false;
             Moments(island, "LabyrinthArrive", artifact.transform, 17f);
+            // Once it is won, the walls move for the way out, and it says so.
+            var shiftVoice = new GameObject("Walls Moved Voice").AddComponent<NPCTrigger>();
+            shiftVoice.transform.SetParent(t, false);
+            shiftVoice.transform.localPosition = new Vector3(0f, top + 1f, 0f);
+            shiftVoice.conversation = "LabyrinthShifted";
+            shiftVoice.prompt = "";
+            shiftVoice.uiPromptParent = shiftVoice.transform;
+            if (shiftVoice.onActivate == null) shiftVoice.onActivate = new UnityEvent();
+            if (shiftVoice.onConversationStart == null) shiftVoice.onConversationStart = new UnityEvent();
+            if (shiftVoice.onConversationEnd == null) shiftVoice.onConversationEnd = new UnityEvent();
+            maze.shiftVoice = shiftVoice;
         }
 
         // ================================================================================================ laser

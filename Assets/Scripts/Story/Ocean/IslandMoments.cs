@@ -104,6 +104,28 @@ namespace Collection.Story
             yield return End();
         }
 
+        // Any other moment the island's puzzle has (the labyrinth's walls moving): the camera goes to `eye`,
+        // looking at `look`, `during` is run there, then `say` is spoken, if any, and back to the game.
+        public IEnumerator Cutscene(Vector3 eye, Vector3 look, IEnumerator during, NPCTrigger say)
+        {
+            while (busy)
+                yield return null;
+            busy = true;
+            yield return Begin();
+            yield return Move(view.transform, eye, look, move * 1.5f);
+            yield return Wait(0.3f);
+            if (during != null)
+                yield return during;
+            if (say != null)
+            {
+                Main.inst.dialogue.StartDialogue(say);
+                yield return null;
+                while (Main.inst.dialogue.IsTalking())
+                    yield return null;
+            }
+            yield return End();
+        }
+
         // Where to see a place from: on the character's side of it, back and up.
         Vector3 ViewOf(Vector3 look, float nearer = 1f)
         {
