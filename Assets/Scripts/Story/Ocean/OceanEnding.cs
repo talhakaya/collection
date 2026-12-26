@@ -164,16 +164,35 @@ namespace Collection.Story
                 Main.inst.dialogue.StartDialogue(allFiveVoice);
         }
 
+        // Whether the raft has a side to cast from where it is now: looked at every half second, not every frame.
+        bool openHere;
+        float openLookedAt = -1f;
+
         void Update()
         {
             bool crafted = Crafted;
+            bool steered = raft != null && raft.Steered;
+            bool allWon = AllWon;
+            if (allWon && !crafted && !steered && Time.time - openLookedAt > 0.5f)
+            {
+                openLookedAt = Time.time;
+                openHere = OpenSide(out _);
+            }
+
+            // All five won: Craft takes the place of Steer at the raft (not while steering, when it could not be
+            // used). Steer stays only where there is no open water to cast into, to take the raft out to some.
             if (craftTrigger != null)
-                SetActive(craftTrigger.gameObject, AllWon && !crafted && !busy);
+                SetActive(craftTrigger.gameObject, allWon && !crafted && !busy && !steered);
             if (fishTrigger != null)
                 SetActive(fishTrigger.gameObject, crafted && !busy);
-            // (Raft.LetGo would bring the steering back: never steered after, but kept off anyway.)
-            if (crafted && raft != null && raft.steerTrigger != null && raft.steerTrigger.gameObject.activeSelf)
-                raft.steerTrigger.gameObject.SetActive(false);
+            if (raft != null && raft.steerTrigger != null && !steered)
+            {
+                if (crafted)
+                    // (Raft.LetGo would bring the steering back: never steered after, but kept off anyway.)
+                    SetActive(raft.steerTrigger.gameObject, false);
+                else if (allWon)
+                    SetActive(raft.steerTrigger.gameObject, !openHere);
+            }
         }
 
         static void SetActive(GameObject thing, bool on)
@@ -295,7 +314,8 @@ namespace Collection.Story
             {
                 if (hit.collider == Swimming.Floor || (raft != null && hit.collider.transform.IsChildOf(raft.transform)))
                     continue;
-                if (player != null && hit.collider.transform.IsChildOf(player.transform))
+                PlayerMovement character = player != null ? player : PlayerMovement.Current;
+                if (character != null && hit.collider.transform.IsChildOf(character.transform))
                     continue;
                 highest = Mathf.Max(highest, hit.point.y);
             }
