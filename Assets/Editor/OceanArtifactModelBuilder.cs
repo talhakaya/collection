@@ -13,10 +13,10 @@ namespace Collection.Story.EditorTools
     // Collection > Story > Build Ocean Artifact Models.
     //
     // Built with the desert's shapes (ArtifactModelBuilder: tubes swept along a line), in metres. Writes the meshes
-    // and the prefabs Yarn, Worms, Hook, Reel, Bobber, Oar and Fishing Rod under Assets/Story/Artifacts, and the
-    // first time only their materials (Blocky Pattern, toon and outlined, the drawing's colours: tune them freely,
-    // they are not written over again; only their render queue is kept at 2460, in front of the artifact glow). The
-    // prefabs are made again each time. Each artifact is about its own middle and upright as drawn. The oar and the
+    // and the prefabs Yarn, Worms, Hook, Reel, Bobber, Oar and Fishing Rod (and the dive's sea junk: Tyre, Boot,
+    // Junk TV) under Assets/Story/Artifacts, and the first time only their materials (Blocky Pattern, toon and
+    // outlined, the drawing's colours: tune them freely, they are not written over again; only their render queue
+    // is kept at 2460, in front of the artifact glow). The prefabs are made again each time. Each artifact is about its own middle and upright as drawn. The oar and the
     // rod lie along +x from the blade's middle, the pole toward +x, broad side to z. The oar uses the raft's Raft Wood.
     public static class OceanArtifactModelBuilder
     {
@@ -61,6 +61,14 @@ namespace Collection.Story.EditorTools
             B.Save(oar, "Oar");
 
             B.Save(Rod(m), "Fishing Rod");
+
+            Material rubber = Mat("Junk Rubber", new Color32(38, 38, 42, 255), 0.2f);
+            Material leather = Mat("Junk Leather", new Color32(112, 78, 52, 255), 0.15f);
+            Material tvBody = Mat("Junk TV", new Color32(150, 146, 140, 255), 0.2f);
+            Material tvScreen = Mat("Junk Screen", new Color32(44, 56, 62, 255), 0.7f);
+            B.Save(Single("Tyre", p => AddTyre(p, rubber)), "Tyre");
+            B.Save(Single("Boot", p => AddBoot(p, leather, rubber)), "Boot");
+            B.Save(Single("Junk TV", p => AddJunkTv(p, tvBody, tvScreen, rubber)), "Junk TV");
             AssetDatabase.SaveAssets();
             Debug.Log("Ocean artifact models built in " + Folder);
         }
@@ -358,7 +366,8 @@ namespace Collection.Story.EditorTools
 
             var reel = new GameObject("Reel").transform;
             reel.SetParent(root.transform, false);
-            reel.localPosition = new Vector3(ReelAt, 0f, 0f);
+            // Beside the pole, on its -z side (the side the drawing shows it on).
+            reel.localPosition = new Vector3(ReelAt, 0f, -(ShaftThick + ReelThick) * 0.5f);
             AddReel(reel, m);
 
             // The line: from under the pole where the blade ends, down past the bobber's ring to the hook's head.
@@ -377,7 +386,70 @@ namespace Collection.Story.EditorTools
             hook.SetParent(root.transform, false);
             hook.localPosition = hookAt;
             AddHook(hook, m);
+
+            // Where the line leaves the oar, for fishing (OceanEnding draws the line from here).
+            var lineTop = new GameObject("Line Top").transform;
+            lineTop.SetParent(root.transform, false);
+            lineTop.localPosition = top;
             return root;
+        }
+
+        // ----- Sea junk (what the character is dragged down past: OceanEnding's dive) -----
+
+        // A tyre: a fat dark ring, lying in its own x-y plane.
+        static void AddTyre(Transform parent, Material rubber)
+        {
+            const int count = 41;
+            var loop = new Vector3[count];
+            var sizes = new Vector2[count];
+            for (int i = 0; i < count; i++)
+            {
+                float angle = i / (count - 1f) * Mathf.PI * 2f;
+                loop[i] = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * 0.3f;
+                sizes[i] = new Vector2(0.2f, 0.17f);
+            }
+            B.Part(parent, "Tyre Ring", B.Sweep(loop, sizes, 12, 3f, false, false, Vector3.forward, null), rubber);
+        }
+
+        // An old boot: the leg up, the foot forward (+x), a dark sole.
+        static void AddBoot(Transform parent, Material leather, Material sole)
+        {
+            const int steps = 6;
+            var leg = new Vector3[steps];
+            var legSizes = new Vector2[steps];
+            for (int i = 0; i < steps; i++)
+            {
+                float t = i / (steps - 1f);
+                leg[i] = new Vector3(-0.03f, Mathf.Lerp(0.06f, 0.4f, t), 0f);
+                legSizes[i] = new Vector2(0.13f, 0.14f) * Mathf.Lerp(1f, 1.12f, t);
+            }
+            B.Part(parent, "Boot Leg", B.Sweep(leg, legSizes, 14, 3f, true, false, Vector3.forward, null), leather);
+
+            var foot = new Vector3[steps];
+            var footSizes = new Vector2[steps];
+            for (int i = 0; i < steps; i++)
+            {
+                float t = i / (steps - 1f);
+                foot[i] = new Vector3(Mathf.Lerp(-0.1f, 0.2f, t), 0.07f - 0.01f * t, 0f);
+                float toe = Mathf.Sqrt(Mathf.Clamp01((1f - t) / 0.25f));
+                footSizes[i] = new Vector2(0.13f * Mathf.Lerp(0.6f, 1f, toe), 0.13f * Mathf.Lerp(0.55f, 1f, toe));
+            }
+            B.Part(parent, "Boot Foot", B.Sweep(foot, footSizes, 14, 3f, true, true, Vector3.up, null), leather);
+            var bottom = Place(parent, "Boot Sole", Box(new Vector3(0.14f, 0.03f, 0.33f)), sole);
+            bottom.localPosition = new Vector3(0.04f, 0.0f, 0f);
+            bottom.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        }
+
+        // A sunken television: a box, its dark screen on its front (-z), two feelers up in a V.
+        static void AddJunkTv(Transform parent, Material body, Material screen, Material wire)
+        {
+            Place(parent, "Junk TV Body", Box(new Vector3(0.5f, 0.4f, 0.38f)), body);
+            var glass = Place(parent, "Junk TV Screen", Box(new Vector3(0.38f, 0.29f, 0.02f)), screen);
+            glass.localPosition = new Vector3(0f, 0f, -0.19f);
+            for (int side = -1; side <= 1; side += 2)
+                Tube(parent, side < 0 ? "Junk TV Feeler L" : "Junk TV Feeler R", wire, 0.014f, 0.01f, false, true,
+                    new Vector3(0f, 0.19f, 0f), new Vector3(side * 0.05f, 0.27f, 0f),
+                    new Vector3(side * 0.1f, 0.35f, 0f), new Vector3(side * 0.15f, 0.43f, 0f));
         }
 
         // ----- Shapes -----
@@ -415,7 +487,8 @@ namespace Collection.Story.EditorTools
         {
             if (!saved.TryGetValue(mesh, out Mesh asset) || asset == null)
             {
-                string meshName = name.Split(' ')[0] + " " + name.Split(' ')[1];
+                // Its name less any number at the end ("Reel Stroke 1.3": "Reel Stroke").
+                string meshName = System.Text.RegularExpressions.Regex.Replace(name, @" [\d.]+$", "");
                 asset = B.SaveMesh(Object.Instantiate(mesh), meshName);
                 saved[mesh] = asset;
             }

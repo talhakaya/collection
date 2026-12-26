@@ -520,6 +520,41 @@ title: FlyingArrive
 ???: mind your step, it's a long way down.
 ===
 
+title: OceanAllFive
+---
+// All five ocean artifacts won (OceanEnding). Placeholder lines.
+Hook: that's all of us.
+Reel: all five. a hook, a reel, a bobber, some yarn and... worms.
+Worms: hi.
+Bobber: you know what we make together?
+Yarn: back to the raft. bring the oar.
+===
+
+title: OceanTooMuchLand
+---
+// "Craft" or "Fish" at the raft, but no side of it has open water to cast into (OceanEnding). Placeholder lines.
+Bobber: we'd only catch sand here.
+Bobber: take the raft out to open water first.
+===
+
+title: OceanFishing1
+---
+// The first cast: nothing bites (OceanEnding). Placeholder lines.
+Worms: ...
+Worms: is anyone down there?
+Reel: give it time.
+Hook: reel me in, I'm getting wrinkly.
+===
+
+title: OceanFishing2
+---
+// The second cast: still nothing (OceanEnding). Placeholder lines.
+Bobber: nothing.
+Yarn: maybe the fish are all at the other islands.
+Worms: I'm starting to take this personally.
+Reel: one more time. the third one's always the one.
+===
+
 title: OceanBoss
 ---
 // On the couch, before the ocean's boss (Nykrig). The ocean level isn't built yet.

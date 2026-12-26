@@ -381,7 +381,7 @@ namespace Collection.Story
         }
 
         // The hints, low in the middle of the screen, in the prompt's letters (as HammerGame's SMASH!).
-        static TextMeshProUGUI MakeWords()
+        internal static TextMeshProUGUI MakeWords()
         {
             DialogueMan dialogue = Main.inst.dialogue;
             TextMeshProUGUI words = Instantiate(dialogue.textPrompt, dialogue.textPrompt.canvas.transform);

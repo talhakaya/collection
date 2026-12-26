@@ -40,6 +40,8 @@ namespace Collection.Story
         public bool sprint => !Blocked && !talking && !held && (sprintAction.IsPressed() || sprintToggled);
         // E, Enter or the pad's bottom button: talks to someone, moves a conversation on, picks an option.
         public bool interactPressed => !Blocked && interactAction.WasPressedThisFrame();
+        // Interact held down (the ocean's reel).
+        public bool interactHeld => !Blocked && interactAction.IsPressed();
         // Space or the pad's right button: the dodge roll.
         public bool rollPressed => !Blocked && !talking && !held && rollAction.WasPressedThisFrame();
         // Anything at all that counts as wanting to get going again (for getting up after a fall).
