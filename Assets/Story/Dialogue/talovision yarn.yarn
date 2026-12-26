@@ -477,10 +477,10 @@ title: LabyrinthArrive
 title: LabyrinthShifted
 ---
 // The labyrinth's walls have just moved into the way out, back from Garbage People. Placeholder lines.
-Labyrinth: uh oh.
-Labyrinth: the walls moved.
-Labyrinth: I don't think they want me to leave.
-Labyrinth: find us a way out, I'll hold on tight.
+Hook: uh oh.
+Hook: the walls moved.
+Hook: I don't think they want me to leave.
+Hook: find us a way out, I'll hold on tight.
 ===
 
 title: LaserArrive

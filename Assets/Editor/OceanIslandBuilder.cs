@@ -20,8 +20,9 @@ namespace Collection.Story.EditorTools
     //   Flying island (Herbie): a lift up, then down a shaft inside it by ledges, a turning arm and drops; too far
     //     a drop puts you back at a checkpoint (SkyLift, Spinner, FallGuard). Out the bottom into the sea.
     //
-    // Each island's root is an OceanIsland (pointed to until its artifact is won). The artifacts are the plain
-    // Artifact prefab for now; their ids are the islands' names. Materials go in Assets/Story/Ocean and are made
+    // Each island's root is an OceanIsland (pointed to until its artifact is won). The artifacts are the
+    // Artifact prefab dressed in the user's drawn fishing-rod pieces (OceanArtifactModelBuilder: hook, reel, worms,
+    // yarn, bobber); their ids are still the islands' names. Materials go in Assets/Story/Ocean and are made
     // only the first time (tune them freely).
     public static class OceanIslandBuilder
     {
@@ -390,6 +391,10 @@ namespace Collection.Story.EditorTools
             return trigger;
         }
 
+        // The artifact models are about life size (the hook 0.3 m); bigger to be seen from the game's camera. The
+        // hook more: the maze camera looks at it from nearly straight above, where it is thin.
+        static float ArtifactScale(string title) => title == "Hook" ? 2.3f : 1.5f;
+
         static Artifact MakeArtifact(Transform parent, string id, string title, string game, Vector3 at)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Story/Artifact.prefab");
@@ -400,6 +405,19 @@ namespace Collection.Story.EditorTools
             artifact.id = id;
             artifact.title = title;
             artifact.game = game;
+            // Its model from the user's drawing (OceanArtifactModelBuilder: a prefab named after its title), in place
+            // of the prefab's cube.
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Story/Artifacts/{title}.prefab");
+            if (model != null && artifact.visual != null)
+            {
+                artifact.visual.localScale = Vector3.one;
+                if (artifact.visual.TryGetComponent(out MeshRenderer cube))
+                    cube.enabled = false;
+                var dressed = (GameObject)PrefabUtility.InstantiatePrefab(model, artifact.visual);
+                dressed.transform.localScale = Vector3.one * ArtifactScale(title);
+                foreach (Transform part in dressed.GetComponentsInChildren<Transform>(true))
+                    part.gameObject.layer = go.layer;
+            }
             // No conversation yet: touching it asks to play straight away.
             var trigger = go.GetComponent<NPCTrigger>();
             if (trigger != null)
@@ -543,7 +561,7 @@ namespace Collection.Story.EditorTools
             mazeLook.area = m;
             mazeLook.halfSize = n * cell * 0.5f + 0.4f;
 
-            Artifact artifact = MakeArtifact(t, "labyrinth", "Labyrinth", "Garbage People", Cell(MazeGoal.x, MazeGoal.y) + Vector3.up * (top + 1f));
+            Artifact artifact = MakeArtifact(t, "labyrinth", "Hook", "Garbage People", Cell(MazeGoal.x, MazeGoal.y) + Vector3.up * (top + 1f));
             maze.artifact = artifact;
             island.artifact = artifact;
             island.hideArtifact = false;
@@ -665,7 +683,7 @@ namespace Collection.Story.EditorTools
             grid.beam = line;
 
             // The artifact comes up on the south side, by the way up from the beach.
-            island.artifact = MakeArtifact(t, "laser", "Laser", "Slime Fight", new Vector3(0f, top + 1f, -12.5f));
+            island.artifact = MakeArtifact(t, "laser", "Reel", "Slime Fight", new Vector3(0f, top + 1f, -12.5f));
             island.hideArtifact = true;
             Cylinder(t, "Artifact Plinth", new Vector3(0f, top, -12.5f), 0.9f, 0.3f, stone);
             island.revealGrowing = true;
@@ -809,7 +827,7 @@ namespace Collection.Story.EditorTools
             foreach (var r in new[] { new Vector2(-16f, 4f), new Vector2(16f, 10f), new Vector2(-3f, -7f), new Vector2(7f, 3.5f), new Vector2(-14f, 12f), new Vector2(14f, -9f) })
                 RockFit(t, "Standing Stone", new Vector3(r.x, top - 0.1f, r.y), new Vector3(1.2f, 2.6f + (seed % 3) * 0.5f, 0.9f), seed++);
 
-            island.artifact = MakeArtifact(t, "storm", "Storm", "Over-Eating 101", new Vector3(0f, top + 1f, 0f));
+            island.artifact = MakeArtifact(t, "storm", "Worms", "Over-Eating 101", new Vector3(0f, top + 1f, 0f));
             island.hideArtifact = true;
             IslandMoments stormMoments = Moments(island, "StormArrive", island.artifact.transform, 22f);
             // From high enough to see over the standing stones into the ring.
@@ -900,7 +918,7 @@ namespace Collection.Story.EditorTools
 
             // On the ground in front of the pen's mouth, coming up out of it once every cat is in (it was over the
             // pen's roof, out of reach).
-            island.artifact = MakeArtifact(t, "cats", "Cats", "Love's First Week", new Vector3(0f, top + 1f, 9f * k - 4.7f));
+            island.artifact = MakeArtifact(t, "cats", "Yarn", "Love's First Week", new Vector3(0f, top + 1f, 9f * k - 4.7f));
             island.hideArtifact = true;
             Moments(island, "CatsArrive", island.artifact.transform, 20f * k);
         }
@@ -1169,7 +1187,7 @@ namespace Collection.Story.EditorTools
             down.shadows = LightShadows.Soft;
 
             // The artifact waits on the floor, away from the way out.
-            island.artifact = MakeArtifact(t, "flying", "Flying", "Herbie", new Vector3(Mathf.Cos(2.1f) * 4.6f, ShaftFloor + 1f, Mathf.Sin(2.1f) * 4.6f));
+            island.artifact = MakeArtifact(t, "flying", "Bobber", "Herbie", new Vector3(Mathf.Cos(2.1f) * 4.6f, ShaftFloor + 1f, Mathf.Sin(2.1f) * 4.6f));
             island.artifact.gameObject.layer = CaveLayer;
             foreach (Transform part in island.artifact.GetComponentsInChildren<Transform>(true))
                 part.gameObject.layer = CaveLayer;
