@@ -7,8 +7,9 @@ namespace Collection.Story.EditorTools
 {
     // The ocean's artifacts, from the user's drawing (2026-12-26): a ball of yarn (the cat island), worms (the storm
     // island), a hook (the labyrinth), a reel (the laser island) and a bobber (the flying island). With the raft's
-    // oar (comically big for it, the user's choice) they are crafted into a fishing rod: the reel at the oar's
-    // handle, the yarn's line hanging from the blade end through the bobber's ring to the hook.
+    // oar (comically big for it, the user's choice; the raft's own as it is, the drawing only sketched it) they are
+    // crafted into a fishing rod: the reel at the oar's handle, the yarn's line hanging from the blade end through
+    // the bobber's ring to the hook.
     // Collection > Story > Build Ocean Artifact Models.
     //
     // Built with the desert's shapes (ArtifactModelBuilder: tubes swept along a line), in metres. Writes the meshes
@@ -16,15 +17,15 @@ namespace Collection.Story.EditorTools
     // first time only their materials (Blocky Pattern, toon and outlined, the drawing's colours: tune them freely,
     // they are not written over again; only their render queue is kept at 2460, in front of the artifact glow). The
     // prefabs are made again each time. Each artifact is about its own middle and upright as drawn. The oar and the
-    // rod lie along +x from the blade's root, the blade toward -x, the drawing's view from +z.
+    // rod lie along +x from the blade's middle, the pole toward +x, broad side to z. The oar uses the raft's Raft Wood.
     public static class OceanArtifactModelBuilder
     {
         const string Folder = "Assets/Story/Artifacts";
 
-        // The oar: shaft from the blade's root (x 0) to its handle end; the reel near that end.
-        const float ShaftLength = 2.4f, ShaftThick = 0.085f;
-        const float BladeLong = 0.48f, BladeTall = 0.38f, BladeThin = 0.06f;
-        const float ReelAt = 2.2f;
+        // The oar (the raft's): pole from the blade's middle (x 0) to its handle end; the reel near that end.
+        const float ShaftLength = 2.8f, ShaftThick = 0.07f;
+        const float BladeLong = 0.7f, BladeTall = 0.3f, BladeThin = 0.04f;
+        const float ReelAt = 2.6f;
         // The yarn's ball and the bobber, for placing the line on the rod.
         const float BobberRing = 0.085f;
         const float HookTop = 0.17f;
@@ -46,7 +47,7 @@ namespace Collection.Story.EditorTools
                 red = Mat("Fishing Red", new Color32(236, 72, 72, 255), 0.35f),
                 ink = Mat("Fishing Ink", new Color32(24, 20, 22, 255), 0.1f),
                 ring = Mat("Bobber Ring", new Color32(216, 210, 208, 255), 0.3f),
-                oar = Mat("Oar", new Color32(90, 48, 45, 255), 0.15f),
+                oar = AssetDatabase.LoadAssetAtPath<Material>("Assets/Story/Materials/Raft Wood.mat"),
             };
 
             B.Save(Single("Yarn", p => AddYarn(p, m, true)), "Yarn");
@@ -323,32 +324,29 @@ namespace Collection.Story.EditorTools
 
         // ----- Oar and rod -----
 
-        // The blade at the left (-x), a squat rounded slab standing a little above the shaft; the shaft from it
-        // along +x, thickening a touch toward the handle.
+        // The raft's own oar (the user's ask: theirs was drawn, not meant to differ): the same pole and blade, the
+        // same sizes and wood (the ocean scene's Raft > Oar: a cylinder 0.07 across and 2.8 long, a box 0.3 x 0.7 x
+        // 0.04 centred on the pole's end). Here the pole lies along +x from the blade's middle (x 0), its broad face
+        // toward z.
         static void AddOar(Transform parent, Materials m)
         {
-            var blade = new Vector3[6];
-            var bladeSizes = new Vector2[6];
-            for (int i = 0; i < blade.Length; i++)
-            {
-                float t = i / (blade.Length - 1f);
-                blade[i] = new Vector3(Mathf.Lerp(-BladeLong, 0.03f, t), 0.05f, 0f);
-                // Rounded at the far end, as drawn.
-                float end = Mathf.Lerp(0.9f, 1f, Mathf.Sqrt(Mathf.Clamp01(t / 0.2f)));
-                bladeSizes[i] = new Vector2(BladeThin, BladeTall * end);
-            }
-            B.Part(parent, "Oar Blade", B.Sweep(blade, bladeSizes, 16, 6f, true, true, Vector3.up, null), m.oar);
+            var pole = Builtin(parent, "Oar Pole", "Cylinder.fbx", m.oar);
+            pole.localPosition = new Vector3(ShaftLength * 0.5f, 0f, 0f);
+            pole.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            pole.localScale = new Vector3(ShaftThick, ShaftLength * 0.5f, ShaftThick);
 
-            const int steps = 10;
-            var shaft = new Vector3[steps];
-            var shaftSizes = new Vector2[steps];
-            for (int i = 0; i < steps; i++)
-            {
-                float t = i / (steps - 1f);
-                shaft[i] = new Vector3(Mathf.Lerp(-0.02f, ShaftLength, t), 0f, 0f);
-                shaftSizes[i] = Vector2.one * (ShaftThick * Mathf.Lerp(0.9f, 1.1f, t));
-            }
-            B.Part(parent, "Oar Shaft", B.Sweep(shaft, shaftSizes, 12, 2.4f, true, true, Vector3.up, null), m.oar);
+            var blade = Builtin(parent, "Oar Blade", "Cube.fbx", m.oar);
+            blade.localScale = new Vector3(BladeLong, BladeTall, BladeThin);
+        }
+
+        // One of Unity's own shapes, as the raft's oar is made.
+        static Transform Builtin(Transform parent, string name, string shape, Material material)
+        {
+            var part = new GameObject(name);
+            part.transform.SetParent(parent, false);
+            part.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>(shape);
+            part.AddComponent<MeshRenderer>().sharedMaterial = material;
+            return part.transform;
         }
 
         // The crafted rod, as drawn: the oar, the reel on it near the handle, and the line from the blade end down
@@ -363,8 +361,8 @@ namespace Collection.Story.EditorTools
             reel.localPosition = new Vector3(ReelAt, 0f, 0f);
             AddReel(reel, m);
 
-            // The line: from under the shaft by the blade, down past the bobber's ring to the hook's head.
-            Vector3 top = new Vector3(0.05f, -ShaftThick * 0.4f, 0f);
+            // The line: from under the pole where the blade ends, down past the bobber's ring to the hook's head.
+            Vector3 top = new Vector3(BladeLong * 0.5f + 0.03f, -ShaftThick * 0.4f, 0f);
             Vector3 bobberAt = new Vector3(top.x - BobberRing + 0.008f, -0.62f, 0f);
             Vector3 hookAt = new Vector3(top.x, -1.12f, 0f);
             Tube(root.transform, "Rod Line", m.thread, 0.01f, 0.01f, false, false,
