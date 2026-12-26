@@ -58,6 +58,8 @@ namespace Collection.Story
             Piece yarnPiece = AddPiece(yarn, Board(bladeAt + yarnFromBlade), false, layer, Facing);
             // The reel beside the oar, in front of it (as on the made rod, whose -z side is the drawing's).
             reelPiece.target.z = 0.085f;
+            // Round: it goes in turned any way.
+            reelPiece.anyTurn = true;
 
             // The oar only a little turned: across the picture it is too long to stand on end.
             oarPiece.root.localPosition = Board(middle + oarStart);
@@ -79,6 +81,11 @@ namespace Collection.Story
                 made.transform.localPosition = Board(bladeAt);
                 made.transform.localRotation = Facing;
                 SetLayer(made.transform, layer);
+                // The reel as it was put in, turned any way: turned about the board's depth, the same as about
+                // the reel's own face.
+                Transform madeReel = made.transform.Find("Reel");
+                if (madeReel != null)
+                    madeReel.rotation = Quaternion.AngleAxis(reelPiece.root.localEulerAngles.z, board.forward) * madeReel.rotation;
                 Transform line = made.transform.Find("Rod Line");
                 foreach (Piece piece in pieces)
                     if (piece != yarnPiece)

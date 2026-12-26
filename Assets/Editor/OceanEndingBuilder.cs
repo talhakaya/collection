@@ -41,6 +41,8 @@ namespace Collection.Story.EditorTools
             ending.raft = raft;
             ending.rodPrefab = Load("Fishing Rod");
             ending.junk = new[] { Load("Tyre"), Load("Boot"), Load("Junk TV") };
+            // The user's fish, which swallows the character at the end.
+            ending.fish = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/fish.png");
 
             var jigsaw = root.gameObject.AddComponent<OceanJigsaw>();
             jigsaw.shadow = AssetDatabase.LoadAssetAtPath<Material>(Artifacts + "Jigsaw Shadow.mat");

@@ -24,9 +24,9 @@ namespace Collection.Story
     //
     //   The dive (on the studio view: only the character's layer, on water that darkens to black): dragged down
     //   head first by the rod, left and right to dodge sea junk coming up (no failing: a hit just knocks the
-    //   character aside, "ouf"), for `diveTime`. Then it lets go: the rod goes on down, its reel spinning free, and
-    //   the character turns and swims up. Two frames of a giant fish swallowing it (`swallowFrames`, the user's
-    //   drawing; placeholders until then), black at once, silence, and the couch: the level's boss (`boss`, Nykrig).
+    //   character aside, "ouf"), for `diveTime`. At the bottom, "LET GO" (the interact button): the rod goes on down, its
+    //   reel spinning free, the character turns over, sinking a little; "SWIM UP": it swims up, and the user's fish (`fish`, a photo) comes up from below the
+    //   screen and swallows it: black at once, silence, and the couch: the level's boss (`boss`, Nykrig).
     public class OceanEnding : MonoBehaviour
     {
         public StoryDirector director;
@@ -64,10 +64,15 @@ namespace Collection.Story
         public string reelWord = "REEL";
 
         [Header("The dive")]
-        public float diveTime = 60f;
+        public float diveTime = 45f;
         [Tooltip("How far above the sea the dive is played (m). It is seen alone (the studio view), so anywhere will do; not low: under -30 m the director puts a fallen character back on land.")]
         public float diveHeight = 60f;
         public float diveCameraDistance = 9f;
+        // How far below the character the dive camera looks: the character high on the screen, the junk coming
+        // up from below seen early.
+        public float diveLookDown = 1.2f;
+        public string letGoWord = "LET GO";
+        public string swimUpWord = "SWIM UP";
         [Tooltip("How far left and right the character can go (m).")]
         public float diveHalfWidth = 3.3f;
         public float diveSideSpeed = 4.5f;
@@ -82,9 +87,10 @@ namespace Collection.Story
         public string ouf = "ouf";
 
         [Header("The swallow")]
-        [Tooltip("The user's two frames, drawn black over the screen. Empty: placeholders.")]
-        public Texture2D[] swallowFrames;
-        public float swallowFrameTime = 0.09f;
+        [Tooltip("The fish that swallows the character, mouth up: comes up from below the screen over it.")]
+        public Texture2D fish;
+        [Tooltip("Seconds swimming up before the fish shows.")]
+        public float fishAfter = 0.5f;
         public float silenceBeforeCouch = 1.6f;
 
         public const string RodMemory = "ocean rod";
@@ -111,6 +117,11 @@ namespace Collection.Story
         float reelSpin;
         LineRenderer line;
         bool lineSlack = true;
+        // The line as a rope: points moved by their own speed and gravity, kept apart by its length, lying on the
+        // water where they reach it.
+        const int RopePoints = 36;
+        Vector3[] rope, ropeBefore;
+        float ropeLength;
         // The dive's pose: arms over the head (pointing down, head first) or swimming.
         enum Arms { Down, Fishing, Overhead, Swim }
         Arms arms = Arms.Down;
@@ -432,8 +443,12 @@ namespace Collection.Story
             if (rodLine != null)
                 rodLine.gameObject.SetActive(false);
             line = rod.gameObject.AddComponent<LineRenderer>();
-            line.positionCount = 16;
-            line.widthMultiplier = 0.018f;
+            line.positionCount = RopePoints;
+            line.widthMultiplier = 0.016f;
+            line.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.75f));
+            line.numCapVertices = 2;
+            line.numCornerVertices = 2;
+            rope = null;
             line.useWorldSpace = true;
             line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var look = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
@@ -644,8 +659,10 @@ namespace Collection.Story
 
             // Up out of the way of everything, seen from the side (the studio view: only the character's layer).
             Vector3 middle = new Vector3(player.transform.position.x, Swimming.Level + diveHeight, player.transform.position.z);
-            Vector3 eye = middle + Vector3.back * diveCameraDistance;
-            GameObject view = MakeView("CM Dive Camera", eye, middle, 40f, 70);
+            // What the camera looks at: below the character, so it is high on the screen.
+            Vector3 seen = middle + Vector3.down * diveLookDown;
+            Vector3 eye = seen + Vector3.back * diveCameraDistance;
+            GameObject view = MakeView("CM Dive Camera", eye, seen, 40f, 70);
             cameras.EnterStudio(view);
             Camera main = cameras.mainCamera;
             main.backgroundColor = waterTop;
@@ -693,7 +710,7 @@ namespace Collection.Story
                 {
                     nextJunk = t + Mathf.Lerp(junkEveryFrom, junkEveryTo, k) * Random.Range(0.7f, 1.3f);
                     GameObject made = Instantiate(junk[Random.Range(0, junk.Length)]);
-                    made.transform.position = middle + new Vector3(Random.Range(-diveHalfWidth, diveHalfWidth), -halfHigh - 1.5f, Random.Range(-0.3f, 0.3f));
+                    made.transform.position = seen + new Vector3(Random.Range(-diveHalfWidth, diveHalfWidth), -halfHigh - 1.5f, Random.Range(-0.3f, 0.3f));
                     made.transform.rotation = Random.rotation;
                     made.transform.localScale = Vector3.one * Random.Range(1.2f, 1.8f);
                     SetLayer(made.transform, layer);
@@ -706,7 +723,7 @@ namespace Collection.Story
                     Transform bit = bits[i];
                     bit.position += (Vector3.up * speed + drift[bit]) * Time.deltaTime;
                     bit.Rotate(new Vector3(40f, 70f, 25f) * Time.deltaTime, Space.Self);
-                    if (bit.position.y > middle.y + halfHigh + 2f)
+                    if (bit.position.y > seen.y + halfHigh + 2f)
                     {
                         Destroy(bit.gameObject);
                         bits.RemoveAt(i);
@@ -737,7 +754,7 @@ namespace Collection.Story
                     nextBubble = t + 0.05f;
                     GameObject bubble = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                     Destroy(bubble.GetComponent<Collider>());
-                    bubble.transform.position = middle + new Vector3(Random.Range(-6f, 6f), -halfHigh - 1f, Random.Range(0.5f, 4f));
+                    bubble.transform.position = seen + new Vector3(Random.Range(-6f, 6f), -halfHigh - 1f, Random.Range(0.5f, 4f));
                     bubble.transform.localScale = Vector3.one * Random.Range(0.04f, 0.12f);
                     bubble.layer = layer;
                     bubble.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -746,7 +763,7 @@ namespace Collection.Story
                 for (int i = bubbles.Count - 1; i >= 0; i--)
                 {
                     bubbles[i].position += Vector3.up * (speed * 2.2f * Time.deltaTime);
-                    if (bubbles[i].position.y > middle.y + halfHigh + 3f)
+                    if (bubbles[i].position.y > seen.y + halfHigh + 3f)
                     {
                         Destroy(bubbles[i].gameObject);
                         bubbles.RemoveAt(i);
@@ -755,42 +772,108 @@ namespace Collection.Story
                 yield return null;
             }
 
-            // It lets go: the rod goes on down, the reel spinning free.
-            holding = false;
-            Vector3 rodFall = Vector3.zero;
-            Quaternion upright = Quaternion.LookRotation(Vector3.back, Vector3.up);
+            // The bottom: the fall slows to a stop, hanging on to the rod, the line going on down into the dark.
             Vector3 place = player.transform.position;
-            for (float t = 0f; t < 3.6f; t += Time.deltaTime)
+            Quaternion hanging = player.transform.rotation;
+            float still = 0f;
+            void Drifting(float slow)
             {
-                rodFall += Vector3.down * (9f * Time.deltaTime);
-                if (rod != null)
-                {
-                    rod.position += rodFall * Time.deltaTime;
-                    if (reel != null)
-                        reel.Rotate(Vector3.forward, 1600f * Time.deltaTime, Space.Self);
-                    line.SetPosition(0, TipPoint);
-                    for (int i = 1; i < line.positionCount; i++)
-                        line.SetPosition(i, TipPoint + Vector3.down * (i * 1.5f));
-                }
+                still += Time.deltaTime;
                 foreach (Transform bubble in bubbles)
-                    bubble.position += Vector3.up * (Mathf.Lerp(junkSpeedTo * 2f, 1.5f, t) * Time.deltaTime);
+                    bubble.position += Vector3.up * (Mathf.Lerp(junkSpeedTo * 2f, 0.4f, slow) * Time.deltaTime);
                 foreach (Transform bit in bits)
-                    bit.position += Vector3.up * (Mathf.Lerp(junkSpeedTo, 0.5f, t) * Time.deltaTime);
-
-                // A moment, then turned over, then swimming up toward the light.
-                float turn = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.7f) / 1f));
-                if (turn > 0f)
-                    arms = Arms.Swim;
-                if (t > 1.6f)
-                    place += Vector3.up * (Mathf.Min(2.6f, (t - 1.6f) * 2f) * Time.deltaTime);
-                control.MoveTo(place, Quaternion.Slerp(headDown, upright, turn));
-                main.backgroundColor = Color.Lerp(waterDeep, Color.Lerp(waterDeep, waterTop, 0.35f), Mathf.Clamp01((t - 1.6f) / 2f));
-                swimPhase += Time.deltaTime * 2.2f;
+                    bit.position += Vector3.up * (Mathf.Lerp(junkSpeedTo, 0.15f, slow) * Time.deltaTime);
+            }
+            for (float t = 0f; t < 1.4f; t += Time.deltaTime)
+            {
+                Drifting(Mathf.SmoothStep(0f, 1f, t / 1.4f));
+                control.MoveTo(place + Vector3.up * (Mathf.Sin(still * 1.3f) * 0.08f), Quaternion.Slerp(hanging, headDown, t / 1.4f));
                 yield return null;
             }
 
-            // Swallowed.
-            yield return Swallow();
+            // (E) LET GO.
+            words = Jigsaw.MakeWords();
+            words.text = InputPrompts.Format($"{Main.inst.dialogue.promptButton} {letGoWord}", out bool _);
+            yield return null;
+            for (float t = 0f; t < 0.4f || !Pressed; t += Time.deltaTime)
+            {
+                Drifting(1f);
+                control.MoveTo(place + Vector3.up * (Mathf.Sin(still * 1.3f) * 0.08f), headDown);
+                yield return null;
+            }
+            words.text = "";
+
+            // It lets go: the rod goes on down, the reel spinning free, and the character floats, turning upright.
+            holding = false;
+            arms = Arms.Down;
+            Vector3 rodFall = Vector3.zero;
+            Quaternion upright = Quaternion.LookRotation(Vector3.back, Vector3.up);
+            Vector3 floatFrom = place + Vector3.up * (Mathf.Sin(still * 1.3f) * 0.08f);
+            float sink = diveLookDown + 0.8f;
+            float rodGone = 0f;
+            void RodFalling()
+            {
+                if (rod == null || rodGone > 4f)
+                    return;
+                rodGone += Time.deltaTime;
+                rodFall += Vector3.down * (9f * Time.deltaTime);
+                rod.position += rodFall * Time.deltaTime;
+                if (reel != null)
+                    reel.Rotate(Vector3.forward, Mathf.Lerp(1600f, 300f, rodGone / 4f) * Time.deltaTime, Space.Self);
+                line.SetPosition(0, TipPoint);
+                for (int i = 1; i < line.positionCount; i++)
+                    line.SetPosition(i, TipPoint + Vector3.down * (i * 1.5f));
+            }
+            for (float t = 0f; t < 2.2f; t += Time.deltaTime)
+            {
+                Drifting(1f);
+                RodFalling();
+                float turn = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.5f) / 1.5f));
+                // Sinking a little as it turns: in the lower half of the screen, with the way up above it.
+                float sunk = Mathf.SmoothStep(0f, 1f, t / 2.2f);
+                control.MoveTo(floatFrom + Vector3.down * (sink * sunk), Quaternion.Slerp(headDown, upright, turn));
+                yield return null;
+            }
+            place = floatFrom + Vector3.down * sink;
+
+            // (E) SWIM UP.
+            words.text = InputPrompts.Format($"{Main.inst.dialogue.promptButton} {swimUpWord}", out bool _);
+            yield return null;
+            for (float t = 0f; t < 0.4f || !Pressed; t += Time.deltaTime)
+            {
+                Drifting(1f);
+                RodFalling();
+                control.MoveTo(place + Vector3.up * (Mathf.Sin(still * 1.1f) * 0.1f), upright);
+                yield return null;
+            }
+            Destroy(words.gameObject);
+            words = null;
+
+            // Swimming up toward the light, and the fish coming up from below: swallowed.
+            arms = Arms.Swim;
+            place = player.transform.position;
+            swallowed = false;
+            bool fishComing = false;
+            for (float t = 0f; !swallowed; t += Time.deltaTime)
+            {
+                Drifting(1f);
+                RodFalling();
+                place += Vector3.up * (Mathf.Min(1.4f, 0.6f + t * 1.5f) * Time.deltaTime);
+                control.MoveTo(place, upright);
+                main.backgroundColor = Color.Lerp(waterDeep, Color.Lerp(waterDeep, waterTop, 0.35f), Mathf.Clamp01(t / 2f));
+                swimPhase += Time.deltaTime * 2.2f;
+                if (!fishComing && t >= fishAfter)
+                {
+                    fishComing = true;
+                    StartCoroutine(Swallow());
+                }
+                yield return null;
+            }
+            // Black at once, and silence, before the couch.
+            float volume = AudioListener.volume;
+            AudioListener.volume = 0f;
+            yield return new WaitForSeconds(silenceBeforeCouch);
+            AudioListener.volume = volume;
 
             foreach (Transform bit in bits)
                 Destroy(bit.gameObject);
@@ -833,57 +916,52 @@ namespace Collection.Story
         }
 
         // The user's two frames, over everything, then black, and silence.
+        bool swallowed;
+
+        // The fish over the screen, mouth up: up from below, slowing, as if it had seen the character; a moment;
+        // then up over it all at once, bigger and bigger, and black.
         IEnumerator Swallow()
         {
-            Texture2D[] frames = swallowFrames != null && swallowFrames.Length > 0 ? swallowFrames : PlaceholderFrames();
             var canvasObject = new GameObject("Swallow");
             var canvas = canvasObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 1000;
-            var image = new GameObject("Frame").AddComponent<RawImage>();
+            var image = new GameObject("Fish").AddComponent<RawImage>();
             image.transform.SetParent(canvasObject.transform, false);
+            image.raycastTarget = false;
+            image.texture = fish;
+            if (fish == null)
+                image.color = Color.black;
             RectTransform rect = image.rectTransform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            foreach (Texture2D frame in frames)
+            // Bottom middle of the screen, its own shape, about the screen's height.
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            float high = Screen.height / canvas.scaleFactor * 0.95f;
+            float aspect = fish != null ? fish.width / (float)fish.height : 0.87f;
+            rect.sizeDelta = new Vector2(high * aspect, high);
+            float screenHigh = Screen.height / canvas.scaleFactor;
+
+            // Up, slowing, its mouth stopping under the character.
+            for (float t = 0f; t < 1f; t += Time.deltaTime)
             {
-                image.texture = frame;
-                yield return new WaitForSeconds(swallowFrameTime);
+                float k = 1f - Mathf.Pow(1f - t / 1f, 3f);
+                rect.anchoredPosition = new Vector2(0f, Mathf.Lerp(0f, screenHigh * 0.42f, k));
+                yield return null;
+            }
+            yield return new WaitForSeconds(0.22f);
+            // Gulp.
+            float from = screenHigh * 0.42f;
+            for (float t = 0f; t < 0.2f; t += Time.deltaTime)
+            {
+                float k = t / 0.2f;
+                k *= k;
+                rect.anchoredPosition = new Vector2(0f, Mathf.Lerp(from, screenHigh * 1.5f, k));
+                rect.localScale = Vector3.one * Mathf.Lerp(1f, 2.4f, k);
+                yield return null;
             }
             Main.inst.camera.screenFade.alpha = 1f;
-            float volume = AudioListener.volume;
-            AudioListener.volume = 0f;
             Destroy(canvasObject);
-            yield return new WaitForSeconds(silenceBeforeCouch);
-            AudioListener.volume = volume;
-        }
-
-        // Until the user's drawing: the jaws closing from above and below, then nearly shut.
-        static Texture2D[] PlaceholderFrames()
-        {
-            return new[] { Jaws(0.36f, 0.3f), Jaws(0.48f, 0.47f) };
-        }
-
-        static Texture2D Jaws(float low, float high)
-        {
-            const int w = 320, h = 180;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var pixels = new Color32[w * h];
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
-                {
-                    float u = x / (float)w, v = y / (float)h;
-                    // Each jaw an arch, with teeth.
-                    float arch = 0.12f * (1f - Mathf.Pow((u - 0.5f) * 2f, 2f));
-                    float teeth = 0.035f * Mathf.Abs(Mathf.Sin(u * Mathf.PI * 9f));
-                    bool lower = v < low + arch + teeth;
-                    bool upper = v > 1f - (high + arch + teeth);
-                    pixels[y * w + x] = lower || upper ? new Color32(0, 0, 0, 255) : new Color32(0, 0, 0, 0);
-                }
-            tex.SetPixels32(pixels);
-            tex.Apply();
-            return tex;
+            swallowed = true;
         }
 
         // ---- Shared -----------------------------------------------------------------------------------------------
@@ -955,21 +1033,87 @@ namespace Collection.Story
             if (line != null && holding && bobber != null && bobber.gameObject.activeSelf)
             {
                 Vector3 a = TipPoint, b = bobber.position + Vector3.up * 0.12f;
-                float sag = lineSlack ? Mathf.Min(1.2f, Vector3.Distance(a, b) * 0.12f) : 0.02f;
-                for (int i = 0; i < line.positionCount; i++)
-                {
-                    float t = i / (line.positionCount - 1f);
-                    line.SetPosition(i, Vector3.Lerp(a, b, t) + Vector3.down * (Mathf.Sin(t * Mathf.PI) * sag));
-                }
+                Rope(a, b);
+                line.SetPositions(rope);
                 if (hook != null && hook.gameObject.activeSelf)
                     hook.position = bobber.position + Vector3.down * 0.5f;
             }
             else if (line != null && holding && arms == Arms.Overhead)
             {
+                rope = null;
                 // Down into the dark, off the screen.
                 Vector3 a = TipPoint;
                 for (int i = 0; i < line.positionCount; i++)
                     line.SetPosition(i, a + Vector3.down * (i * 1.5f));
+            }
+        }
+
+        void Rope(Vector3 a, Vector3 b)
+        {
+            float distance = Vector3.Distance(a, b);
+            if (rope == null)
+            {
+                rope = new Vector3[RopePoints];
+                ropeBefore = new Vector3[RopePoints];
+                for (int i = 0; i < RopePoints; i++)
+                    rope[i] = ropeBefore[i] = Vector3.Lerp(a, b, i / (RopePoints - 1f));
+                ropeLength = distance;
+            }
+            // Slack: a little longer than the way across, so it hangs from the tip and lies on the water; pulled,
+            // as long as the way. Paid out at once (the cast), taken in by the reel more slowly.
+            float wanted = lineSlack ? distance * 1.05f + 0.6f : distance * 0.995f;
+            ropeLength = wanted > ropeLength ? wanted : Mathf.MoveTowards(ropeLength, wanted, 4f * Time.deltaTime);
+            ropeLength = Mathf.Max(ropeLength, distance * 0.99f);
+
+            float dt = Mathf.Min(Time.deltaTime, 1f / 30f);
+            float water = Swimming.Level + 0.03f;
+            float segment = ropeLength / (RopePoints - 1);
+            const int steps = 2;
+            float h = dt / steps;
+            for (int step = 0; step < steps; step++)
+            {
+                for (int i = 1; i < RopePoints - 1; i++)
+                {
+                    Vector3 now = rope[i];
+                    Vector3 speed = (now - ropeBefore[i]) * 0.985f;
+                    bool wet = now.y <= water + 0.01f;
+                    if (wet)
+                        speed *= 0.8f;
+                    ropeBefore[i] = now;
+                    // A breath of wind across it.
+                    Vector3 wind = new Vector3(Mathf.Sin(Time.time * 1.7f + i * 0.35f), 0f, Mathf.Cos(Time.time * 1.3f + i * 0.21f)) * 0.6f;
+                    rope[i] = now + speed + (Vector3.down * 9.81f + (wet ? Vector3.zero : wind)) * (h * h);
+                    if (rope[i].y < water)
+                        rope[i].y = water;
+                }
+                for (int round = 0; round < 24; round++)
+                {
+                    rope[0] = a;
+                    rope[RopePoints - 1] = b;
+                    for (int i = 0; i < RopePoints - 1; i++)
+                    {
+                        Vector3 gap = rope[i + 1] - rope[i];
+                        float length = gap.magnitude;
+                        // A rope: it only keeps from stretching; slack, it just hangs.
+                        if (length <= segment)
+                            continue;
+                        Vector3 fix = gap * ((length - segment) / length);
+                        bool pinnedA = i == 0, pinnedB = i + 1 == RopePoints - 1;
+                        if (pinnedA && pinnedB)
+                            continue;
+                        if (pinnedA)
+                            rope[i + 1] -= fix;
+                        else if (pinnedB)
+                            rope[i] += fix;
+                        else
+                        {
+                            rope[i] += fix * 0.5f;
+                            rope[i + 1] -= fix * 0.5f;
+                        }
+                    }
+                }
+                rope[0] = a;
+                rope[RopePoints - 1] = b;
             }
         }
 

@@ -51,8 +51,9 @@ namespace Collection.Story
         {
 #if UNITY_EDITOR
             // A level opened and played in the editor while the slot is at another one: back to it, not to the
-            // slot's (to try its games without the slot having come that far).
-            if (EditorLevel != null)
+            // slot's (to try its games without the slot having come that far). Its boss (and the couch) goes on as
+            // in the game, though, and on from there to the level after the one played (MoveOn).
+            if (EditorLevel != null && !OnTheCouch)
             {
                 LoadingScreen.Load(EditorLevel);
                 return;
@@ -133,10 +134,20 @@ namespace Collection.Story
         public static bool MoveOn()
         {
             StorySave story = SaveManager.Slot.story;
-            if (Current >= Count - 1)
+            int from = Current;
+#if UNITY_EDITOR
+            // A level played in the editor while the slot was at another: on from the one played.
+            if (EditorLevel != null)
+            {
+                int played = System.Array.IndexOf(GameContext.StoryLevelScenes, EditorLevel);
+                if (played >= 0)
+                    from = played;
+            }
+#endif
+            if (from >= Count - 1)
                 return false;
             ForgetEditorLevel();
-            story.level = Current + 1;
+            story.level = from + 1;
             story.placeSaved = false;
             story.bikeSaved = false;
             story.raftSaved = false;

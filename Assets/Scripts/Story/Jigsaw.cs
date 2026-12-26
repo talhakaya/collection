@@ -57,6 +57,8 @@ namespace Collection.Story
             public Transform root, rocking, shadow;
             public Vector3 target;
             public bool upsideDownToo;
+            // Round (as seen): fits turned any way, and stays turned as it was put in.
+            public bool anyTurn;
             public Bounds bounds;
             public bool placed;
             public float phase;
@@ -305,7 +307,9 @@ namespace Collection.Story
         {
             Vector2 off = (Vector2)(piece.root.localPosition - piece.target);
             float angle = Mathf.Abs(Mathf.DeltaAngle(Angle(piece), 0f));
-            if (piece.upsideDownToo)
+            if (piece.anyTurn)
+                angle = 0f;
+            else if (piece.upsideDownToo)
                 angle = Mathf.Min(angle, Mathf.Abs(Mathf.DeltaAngle(Angle(piece), 180f)));
             return off.magnitude <= snapDistance && angle <= snapAngle;
         }
@@ -331,15 +335,16 @@ namespace Collection.Story
             Tint(piece, shadow.color);
             Vector3 from = piece.root.localPosition;
             Quaternion turned = piece.root.localRotation;
+            Quaternion right = piece.anyTurn ? turned : Quaternion.identity;
             for (float t = 0f; t < 0.15f; t += Time.deltaTime)
             {
                 float done = Mathf.SmoothStep(0f, 1f, t / 0.15f);
                 piece.root.localPosition = Vector3.Lerp(from, piece.target, done);
-                piece.root.localRotation = Quaternion.Slerp(turned, Quaternion.identity, done);
+                piece.root.localRotation = Quaternion.Slerp(turned, right, done);
                 yield return null;
             }
             piece.root.localPosition = piece.target;
-            piece.root.localRotation = Quaternion.identity;
+            piece.root.localRotation = right;
             // A little bump as it goes in.
             for (float t = 0f; t < 0.2f; t += Time.deltaTime)
             {
